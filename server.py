@@ -6,7 +6,7 @@ import os
 import random
 import sys
 import datetime
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import HTTPServer, SimpleHTTPRequestHandler, ThreadingHTTPServer
 import urllib.parse
 import threading
 import csv
@@ -95,6 +95,18 @@ class WordleHandler(SimpleHTTPRequestHandler):
         self.base_dir = BASE_DIR
         super().__init__(*args, directory=BASE_DIR, **kwargs)
     
+    def do_OPTIONS(self):
+        """Handle CORS preflight requests from cloudflared tunnel."""
+        self.send_response(204)
+        self._send_cors_headers()
+        self.end_headers()
+
+    def _send_cors_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("Access-Control-Max-Age", "86400")
+
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         
@@ -341,7 +353,7 @@ class WordleHandler(SimpleHTTPRequestHandler):
     def respond_json(self, data, status=200):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self._send_cors_headers()
         self.end_headers()
         self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
     
@@ -355,7 +367,8 @@ def main():
     # Create templates dir
     os.makedirs(TEMPLATES_DIR, exist_ok=True)
     
-    server = HTTPServer(("0.0.0.0", port), WordleHandler)
+    server = ThreadingHTTPServer(("0.0.0.0", port), WordleHandler)
+    server.socket.setsockopt(__import__("socket").SOL_SOCKET, __import__("socket").SO_REUSEADDR, 1)
     print(f"🎮 Human Wordle Server running on http://localhost:{port}")
     print(f"   Log file: {LOG_FILE}")
     print(f"   Data: {len(GAME_DATA['languages'])} languages, {sum(len(d['valid_words']) for d in GAME_DATA['languages'].values())} valid words total")

@@ -1,65 +1,120 @@
 # Human Word Game Evaluation
 
-A self-contained, server-hosted **word game** for collecting real human play
-data across multiple languages. Players pick a language and difficulty, guess
-a hidden target word in up to 6 attempts using standard color-coded
-letter feedback (green / yellow / red), and every completed game is recorded
-locally.
+A self-contained, static **word game** for collecting real human play data
+across multiple languages, plus a leaderboard and animated replay of how
+large language models played the same words.
 
-Built to complement an LLM benchmark of the same game: human results are
-stored in the same format and can be compared directly against model runs.
+Players pick a language and difficulty, guess a hidden target word in up to
+6 attempts using standard color-coded letter feedback (green / yellow /
+red), and every completed game is recorded. The game page is fully
+client-side — it only POSTs finished games to `/api/log-result` when a
+server is running, and works fine as a static GitHub Pages site otherwise.
 
 ## Languages
 
-| Language    | Code     | Script    |
-|-------------|----------|-----------|
-| English     | `wordle` | Latin     |
-| German      | `wordle_de` | Latin  |
-| Spanish     | `wordle_es` | Latin  |
-| Estonian    | `wordle_et` | Latin  |
-| French      | `wordle_fr` | Latin  |
-| Japanese    | `wordle_ja` | Kana    |
-| Lithuanian  | `wordle_lt` | Latin  |
-| Latvian     | `wordle_lv` | Latin  |
-| Portuguese  | `wordle_pt` | Latin  |
+| Language   | Code        | Script  | Word length |
+|------------|-------------|---------|-------------|
+| English    | `wordle`    | Latin   | 5           |
+| German     | `wordle_de` | Latin   | 5           |
+| Spanish    | `wordle_es` | Latin   | 5           |
+| Estonian   | `wordle_et` | Latin   | 5           |
+| French     | `wordle_fr` | Latin   | 5           |
+| Japanese   | `wordle_ja` | Kana    | 4           |
+| Lithuanian | `wordle_lt` | Latin   | 5           |
+| Latvian    | `wordle_lv` | Latin   | 5           |
+| Portuguese | `wordle_pt` | Latin   | 5           |
 
-Each language ships:
-
-- **150 target words** split into three frequency tiers — `high` / `medium` /
-  `low` (50 each). "High" = common words, "low" = rare words.
-- A full **valid-word list** (15k–300k entries) used to validate player
-  guesses.
-- Difficulty selection: pick a tier, or `random` to draw from all 150.
+Each language has 150 target words in three frequency tiers (high / medium /
+low, 50 each) and a full valid-word list used to validate guesses.
 
 ## Running
 
-Requires Python 3 (standard library only — no dependencies).
+Requires Python 3 (standard library only).
 
 ```bash
 python3 server.py
 ```
 
-Then open `http://localhost:8765` (port configurable via the `WORDLE_PORT`
-environment variable). The server binds to `0.0.0.0`, so it is also reachable
-over the local network — convenient for collecting data from multiple people
-at once.
+Open `http://localhost:8765` (port configurable via `WORDLE_PORT`). The
+server binds to `0.0.0.0`, is threaded, and sends CORS headers — so it also
+works behind a cloudflared tunnel. The game page itself does not depend on
+the server; it records to `localStorage` either way and posts to
+`/api/log-result` when reachable.
 
 ### API endpoints
 
-| Method | Path               | Purpose                                    |
-|--------|--------------------|--------------------------------------------|
-| GET    | `/`                | Serve the game page                        |
-| GET    | `/api/languages`   | Languages + target counts (for UI)         |
-| GET    | `/api/log-stats`   | Summary stats of recorded games            |
-| POST   | `/api/start-game`  | Begin a game (`lang`, `difficulty`)        |
-| POST   | `/api/guess`       | Submit a guess, get color-coded feedback   |
-| POST   | `/api/check-word`  | Check whether a guess is a valid word      |
-| POST   | `/api/log-result`  | Log a finished game to `human-results.jsonl` |
+| Method | Path               | Purpose                              |
+|--------|--------------------|--------------------------------------|
+| GET    | `/`                | Serve the game page                  |
+| GET    | `/api/languages`   | Languages + target counts            |
+| GET    | `/api/log-stats`   | Summary of recorded games            |
+| POST   | `/api/start-game`  | Begin a game (`lang`, `difficulty`)  |
+| POST   | `/api/guess`       | Submit a guess, get color feedback   |
+| POST   | `/api/check-word`  | Check if a guess is a valid word     |
+| POST   | `/api/log-result`  | Log a finished game to the JSONL     |
+
+## LLM replays & leaderboard
+
+### Post-game LLM replay
+
+When a game ends, the result overlay offers **"🤖 See how LLMs played"** —
+an animated replay of how each LLM played *the exact word you just played*.
+Every model gets a mini-board; its recorded guesses fill in and flip to the
+exact colors the model received during the benchmark (parsed from the
+benchmark's own feedback strings, so the replay is faithful to what each
+model actually saw). A side panel shows each LLM's average results for that
+language, with a 0.5×–4× speed control and a replay button.
+
+> Note: the benchmark LLM runs used **5-character Japanese** words, while
+> this game's Japanese edition uses 4 characters (the base game version
+> that was preferred). Replays match on the exact target word, so for
+> Japanese you'll typically see "No recorded LLM games for this word" —
+> all other languages line up 1:1 with the benchmark.
+
+### LLM leaderboard
+
+`leaderboard.html` (linked from the game page) shows:
+
+- overall win-rate bars for every model,
+- win rate by word frequency (high / medium / low),
+- a model × language win-rate heatmap,
+- a full detail table (games, win %, avg guesses, 1-guess wins, aborts).
+
+### llm.json — the shared data file
+
+Both features read a single static file, `llm.json`, generated from the
+wordle-bench / benchmark result tree by `build_llm_data.py`:
+
+```bash
+python3 build_llm_data.py --results-root /path/to/data/results --out llm.json
+```
+
+Adding new models: run new benchmark games into the same folder layout
+(`<model>/<lang>/<experiment>/instance_NNNNN/`), re-run the script, and
+commit the new `llm.json` — the replay and leaderboard pick them up with no
+code changes. The leaderboard also has a "Load llm.json…" button to preview
+a file from your computer without republishing.
+
+## Repository layout
+
+```
+index.html            Game page (static entry point, GitHub Pages)
+templates/index.html  Same page, canonical source of the inlined word data
+leaderboard.html      LLM leaderboard (static)
+llm-replay.js         Post-game LLM replay widget
+llm.json              LLM benchmark data (replay + leaderboard)
+build_llm_data.py     Generates llm.json from a benchmark result tree
+gen_html.py           Syncs game-data.json / embedded_data.json / index.html
+                      from the inlined data in templates/index.html
+server.py             Optional HTTP server (game recording + static serving)
+game-data.json        {"languages": {...}} dataset used by server.py
+embedded_data.json    Flat {lang: {...}} view of the same dataset
+human-results.jsonl   Recorded human game results (one JSON object per line)
+```
 
 ## Recorded data
 
-Completed games are appended to `human-results.jsonl`, one JSON object per
-line:
+Finished games append one JSON object per line to `human-results.jsonl`:
 
 ```json
 {
@@ -76,84 +131,17 @@ line:
 }
 ```
 
-The game page also offers a client-side download of the results as
-`human-wordle-results.json`.
-
-## Repository layout
-
-```
-server.py             Game server (stdlib HTTP server + game logic)
-gen_html.py           Regenerates templates/index.html with the word data
-                      embedded as an inline script (no separate data fetch)
-templates/index.html  Game page, generated by gen_html.py
-game-data.json        Full dataset: target words + valid words per language
-embedded_data.json    Compact browser subset of game-data.json (input by gen_html.py)
-human-results.jsonl   Recorded human game results
-```
-
-To edit the page (layout, text, behavior) or refresh the embedded word data,
-edit `gen_html.py` and re-run:
-
-```bash
-python3 gen_html.py
-```
-
-## Notes
-
-- Word data is large (`game-data.json` ~11 MB, the generated page ~6 MB)
-  because Japanese valid-word lists run to 300k entries.
-- No personal data is collected; only the language, difficulty, target word,
-  guesses, outcome, and timestamps.
-
-## LLM replays & leaderboard
-
-Two features ride on top of the game:
-
-### Post-game LLM replay
-
-After a game ends, the result overlay offers **"🤖 See how LLMs played"** —
-an animated replay of how each LLM played *the exact word you just played*.
-Each model gets a mini-board; its recorded guesses fill in and flip to the
-exact colors the model received during the benchmark (parsed from the
-benchmark's own feedback strings, so it's faithful). A side panel shows each
-LLM's average results for that language. Speed control (0.5×–4×) and a
-replay button are included.
-
-### LLM leaderboard
-
-`leaderboard.html` (linked from the game page) shows:
-
-- overall win-rate bars for every model,
-- win rate by word frequency (high/medium/low),
-- a model × language win-rate heatmap,
-- a full detail table (games, win %, avg guesses, 1-guess wins, aborts).
-
-### llm.json — the shared data file
-
-Both features read a single static file, `llm.json`, generated by
-`build_llm_data.py` from the benchmark result tree (the same format as
-`wordle-bench` / `emnlp-paper/data/results`):
-
-```bash
-python3 build_llm_data.py --results-root /path/to/data/results --out llm.json
-```
-
-Adding new models: run new benchmark games into the same folder layout,
-re-run the script, commit the new `llm.json` — the replay and leaderboard
-pick them up automatically (no code changes). The leaderboard page also has a
-"Load llm.json…" button to load a file from your computer without re-publishing.
-
-> The human game and the benchmark share the **same 150 target words per
-> language**, so there is always an LLM replay available for any word you
-> finish (for every language in the benchmark).
+The game page also keeps results in `localStorage` (for the in-page Stats
+panel) and can export them as `human-wordle-results.json`.
 
 ## GitHub Pages
 
-Everything is static, so the repo can be hosted as-is on GitHub Pages:
+Everything is static, so the repo hosts as-is on GitHub Pages:
 **Settings → Pages → Deploy from a branch → `main` / root**.
 
-- `M4t1ss.github.io/human-word-eval/` — the game (post-game LLM replay included)
-- `M4t1ss.github.io/human-word-eval/leaderboard.html` — the leaderboard
+- Game (with post-game LLM replay): the repo root
+- Leaderboard: `/leaderboard.html`
 
-(`server.py` is only needed if you also want to record human play data over
-HTTP — the game page itself is fully client-side and doesn't call it.)
+(`server.py` is only needed if you want to record play data over HTTP; the
+game page does not call any server endpoint except the fire-and-forget
+`/api/log-result`.)
