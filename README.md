@@ -106,20 +106,29 @@ republishing.
 ## Human-play results collection
 
 The game page always saves results to the player's browser (localStorage,
-powers the personal stats overlay). For *centralized* collection:
+powers the personal stats overlay). For *centralized* collection the page
+posts each finished game to `CONFIG.RESULTS_ENDPOINT` (and falls back to
+`/api/log-result`, which `server.py` serves).
 
-- **Local / tunneled** — run `server.py` (e.g. behind cloudflared); the page
-  posts to `/api/log-result` and the server appends to `human-results.jsonl`.
-- **GitHub Pages** — no server exists there, so the page additionally posts to
-  a free **Cloudflare Worker** (`collector/worker.js`, R2 bucket
-  `hwe-results`). A scheduled GitHub Actions workflow
-  (`.github/workflows/sync-results.yml`) pulls new results from R2 into
-  `human-results.jsonl` every 6 hours.
+- **GitHub Pages (default)** — results go to a small collector
+  (`collector/server.py`) running on `server-4gpu` behind a cloudflared
+  quick tunnel. A supervisor (`collector/run-loop.sh`, user crontab
+  `@reboot`) keeps the collector + tunnel alive, pushes new results back
+  into `human-results.jsonl` every ~30 min, and — because quick-tunnel
+  URLs change on every restart — auto-updates `CONFIG.RESULTS_ENDPOINT`
+  in this repo and re-pushes, so the Pages page republishes with the new
+  URL automatically.
+- **Local / tunneled** — run `server.py` instead; the page's
+  `/api/log-result` fallback handles logging and the endpoint is ignored.
+- **Cloudflare Worker alternative** — `collector/worker.js` +
+  `wrangler.toml` implement the same `/log` contract on Workers + R2 if a
+  stable URL is preferred (needs R2 enabled in the CF dashboard).
 
-To switch on the Pages collector: deploy the Worker (`cd collector &&
-npx wrangler deploy`), then set `CONFIG.RESULTS_ENDPOINT` in
-`templates/index.html` (the worker URL) and re-run `python3 gen_html.py`.
-The endpoint stays empty in `server.py` mode, so nothing doubles up.
+Ops (on `server-4gpu`): `~/hwe-collector/` holds the running collector,
+`data/` its results; logs: `supervisor.log`, `collector.log`,
+`tunnel.log`. Kill the supervisor with `pkill -f hwe-collector/run-loop.sh`;
+restart with `setsid nohup bash ~/hwe-collector/run-loop.sh >>
+~/hwe-collector/supervisor.log 2>&1 &`.
 
 ## Repository layout
 
