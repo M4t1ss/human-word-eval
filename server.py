@@ -1,0 +1,371 @@
+#!/usr/bin/env python3
+"""Human word game server — serves the multilingual game and records human play data."""
+
+import json
+import os
+import random
+import sys
+import datetime
+from http.server import HTTPServer, SimpleHTTPRequestHandler
+import urllib.parse
+import threading
+import csv
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = os.path.join(BASE_DIR, "game-data.json")
+LOG_FILE = os.path.join(BASE_DIR, "human-results.jsonl")
+TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
+
+# Load game data
+with open(DATA_FILE, "r") as f:
+    GAME_DATA = json.load(f)
+
+# Only ship target words to browser (not the huge valid word list)
+BROWSER_LANGS = {}
+for lang, data in GAME_DATA["languages"].items():
+    BROWSER_LANGS[lang] = {
+        "name": data["name"],
+        "code": data["code"],
+        "flag": data["flag"],
+        "target_counts": {
+            "high": len(data["target_words"]["high"]),
+            "medium": len(data["target_words"]["medium"]),
+            "low": len(data["target_words"]["low"]),
+        }
+    }
+
+# In-memory active games: session_id -> {target_word, valid_words, difficulty, lang, guess_count, history, active}
+ACTIVE_GAMES = {}
+GAME_LOCK = threading.Lock()
+
+def log_result(result):
+    """Append result to JSONL log file."""
+    result["logged_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
+        f.write(json.dumps(result, ensure_ascii=False) + "\n")
+    print(f"[LOG] Game result: {result['lang']} / {result['difficulty']} / {'WIN' if result['won'] else 'LOSS'} / {result['guess_count']} guesses / target={result['target_word']}")
+
+def get_word_length(lang):
+    """Get expected word length for a language."""
+    return 5
+
+def evaluate_guess(guess, target, valid_words, lang):
+    """Evaluate a guess against the target word. Returns (colors, valid)."""
+    guess = guess.lower().strip()
+    target = target.lower()
+    
+    # Check valid word
+    if guess not in valid_words:
+        return None, False, "NOT_VALID_WORD"
+    
+    expected_len = get_word_length(lang)
+    # For Japanese, check character count
+    if lang == "wordle_ja":
+        if len(guess) != 5:  # 5 katakana characters
+            return None, False, "INVALID_WORD_LENGTH"
+    else:
+        if len(guess) != expected_len:
+            return None, False, "INVALID_WORD_LENGTH"
+    
+    # Evaluate colors
+    colors = []
+    target_list = list(target)
+    guess_list = list(guess)
+    
+    # First pass: greens
+    colors = [0] * len(guess_list)  # 0=grey, 1=yellow, 2=green
+    target_remaining = list(target_list)
+    
+    for i, g in enumerate(guess_list):
+        if g == target_remaining[i]:
+            colors[i] = 2  # green
+            target_remaining[i] = None
+    
+    # Second pass: yellows
+    for i, g in enumerate(guess_list):
+        if colors[i] == 0 and g in target_remaining:
+            colors[i] = 1  # yellow
+            target_remaining[target_remaining.index(g)] = None
+    
+    won = all(c == 2 for c in colors)
+    return colors, True, won
+
+class WordleHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        self.base_dir = BASE_DIR
+        super().__init__(*args, directory=BASE_DIR, **kwargs)
+    
+    def do_GET(self):
+        parsed = urllib.parse.urlparse(self.path)
+        
+        if parsed.path == "/":
+            self.serve_index()
+        elif parsed.path == "/api/languages":
+            self.respond_json(BROWSER_LANGS)
+        elif parsed.path == "/api/log-stats":
+            self.serve_log_stats()
+        else:
+            # Serve static files
+            super().do_GET()
+    
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        content_length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(content_length).decode("utf-8")
+        
+        try:
+            data = json.loads(body) if body else {}
+        except json.JSONDecodeError:
+            self.send_error(400, "Invalid JSON")
+            return
+        
+        if parsed.path == '/api/log-result':
+            log_result(data)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(json.dumps({'status': 'ok'}).encode())
+            return
+        elif parsed.path == '/api/start-game':
+            self.handle_start_game(data)
+        elif parsed.path == "/api/guess":
+            self.handle_guess(data)
+        elif parsed.path == "/api/check-word":
+            self.handle_check_word(data)
+        else:
+            self.send_error(404)
+    
+    def handle_start_game(self, data):
+        lang = data.get("lang")
+        difficulty = data.get("difficulty", "random")
+        
+        if lang not in GAME_DATA["languages"]:
+            self.respond_json({"error": "Invalid language"}, 400)
+            return
+        
+        lang_data = GAME_DATA["languages"][lang]
+        target_pool = {}
+        if difficulty == "random":
+            target_pool = lang_data["target_words"]["high"] + lang_data["target_words"]["medium"] + lang_data["target_words"]["low"]
+        else:
+            target_pool = lang_data["target_words"].get(difficulty, [])
+        
+        if not target_pool:
+            self.respond_json({"error": "No words available"}, 400)
+            return
+        
+        target_word = random.choice(target_pool)
+        
+        # For comparison, normalize target to lowercase for matching
+        # but keep original case for display
+        game = {
+            "lang": lang,
+            "lang_name": lang_data["name"],
+            "difficulty": difficulty,
+            "target_word": target_word,
+            "valid_words": set(w.lower() for w in lang_data["valid_words"]),
+            "guess_count": 0,
+            "history": [],
+            "max_guesses": 6,
+            "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "won": None,
+        }
+        
+        # Generate session ID
+        import hashlib
+        session_id = hashlib.sha256(f"{target_word}{game['started_at']}{random.random()}".encode()).hexdigest()[:16]
+        
+        with GAME_LOCK:
+            ACTIVE_GAMES[session_id] = game
+        
+        self.respond_json({
+            "session_id": session_id,
+            "lang_name": lang_data["name"],
+            "difficulty": difficulty,
+            "max_guesses": 6,
+            "guess_count": 0,
+        })
+    
+    def handle_guess(self, data):
+        session_id = data.get("session_id")
+        guess = data.get("guess", "").strip()
+        
+        with GAME_LOCK:
+            game = ACTIVE_GAMES.get(session_id)
+            if not game:
+                self.respond_json({"error": "Game not found"}, 404)
+                return
+            
+            if game.get("won") is not None:
+                self.respond_json({"error": "Game already finished"}, 400)
+                return
+        
+        lang = game["lang"]
+        colors, valid, result = evaluate_guess(guess, game["target_word"], game["valid_words"], lang)
+        
+        with GAME_LOCK:
+            if valid:
+                game["guess_count"] += 1
+                game["history"].append({
+                    "guess": guess,
+                    "colors": colors,
+                    "guess_num": game["guess_count"],
+                })
+                
+                if result is True:  # Won!
+                    game["won"] = True
+                    game["finished_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                    
+                    # Log result
+                    log_result({
+                        "lang": lang,
+                        "lang_name": game["lang_name"],
+                        "difficulty": game["difficulty"],
+                        "target_word": game["target_word"],
+                        "guess_count": game["guess_count"],
+                        "won": True,
+                        "guesses": [h["guess"] for h in game["history"]],
+                        "session_id": session_id,
+                        "started_at": game["started_at"],
+                    })
+                    
+                    self.respond_json({
+                        "colors": colors,
+                        "won": True,
+                        "guess_count": game["guess_count"],
+                        "finished": True,
+                        "message": f"🎉 Correct! {game['target_word']} in {game['guess_count']} guesses!",
+                    })
+                
+                elif game["guess_count"] >= game["max_guesses"]:
+                    game["won"] = False
+                    game["finished_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                    
+                    # Log result
+                    log_result({
+                        "lang": lang,
+                        "lang_name": game["lang_name"],
+                        "difficulty": game["difficulty"],
+                        "target_word": game["target_word"],
+                        "guess_count": game["guess_count"],
+                        "won": False,
+                        "guesses": [h["guess"] for h in game["history"]],
+                        "session_id": session_id,
+                        "started_at": game["started_at"],
+                    })
+                    
+                    self.respond_json({
+                        "colors": colors,
+                        "won": False,
+                        "guess_count": game["guess_count"],
+                        "finished": True,
+                        "target_word": game["target_word"],
+                        "message": f"Game over! The word was: {game['target_word']}",
+                    })
+                
+                else:
+                    self.respond_json({
+                        "colors": colors,
+                        "won": False,
+                        "guess_count": game["guess_count"],
+                        "finished": False,
+                    })
+            else:
+                # Invalid guess
+                self.respond_json({
+                        "error": result,
+                        "message": result == "NOT_VALID_WORD" and "Word not in dictionary" or "Wrong word length",
+                }, 400)
+    
+    def handle_check_word(self, data):
+        """Check if a word is valid for the current game language (for autocomplete/validation)."""
+        lang = data.get("lang")
+        word = data.get("word", "").lower().strip()
+        
+        if lang not in GAME_DATA["languages"]:
+            self.respond_json({"valid": False}, 400)
+            return
+        
+        valid_words = GAME_DATA["languages"][lang]["valid_words"]
+        self.respond_json({"valid": word in valid_words})
+    
+    def serve_index(self):
+        with open(os.path.join(TEMPLATES_DIR, "index.html"), "r", encoding="utf-8") as f:
+            html = f.read()
+        
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(html.encode("utf-8"))
+    
+    def serve_log_stats(self):
+        stats = {"total_games": 0, "by_lang": {}, "by_difficulty": {}, "win_rates": {}}
+        try:
+            with open(LOG_FILE, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    game = json.loads(line)
+                    stats["total_games"] += 1
+                    
+                    lang = game.get("lang", "unknown")
+                    stats["by_lang"][lang] = stats["by_lang"].get(lang, 0) + 1
+                    
+                    diff = game.get("difficulty", "unknown")
+                    if diff not in stats["by_difficulty"]:
+                        stats["by_difficulty"][diff] = {"played": 0, "won": 0}
+                    stats["by_difficulty"][diff]["played"] += 1
+                    if game.get("won"):
+                        stats["by_difficulty"][diff]["won"] += 1
+                    
+                    if lang not in stats["win_rates"]:
+                        stats["win_rates"][lang] = {"played": 0, "won": 0}
+                    stats["win_rates"][lang]["played"] += 1
+                    if game.get("won"):
+                        stats["win_rates"][lang]["won"] += 1
+        except FileNotFoundError:
+            pass
+        
+        # Calculate percentages
+        for diff in stats["by_difficulty"]:
+            d = stats["by_difficulty"][diff]
+            d["win_rate"] = round(d["won"] / d["played"] * 100, 1) if d["played"] > 0 else 0
+        
+        for lang in stats["win_rates"]:
+            w = stats["win_rates"][lang]
+            w["win_rate"] = round(w["won"] / w["played"] * 100, 1) if w["played"] > 0 else 0
+        
+        self.respond_json(stats)
+    
+    def respond_json(self, data, status=200):
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
+    
+    def log_message(self, format, *args):
+        """Suppress default logging for static files."""
+        pass
+
+def main():
+    port = int(os.environ.get("WORDLE_PORT", 8765))
+    
+    # Create templates dir
+    os.makedirs(TEMPLATES_DIR, exist_ok=True)
+    
+    server = HTTPServer(("0.0.0.0", port), WordleHandler)
+    print(f"🎮 Human Wordle Server running on http://localhost:{port}")
+    print(f"   Log file: {LOG_FILE}")
+    print(f"   Data: {len(GAME_DATA['languages'])} languages, {sum(len(d['valid_words']) for d in GAME_DATA['languages'].values())} valid words total")
+    print(f"   Press Ctrl+C to stop")
+    
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nShutting down...")
+        server.shutdown()
+
+if __name__ == "__main__":
+    main()
