@@ -5,14 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLM Word Game Leaderboard</title>
 <style>
+/* Theme system: same variables + same storage key as the game page (word-game-theme) */
 :root {
-  --bg: #ffffff; --text: #1a1a1b; --border: #d3d6da;
-  --muted: #6b6f76; --accent: #6aaa64; --accent2: #c9b458;
+  --bg: #f8fafc; --text: #0f172a; --border: #e2e8f0;
+  --muted: #64748b; --accent: #22c55e; --accent2: #eab308;
   --card: #ffffff;
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #121213; --text: #ffffff; --border: #3a3a3c; --muted: #9a9ea5; --card: #1a1a1c; }
+  :root:not([data-theme="light"]) {
+    --bg: #0f172a; --text: #f8fafc; --border: #334155;
+    --muted: #94a3b8; --accent: #10b981; --accent2: #f59e0b;
+    --card: #1e293b;
+    color-scheme: dark;
+  }
 }
+body[data-theme="dark"] {
+  --bg: #0f172a; --text: #f8fafc; --border: #334155;
+  --muted: #94a3b8; --accent: #10b981; --accent2: #f59e0b;
+  --card: #1e293b;
+  color-scheme: dark;
+}
+body[data-theme="light"] {
+  --bg: #f8fafc; --text: #0f172a; --border: #e2e8f0;
+  --muted: #64748b; --accent: #22c55e; --accent2: #eab308;
+  --card: #ffffff;
+  color-scheme: light;
+}
+body { transition: background-color .3s ease, color .3s ease; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { font-family: 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--text); padding: 18px; line-height: 1.45; }
 .wrap { max-width: 1080px; margin: 0 auto; }
@@ -88,6 +108,25 @@ table.detail tr:hover td { background: rgba(128,128,128,.07); }
 </div>
 
 <script>
+function applyTheme(theme) {
+  var safeTheme = theme === 'dark' ? 'dark' : 'light';
+  document.body.dataset.theme = safeTheme;
+  document.documentElement.dataset.theme = safeTheme;
+  try { localStorage.setItem('word-game-theme', safeTheme); } catch (e) {}
+}
+(function () {
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('word-game-theme'); } catch (e) {}
+  if (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    savedTheme = 'dark';
+  }
+  applyTheme(savedTheme || 'light');
+  // stay in sync if the theme is changed on the game page in another tab
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'word-game-theme') applyTheme(e.newValue || 'light');
+  });
+})();
+
 var LLM = null;
 
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
