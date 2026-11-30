@@ -1,0 +1,12 @@
+name = "hwe-results"
+main = "worker.js"
+compatibility_date = "2026-11-30"
+
+[vars]
+BUCKET_PREFIX = "results/"
+
+[[r2_buckets]]
+bucket_name = "hwe-results"
+binding = "RESULTS"
+
+# CORS origin allowlist lives in worker.js.

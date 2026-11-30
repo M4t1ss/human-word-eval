@@ -1,0 +1,66 @@
+name: Sync human results from R2
+
+on:
+  schedule:
+    # every 6 hours
+    - cron: '0 */6 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    if: ${{ github.repository == 'M4t1ss/human-word-eval' }}
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          aws-region: auto
+
+      - name: List new result objects
+        id: list
+        run: |
+          EP="https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+          aws s3api list-objects-v2 --endpoint-url "$EP" \
+            --bucket hwe-results --prefix results/ \
+            --query 'Contents[].Key' --output text > all-keys.txt
+          # keep only keys not yet synced
+          touch collector/synced-keys.txt
+          grep -Fxv -f collector/synced-keys.txt all-keys.txt > new-keys.txt || true
+          n=$(grep -c . new-keys.txt 2>/dev/null || echo 0)
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+
+      - name: Append new results to human-results.jsonl
+        if: steps.list.outputs.count > 0
+        run: |
+          EP="https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+          # fetch each new key, append its single JSONL line
+          while read -r key; do
+            [ -z "$key" ] && continue
+            aws s3api get-object --endpoint-url "$EP" \
+              --bucket hwe-results --key "$key" out.jsonl >/dev/null
+            cat out.jsonl >> human-results.jsonl
+            echo "$key" >> collector/synced-keys.txt
+            rm -f out.jsonl
+          done < new-keys.txt
+          n=$(wc -l < human-results.jsonl)
+          echo "human-results.jsonl now has $n lines"
+
+      - name: Commit
+        if: steps.list.outputs.count > 0
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add human-results.jsonl collector/synced-keys.txt
+          git commit -m "Sync human results from R2 collector"
+          git push

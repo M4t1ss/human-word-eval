@@ -1200,6 +1200,10 @@
       }
     };
 
+    // Results collector endpoint (GitHub Pages). Empty => only the local
+    // /api/log-result is used (server.py). See collector/worker.js.
+    var CONFIG = { RESULTS_ENDPOINT: '' };
+
     const LANG_EXTRA = {
       wordle_de: ['ä', 'ö', 'ü', 'ß'],
       wordle_es: ['ñ'],
@@ -1961,12 +1965,23 @@
         console.error('Save to localStorage failed', e);
       }
 
-      // Send to server for logging
-      fetch('/api/log-result', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(result)
-      }).catch(function (e) { console.error('Log failed', e); });
+      // Send to the results collector. On GitHub Pages this is the Cloudflare
+      // Worker (CONFIG.RESULTS_ENDPOINT); when served by server.py the local
+      // /api/log-result is used and the Worker call is skipped.
+      var endpoints = [];
+      if (CONFIG.RESULTS_ENDPOINT) endpoints.push(CONFIG.RESULTS_ENDPOINT);
+      endpoints.push('/api/log-result');
+      var logNext = function (i) {
+        if (i >= endpoints.length) return;
+        fetch(endpoints[i], {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(result)
+        }).then(function (r) {
+          if (!r.ok) logNext(i + 1);
+        }).catch(function () { logNext(i + 1); });
+      };
+      logNext(0);
     }
 
     function loadResults() {

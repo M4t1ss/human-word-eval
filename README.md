@@ -103,6 +103,24 @@ pick them up with no code changes. The leaderboard also has a
 "Load llm.json…" button to preview a file from your computer without
 republishing.
 
+## Human-play results collection
+
+The game page always saves results to the player's browser (localStorage,
+powers the personal stats overlay). For *centralized* collection:
+
+- **Local / tunneled** — run `server.py` (e.g. behind cloudflared); the page
+  posts to `/api/log-result` and the server appends to `human-results.jsonl`.
+- **GitHub Pages** — no server exists there, so the page additionally posts to
+  a free **Cloudflare Worker** (`collector/worker.js`, R2 bucket
+  `hwe-results`). A scheduled GitHub Actions workflow
+  (`.github/workflows/sync-results.yml`) pulls new results from R2 into
+  `human-results.jsonl` every 6 hours.
+
+To switch on the Pages collector: deploy the Worker (`cd collector &&
+npx wrangler deploy`), then set `CONFIG.RESULTS_ENDPOINT` in
+`templates/index.html` (the worker URL) and re-run `python3 gen_html.py`.
+The endpoint stays empty in `server.py` mode, so nothing doubles up.
+
 ## Repository layout
 
 ```
