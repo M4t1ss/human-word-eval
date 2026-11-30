@@ -167,7 +167,8 @@
     var board = s.board;
     var toast = document.createElement('div');
     toast.className = 'rej-toast';
-    toast.textContent = '\u2717 ' + (guess ? '\u201c' + guess + '\u201d' : '\u2026') + ' \u00b7 ' + REJ_REASONS[code];
+    toast.innerHTML = '<span class="rej-word">\u2717 ' + (guess ? '\u201c' + guess + '\u201d' : '\u2026') + '</span>' +
+      '<span class="rej-why">' + REJ_REASONS[code] + '</span>';
     board.el.appendChild(toast);
     var tiles = (rowIdx >= 0 && board.rows[rowIdx]) ? board.rows[rowIdx] : null;
     timers.push(setTimeout(function () {

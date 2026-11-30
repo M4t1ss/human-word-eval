@@ -1020,17 +1020,23 @@
       80% { transform: translateX(4px); }
     }
     .rej-toast {
-      position: absolute; left: 50%; top: 50%;
-      transform: translate(-50%, -50%) scale(0.7);
-      background: rgba(239, 68, 68, 0.92);
-      color: #fff; font-weight: 700; font-size: 0.7rem;
-      padding: 4px 9px; border-radius: 8px;
-      white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis;
+      position: absolute; inset: 2px;
+      transform: scale(0.7);
+      background: rgba(220, 38, 38, 0.94);
+      color: #fff; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 2px;
+      padding: 4px 6px; border-radius: 6px;
       opacity: 0; transition: all 0.18s ease;
       pointer-events: none; z-index: 5;
       box-shadow: 0 4px 14px rgba(0,0,0,0.3);
     }
-    .rej-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .rej-toast .rej-word {
+      font-size: 0.95rem; line-height: 1.1;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+    }
+    .rej-toast .rej-why { font-size: 0.68rem; font-weight: 600; opacity: 0.9; }
+    .rej-toast.show { opacity: 1; transform: scale(1); }
     .mboard { position: relative; }
     .rej-badge {
       display: inline-flex; align-items: center; gap: 3px;
