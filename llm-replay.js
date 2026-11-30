@@ -132,6 +132,11 @@
     }
   }
 
+  // Rows of the board grid (at the usual width) hold 3 cards — play the LLMs
+  // in waves of 3, in board order (top performers first), so the viewer can
+  // actually follow who is doing what.
+  var GROUP_SIZE = 3;
+
   function play() {
     clearTimers();
     var speed = 1 / parseFloat((el.overlay.querySelector('#replay-speed') || {}).dataset.speed || '1');
@@ -147,20 +152,25 @@
       card.appendChild(b.el);
       seq.push({ card: card, board: b, rows: b.turns.length });
     });
-    var modelGap = 140 * speed;
-    var rowGap = 90 * speed;
+    var rowTime = 5 * 190 * speed + 90 * speed; // time to reveal one row + gap
+    var groupGap = 600 * speed; // pause between waves
     var base = 150;
-    seq.forEach(function (s, i) {
-      var start = base + i * modelGap;
-      for (var r = 0; r < s.rows; r++) {
-        (function (r) {
-          var t = start + r * (5 * 190 * speed + rowGap);
-          timers.push(setTimeout(function () { reveal(s.board, r, 0, speed, null); }, t));
-        })(r);
-      }
-    });
-    var maxRows = seq.length ? Math.max.apply(null, seq.map(function (s) { return s.rows; })) : 0;
-    var total = base + (seq.length - 1) * modelGap + maxRows * (5 * 190 * speed + rowGap) + 900;
+    var t = base;
+    for (var i = 0; i < seq.length; i += GROUP_SIZE) {
+      var group = seq.slice(i, i + GROUP_SIZE);
+      var gStart = t;
+      group.forEach(function (s) {
+        for (var r = 0; r < s.rows; r++) {
+          (function (r) {
+            var tt = gStart + r * rowTime;
+            timers.push(setTimeout(function () { reveal(s.board, r, 0, speed, null); }, tt));
+          })(r);
+        }
+      });
+      var gMax = Math.max.apply(null, group.map(function (s) { return s.rows; }));
+      t = gStart + gMax * rowTime + groupGap;
+    }
+    var total = t + 900;
     var countEl = el.overlay.querySelector('#replay-count');
     countEl.textContent = 'Playing…';
     timers.push(setTimeout(function () { countEl.textContent = ''; }, total));
@@ -174,8 +184,19 @@
 
     el.boards.innerHTML = '';
     el.playsByModel = {};
+    // Board order = this language's win rate (overall as fallback), so the
+    // first wave of the replay is the top 3 for this language.
+    var statsLangOrder = ((LLM.stats || {}).by_lang || {})[lang] || {};
+    var overallOrder = (LLM.stats || {}).overall || {};
+    var sortedModels = (LLM.models || []).slice().sort(function (a, b) {
+      function wr(m) {
+        var s = statsLangOrder[m.key] || overallOrder[m.key];
+        return s ? s.win_rate : -1;
+      }
+      return wr(b) - wr(a);
+    });
     if (g) {
-      (LLM.models || []).forEach(function (m) {
+      sortedModels.forEach(function (m) {
         var p = g.p[m.key];
         el.playsByModel[m.key] = p || null;
         var card = document.createElement('div');
@@ -192,9 +213,9 @@
     }
 
     // side stats: per-model win rate + avg guesses for this language
-    var stats = ((LLM.stats || {}).by_lang || {})[lang] || {};
+    var stats = statsLangOrder;
     var rowsHtml = '';
-    (LLM.models || []).forEach(function (m) {
+    sortedModels.forEach(function (m) {
       var s = stats[m.key];
       if (!s) return;
       var wr = Math.round(s.win_rate * 100);
