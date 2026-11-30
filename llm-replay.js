@@ -63,7 +63,7 @@
       '</div>' +
       '<div id="replay-controls">' +
       '  <button id="replay-play">▶ Play</button>' +
-      '  <button id="replay-speed" data-speed="1">1×</button>' +
+      '  <button id="replay-speed" data-speed="0.5">0.5×</button>' +
       '  <span id="replay-count" style="font-size:.75rem;opacity:.7"></span>' +
       '</div>' +
       '<div id="replay-body">' +
@@ -84,8 +84,8 @@
     ov.querySelector('#replay-play').onclick = play;
     var speedBtn = ov.querySelector('#replay-speed');
     speedBtn.onclick = function () {
-      var s = parseFloat(speedBtn.dataset.speed || '1');
-      s = s >= 4 ? 0.5 : s * 2;
+      var s = parseFloat(speedBtn.dataset.speed || '0.5');
+      s = s >= 4 ? 0.25 : s * 2;
       speedBtn.dataset.speed = s;
       speedBtn.textContent = s + '×';
     };
