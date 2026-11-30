@@ -17,6 +17,13 @@ leaderboard and per-language summaries for the replay sidebar.
 Turn colors are extracted from the benchmark's own feedback strings
 (the ground truth of what each model saw), stored per turn as
 [guess, [green|yellow|grey x5]].
+
+Rejected (invalid) attempts are written to a sibling file
+(<out> minus .json + -rejects.json, e.g. llm-rejects.json):
+    { [lang]: { [wordLower]: { [modelKey]: [[guessOrNull, reasonCode, turnIdx], ...] } } }
+where reasonCode is 0=not a valid word, 1=wrong length, 2=format/parse
+error, and turnIdx = number of valid turns already completed when the
+rejection happened (so the replay can interleave them chronologically).
 """
 import argparse
 import collections
@@ -46,6 +53,62 @@ YELLOW_TOKEN = {
 
 import re as _re
 _FB_RE = _re.compile(r"(\S+)<([^>]+)>")
+
+# Per-language guess tag as written by the models (from the game prompt).
+GUESS_TAG = {
+    "wordle": r"guess\s*:",
+    "wordle_de": r"rateversuch\s*:",
+    "wordle_es": r"intento\s*:",
+    "wordle_et": r"pakkumine\s*:",
+    "wordle_fr": r"tentative\s*:",
+    "wordle_ja": r"\u6b21\u306e\u63a8\u7d04\s*[:\uff1a]",
+    "wordle_lt": r"sp\u0117jimas\s*:",
+    "wordle_lv": r"min\u0113jums\s*:",
+    "wordle_pt": r"palpite\s*:",
+}
+
+
+def rejection_reason_code(text):
+    """Classify a benchmark rejection message: 0=invalid word, 1=wrong length, 2=format."""
+    sl = text.lower()
+    if any(k in sl for k in ("length", "l\u00e4nge", "longitud", "pikkus", "ilgis", "garum")):
+        return 1
+    if any(k in sl for k in ("valid", "g\u00fcltig", "v\u00e1lida")):
+        return 0
+    return 2
+
+
+def extract_rejections(it, langname):
+    """Chronological rejected attempts as [guessOrNull, reasonCode, turnIdx].
+
+    Walks the interaction turns: a player response is followed either by a
+    GM metadata message with guess_feedback (valid turn) or one without
+    (rejection). turnIdx counts how many valid turns had completed by then.
+    """
+    tag_re = _re.compile(GUESS_TAG.get(langname, r"guess\s*:"), _re.M | _re.I)
+    out = []
+    pending = None
+    valid_done = 0
+    for msgs in it.get("turns") or []:
+        for m in msgs:
+            act = m.get("action") or {}
+            if m.get("from") == "Player 1" and act.get("type") == "get message":
+                content = act.get("content", "")
+                mm = tag_re.search(content)
+                if mm:
+                    val = content[mm.end():].split("\n")[0].strip().strip("\u00ab\u00bb\"'").strip()
+                    pending = val[:16] if val else None
+                else:
+                    pending = None  # no guess tag -> text not recoverable
+            elif m.get("from") == "GM" and act.get("type") == "metadata":
+                c = act.get("content", "")
+                if "guess_feedback" in c:
+                    valid_done += 1
+                    pending = None
+                else:
+                    out.append([pending, rejection_reason_code(c), valid_done])
+                    pending = None
+    return out
 
 
 def parse_feedback(fb, lang):
@@ -147,9 +210,24 @@ def main():
                                 info["hf"] = p.get("huggingface_id")
                             info["open_weight"] = bool(p.get("open_weight"))
                             break
-                    play = {"t": turns, "r": result, "gc": len(turns), "tr": tier}
+                    play = {"t": turns, "r": result, "gc": len(turns), "tr": tier,
+                            "x": extract_rejections(it, langname)}
                     games[langname][word.lower()].setdefault(model, play)
                     n += 1
+
+    # ---- rejections payload (sibling file) ----
+    rej_payload = {}
+    n_rej = 0
+    for lang, words in games.items():
+        for word, entries in words.items():
+            for m, p in entries.items():
+                if p["x"]:
+                    rej_payload.setdefault(lang, {}).setdefault(word, {})[m] = p["x"]
+                    n_rej += sum(1 for _ in p["x"])
+    rej_path = args.out[:-5] + "-rejects.json" if args.out.endswith(".json") else args.out + ".rejects.json"
+    with open(rej_path, "w", encoding="utf-8") as f:
+        json.dump(rej_payload, f, ensure_ascii=False, separators=(",", ":"))
+    rej_size = os.path.getsize(rej_path)
 
     # ---- aggregate stats ----
     def agg(lang_key):
@@ -242,6 +320,7 @@ def main():
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     size = os.path.getsize(args.out)
     print(f"games: {n} (skipped {n_bad}), models: {len(model_order)}, langs: {len(games)}")
+    print(f"rejected attempts: {n_rej} -> {rej_path} ({rej_size/1024/1024:.2f} MB)")
     print(f"feedback-vs-guesses mismatches (length-aligned): {n_fb_guess_mismatch}")
     print("models:")
     for m in model_order:

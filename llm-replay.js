@@ -1,16 +1,23 @@
 /* LLMReplay — animated replay of how each LLM played the word the human just played.
- * Loads llm.json (served statically) and renders one mini-board per model.
+ * Loads llm.json + llm-rejects.json (served statically) and renders one mini-board per model.
  *
  * llm.json shape (relevant parts):
  *   models: [{key,name,params,...}]
  *   games:  { [lang]: { [wordLower]: { t: tier, p: { [modelKey]: [turns, result, guessCount] } } } }
  *     where turns = [[guessStr, [c0,c1,c2,c3,c4]], ...]  (colors: green|yellow|grey)
  *   stats:  { overall:{...}, by_lang:{...}, by_tier:{...} }
+ *
+ * llm-rejects.json (optional — the replay works without it):
+ *   { [lang]: { [wordLower]: { [modelKey]: [[guessOrNull, reasonCode, turnIdx], ...] } } }
+ *     reasonCode: 0=not a valid word, 1=wrong length, 2=format/parse error.
+ *     turnIdx = number of valid turns already completed when the rejection happened,
+ *     so rejections interleave chronologically with the played rows.
  */
 (function (global) {
   'use strict';
 
   var LLM = null;
+  var REJ = null;
 
   function loadLLM() {
     if (LLM) return Promise.resolve(LLM);
@@ -21,6 +28,19 @@
       })
       .then(function (d) { LLM = d; return LLM; });
   }
+
+  function loadREJ() {
+    if (REJ !== null) return Promise.resolve(REJ);
+    return fetch('llm-rejects.json', { cache: 'force-cache' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('llm-rejects.json HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (d) { REJ = d || {}; return REJ; })
+      .catch(function () { REJ = {}; return REJ; }); // optional data — never block the replay
+  }
+
+  var REJ_REASONS = ['not a valid word', 'wrong length', 'unparseable'];
 
   function resultLabel(play) {
     if (!play) return { text: '—', cls: 'na' };
@@ -53,7 +73,8 @@
       '</div>' +
       '<div id="replay-note">Replays are reconstructed from recorded LLM benchmark games on the same word. ' +
       'Colors are the exact feedback each model received during the benchmark. ' +
-      'Aborted runs ended without a final guess (format failures / repeated invalid guesses).</div>';
+      'Shaking tiles with a red toast are rejected attempts (wrong length / not a valid word / unparseable) — ' +
+      'the model had to start that guess over. Aborted runs ended without a final guess.</div>';
     document.body.appendChild(ov);
     el.overlay = ov;
     el.title = ov.querySelector('#replay-title');
@@ -137,6 +158,40 @@
   // actually follow who is doing what.
   var GROUP_SIZE = 3;
 
+  // Show a rejected attempt on a board: fill the row the model was aiming at
+  // with the (invalid) guess, shake it, show a toast with the reason, then
+  // clear it. rowIdx < 0 => toast only (nothing recoverable to display).
+  var REJ_CAP = 6; // max toasts animated per board (badge shows the real total)
+  function showReject(s, rowIdx, rej, speed) {
+    var guess = rej[0], code = rej[1];
+    var board = s.board;
+    var toast = document.createElement('div');
+    toast.className = 'rej-toast';
+    toast.textContent = '\u2717 ' + (guess ? '\u201c' + guess + '\u201d' : '\u2026') + ' \u00b7 ' + REJ_REASONS[code];
+    board.el.appendChild(toast);
+    var tiles = (rowIdx >= 0 && board.rows[rowIdx]) ? board.rows[rowIdx] : null;
+    timers.push(setTimeout(function () {
+      toast.classList.add('show');
+      if (tiles && guess) {
+        var gl = Array.from(guess);
+        for (var i = 0; i < 5; i++) tiles[i].textContent = i < gl.length ? gl[i] : '';
+      }
+      if (tiles) {
+        for (var j = 0; j < 5; j++) tiles[j].classList.add('shake');
+      }
+      timers.push(setTimeout(function () {
+        if (tiles) {
+          for (var k = 0; k < 5; k++) {
+            tiles[k].classList.remove('shake');
+            tiles[k].textContent = '';
+          }
+        }
+        toast.classList.remove('show');
+        timers.push(setTimeout(function () { toast.remove(); }, 250));
+      }, 950 * speed));
+    }, 40));
+  }
+
   function play() {
     clearTimers();
     var speed = 1 / parseFloat((el.overlay.querySelector('#replay-speed') || {}).dataset.speed || '1');
@@ -150,9 +205,15 @@
       var turns = (playRec && playRec[0]) ? playRec[0] : [];
       var b = makeBoard(turns);
       card.appendChild(b.el);
-      seq.push({ card: card, board: b, rows: b.turns.length });
+      // rejected attempts grouped by the valid-turn count at the moment of rejection
+      var rejByTurn = {};
+      (el.rejByModel[key] || []).forEach(function (r) {
+        (rejByTurn[r[2]] = rejByTurn[r[2]] || []).push(r);
+      });
+      seq.push({ card: card, board: b, rows: b.turns.length, rejByTurn: rejByTurn });
     });
     var rowTime = 5 * 190 * speed + 90 * speed; // time to reveal one row + gap
+    var rejTime = 1050 * speed; // time per rejected attempt
     var groupGap = 600 * speed; // pause between waves
     var base = 150;
     var t = base;
@@ -160,15 +221,35 @@
       var group = seq.slice(i, i + GROUP_SIZE);
       var gStart = t;
       group.forEach(function (s) {
+        var bt = gStart;
         for (var r = 0; r < s.rows; r++) {
-          (function (r) {
-            var tt = gStart + r * rowTime;
-            timers.push(setTimeout(function () { reveal(s.board, r, 0, speed, null); }, tt));
-          })(r);
+          var rejs = (s.rejByTurn[r] || []).slice(0, REJ_CAP);
+          rejs.forEach(function (rej, j) {
+            (function (rej, at) {
+              timers.push(setTimeout(function () { showReject(s, r, rej, speed); }, at));
+            })(rej, bt + j * rejTime);
+          });
+          bt += rejs.length * rejTime;
+          (function (r, at) {
+            timers.push(setTimeout(function () { reveal(s.board, r, 0, speed, null); }, at));
+          })(r, bt);
+          bt += rowTime;
         }
+        // rejections after the last valid turn (common in aborted games)
+        var tail = [];
+        Object.keys(s.rejByTurn).forEach(function (k) {
+          if (parseInt(k, 10) >= s.rows) tail = tail.concat(s.rejByTurn[k]);
+        });
+        tail.slice(0, REJ_CAP).forEach(function (rej, j) {
+          (function (rej, at) {
+            timers.push(setTimeout(function () { showReject(s, -1, rej, speed); }, at));
+          })(rej, bt + j * rejTime);
+        });
+        bt += Math.min(tail.length, REJ_CAP) * rejTime;
+        s.boardDur = bt - gStart;
       });
-      var gMax = Math.max.apply(null, group.map(function (s) { return s.rows; }));
-      t = gStart + gMax * rowTime + groupGap;
+      var gMax = Math.max.apply(null, group.map(function (s) { return s.boardDur; }));
+      t = gStart + gMax + groupGap;
     }
     var total = t + 900;
     var countEl = el.overlay.querySelector('#replay-count');
@@ -184,6 +265,7 @@
 
     el.boards.innerHTML = '';
     el.playsByModel = {};
+    el.rejByModel = ((REJ || {})[lang] || {})[target.toLowerCase()] || {};
     // Board order = this language's win rate (overall as fallback), so the
     // first wave of the replay is the top 3 for this language.
     var statsLangOrder = ((LLM.stats || {}).by_lang || {})[lang] || {};
@@ -204,8 +286,10 @@
         card.dataset.model = m.key;
         var lab = resultLabel(p);
         var params = m.params ? ' <span class="params">' + m.params + '</span>' : '';
+        var rejs = el.rejByModel[m.key] || [];
+        var badge = rejs.length ? ' <span class="rej-badge" title="Rejected attempts — wrong length / not a valid word / unparseable. Watch them shake out during playback.">\u26a0 ' + rejs.length + ' rejected</span>' : '';
         card.innerHTML = '<div class="llm-card-name"><span>' + m.name + params + '</span></div>' +
-          '<div class="llm-card-result ' + lab.cls + '">' + lab.text + '</div>';
+          '<div class="llm-card-result ' + lab.cls + '">' + lab.text + badge + '</div>';
         el.boards.appendChild(card);
       });
     } else {
@@ -246,7 +330,7 @@
     if (!el.overlay) buildDom();
     el.lang = lang;
     el.target = target;
-    loadLLM().then(function () { render(lang, target); })
+    Promise.all([loadLLM(), loadREJ()]).then(function () { render(lang, target); })
       .catch(function (err) { alert('Could not load LLM data (llm.json): ' + err.message); });
   }
 

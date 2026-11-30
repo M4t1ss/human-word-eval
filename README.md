@@ -80,20 +80,28 @@ language, with a 0.5×–4× speed control and a replay button.
 - a model × language win-rate heatmap,
 - a full detail table (games, win %, avg guesses, 1-guess wins, aborts).
 
-### llm.json — the shared data file
+### llm.json / llm-rejects.json — the shared data files
 
-Both features read a single static file, `llm.json`, generated from the
-wordle-bench / benchmark result tree by `build_llm_data.py`:
+Both features read static files generated from the wordle-bench /
+benchmark result tree by `build_llm_data.py`:
 
 ```bash
 python3 build_llm_data.py --results-root /path/to/data/results --out llm.json
 ```
 
+which writes **`llm.json`** (games, turns, stats — used by the replay
+boards and the leaderboard) and **`llm-rejects.json`** (every *rejected*
+attempt each model made — wrong length, not a valid word, or unparseable —
+with the exact invalid guess and the moment it happened). The replay
+animates those as shaking tiles with a red toast between the normal rows,
+so you can watch a model flail before it gets a valid guess out.
+
 Adding new models: run new benchmark games into the same folder layout
 (`<model>/<lang>/<experiment>/instance_NNNNN/`), re-run the script, and
-commit the new `llm.json` — the replay and leaderboard pick them up with no
-code changes. The leaderboard also has a "Load llm.json…" button to preview
-a file from your computer without republishing.
+commit the new `llm.json` + `llm-rejects.json` — the replay and leaderboard
+pick them up with no code changes. The leaderboard also has a
+"Load llm.json…" button to preview a file from your computer without
+republishing.
 
 ## Repository layout
 
@@ -103,7 +111,8 @@ templates/index.html  Same page, canonical source of the inlined word data
 leaderboard.html      LLM leaderboard (static)
 llm-replay.js         Post-game LLM replay widget
 llm.json              LLM benchmark data (replay + leaderboard)
-build_llm_data.py     Generates llm.json from a benchmark result tree
+llm-rejects.json      rejected/invalid LLM attempts (replay animation)
+build_llm_data.py     Generates both files from a benchmark result tree
 gen_html.py           Syncs game-data.json / embedded_data.json / index.html
                       from the inlined data in templates/index.html
 server.py             Optional HTTP server (game recording + static serving)

@@ -1010,6 +1010,34 @@
       max-width: 1200px; width: 100%; margin: 12px auto 0;
       font-size: 0.75rem; opacity: 0.65;
     }
+    /* rejected-guess toasts (invalid words the LLMs tried) */
+    .mtile.shake { animation: shake 0.4s ease-in-out; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .rej-toast {
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff; font-weight: 700; font-size: 0.7rem;
+      padding: 4px 9px; border-radius: 8px;
+      white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis;
+      opacity: 0; transition: all 0.18s ease;
+      pointer-events: none; z-index: 5;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    }
+    .rej-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .mboard { position: relative; }
+    .rej-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(239, 68, 68, 0.14); color: #ef4444;
+      font-size: 0.62rem; font-weight: 700;
+      padding: 1px 6px; border-radius: 6px;
+    }
     @media (max-width: 900px) {
       #replay-body { flex-direction: column; }
       #replay-stats { width: 100%; max-height: none; }
