@@ -295,11 +295,181 @@ h1 {
   60% { transform: translateX(-4px); }
   80% { transform: translateX(4px); }
 }
+#nav-row { margin: 6px 0 2px; }
+#btn-leaderboard {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-bottom: 1px dashed var(--border);
+}
+#btn-leaderboard:hover { border-bottom-color: var(--text); }
+#ol-btns { display: flex; gap: 10px; justify-content: center; }
+#ol-btns .llm-btn {
+  background: var(--key-bg);
+  color: var(--key-text);
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+#ol-btns .llm-btn:hover { opacity: .88; }
+#replay-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 1000;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 16px;
+}
+#replay-overlay.show { display: flex; }
+#replay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto 10px;
+}
+#replay-head h2 { font-size: 1.15rem; font-weight: 700; }
+#replay-close {
+  background: none;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--text);
+}
+#replay-close:hover { border-color: var(--text); }
+#replay-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto 14px;
+}
+#replay-controls button, #replay-controls select {
+  padding: 6px 12px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--tile-empty);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+#replay-controls button.active { border-color: var(--green); }
+#replay-body {
+  display: flex;
+  gap: 18px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+#replay-boards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  flex: 1;
+}
+.llm-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--tile-empty);
+}
+.llm-card-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.llm-card-name .params { font-weight: 400; font-size: 0.7rem; color: var(--text); opacity: .6; }
+.llm-card-result {
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin: 2px 0 6px;
+}
+.llm-card-result.win { color: var(--green); }
+.llm-card-result.loss { color: var(--grey); }
+.llm-card-result.aborted { color: var(--yellow); }
+.llm-card-result.na { opacity: .5; }
+.mboard { display: grid; gap: 3px; }
+.mrow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.mtile {
+  aspect-ratio: 1;
+  border: 1.5px solid var(--tile-border);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(0.7rem, 2.2vw, 1rem);
+  font-weight: 700;
+  background: var(--tile-empty);
+  color: var(--text);
+  overflow: hidden;
+}
+.mtile.filled { border-color: var(--tile-active); }
+.mtile.flip { animation: flip .25s ease-in forwards; }
+.mtile.green  { background: var(--green); border-color: var(--green); color: #fff; }
+.mtile.yellow { background: var(--yellow); border-color: var(--yellow); color: #fff; }
+.mtile.grey   { background: var(--grey); border-color: var(--grey); color: #fff; }
+.mtile.dance  { animation: dance .5s ease-in-out; }
+#replay-stats {
+  width: 280px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--tile-empty);
+  max-height: 75vh;
+  overflow-y: auto;
+}
+#replay-stats h3 { font-size: 0.85rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .04em; }
+.llm-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  font-size: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.llm-stat-row .nm { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.llm-stat-row .wr { font-weight: 700; width: 42px; text-align: right; }
+.llm-stat-row .ag { width: 34px; text-align: right; opacity: .7; }
+#replay-note {
+  max-width: 1200px;
+  width: 100%;
+  margin: 12px auto 0;
+  font-size: 0.75rem;
+  opacity: .65;
+}
+@media (max-width: 900px) {
+  #replay-body { flex-direction: column; }
+  #replay-stats { width: 100%; max-height: none; }
+}
 </style>
 </head>
 <body>
 
 <h1>Word Game Experiment</h1>
+
+<div id="nav-row">
+  <a id="btn-leaderboard" href="leaderboard.html">&#127942; LLM Leaderboard</a>
+</div>
 
 <div id="selectors">
   <div id="lang-grid"></div>
@@ -329,7 +499,10 @@ h1 {
   <div id="overlay-box">
     <h2 id="ol-title"></h2>
     <p id="ol-msg"></p>
-    <button id="ol-btn">Play Again</button>
+    <div id="ol-btns">
+      <button id="ol-btn">Play Again</button>
+      <button id="ol-llm-btn" class="llm-btn">&#129302; See how LLMs played</button>
+    </div>
   </div>
 </div>
 
@@ -773,14 +946,25 @@ statsOv.onclick = function(e) { if (e.target === statsOv) statsOv.classList.remo
 document.getElementById('btn-export').onclick = exportResults;
 overlayEl.onclick = function(e) { if (e.target === overlayEl) overlayEl.classList.remove('show'); };
 
+// LLM replay (llm-replay.js)
+document.getElementById('ol-llm-btn').onclick = function() {
+  if (window.LLMReplay) {
+    overlayEl.classList.remove('show');
+    LLMReplay.show(state.lang, state.target);
+  }
+};
+
 init();
 </script>
+<script src="llm-replay.js"></script>
 </body>
 </html>'''
 
 html = html.replace('GAME_DATA_PLACEHOLDER', GAME_DATA_JSON)
 
-with open('templates/index.html', 'w', encoding='utf-8') as f:
-    f.write(html)
+import os
+for target in ('index.html', os.path.join('templates', 'index.html')):
+    with open(target, 'w', encoding='utf-8') as f:
+        f.write(html)
 
-print('Written. HTML size: {:.1f} KB'.format(len(html.encode('utf-8')) / 1024))
+print('Written index.html + templates/index.html. Size: {:.1f} KB'.format(len(html.encode('utf-8')) / 1024))

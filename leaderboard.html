@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Word Game Leaderboard</title>
+<style>
+:root {
+  --bg: #ffffff; --text: #1a1a1b; --border: #d3d6da;
+  --muted: #6b6f76; --accent: #6aaa64; --accent2: #c9b458;
+  --card: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121213; --text: #ffffff; --border: #3a3a3c; --muted: #9a9ea5; --card: #1a1a1c; }
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--text); padding: 18px; line-height: 1.45; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid var(--text); padding-bottom: 10px; margin-bottom: 18px; }
+h1 { font-size: 1.4rem; letter-spacing: .03em; text-transform: uppercase; }
+header a { color: var(--text); text-decoration: none; font-weight: 600; font-size: .9rem; border-bottom: 1px dashed var(--border); }
+header a:hover { border-bottom-color: var(--text); }
+.meta { font-size: .78rem; color: var(--muted); margin-bottom: 14px; }
+.meta button { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: .78rem; margin-left: 8px; }
+.meta button:hover { border-color: var(--text); }
+h2 { font-size: 1rem; margin: 22px 0 10px; text-transform: uppercase; letter-spacing: .04em; font-size: .9rem; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.note { font-size: .75rem; color: var(--muted); margin-top: 6px; }
+/* overall bars */
+.bar-row { display: grid; grid-template-columns: 190px 1fr 150px; gap: 10px; align-items: center; padding: 4px 0; }
+.bar-row .nm { font-size: .8rem; font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { position: relative; height: 20px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.bar-fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 4px; transition: width .5s; }
+.bar-fill.weak { background: var(--muted); }
+.bar-row .val { font-size: .75rem; color: var(--muted); white-space: nowrap; }
+/* heatmap */
+.hm { display: grid; gap: 2px; overflow-x: auto; }
+.hm .cell { display: flex; align-items: center; justify-content: center; font-size: .7rem; font-weight: 600; border-radius: 3px; height: 26px; min-width: 56px; color: #fff; }
+.hm .lab { display: flex; align-items: center; font-size: .75rem; font-weight: 600; min-width: 170px; color: var(--text); padding-right: 6px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm .colh { font-size: .72rem; font-weight: 700; color: var(--muted); text-align: center; }
+/* table */
+table.detail { width: 100%; border-collapse: collapse; font-size: .78rem; }
+table.detail th, table.detail td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+table.detail th:first-child, table.detail td:first-child { text-align: left; }
+table.detail th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: .68rem; letter-spacing: .04em; }
+table.detail tr:hover td { background: rgba(128,128,128,.07); }
+.tierbars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 800px) { .tierbars { grid-template-columns: 1fr; } .bar-row { grid-template-columns: 130px 1fr 110px; } }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>LLM Word Game Leaderboard</h1>
+    <a href="index.html">&#127918; Back to the game</a>
+  </header>
+  <div class="meta" id="meta">Loading data…
+    <button id="btn-loadfile" type="button">Load llm.json…</button>
+    <input type="file" id="file-in" accept=".json,application/json" class="hidden">
+  </div>
+
+  <h2>Overall win rate</h2>
+  <div class="card" id="overall"></div>
+  <div class="note">Share of games won (wins / all recorded games). Avg. guesses counts every game played (aborted games included, which lowers the average). Sorted by win rate.</div>
+
+  <h2>Win rate by word frequency</h2>
+  <div class="tierbars" id="tiers"></div>
+  <div class="note">High = common words, Low = rare words (50 words each, 9 languages). Shows the top-8 models by overall win rate; full numbers in the table below.</div>
+
+  <h2>Win rate by language</h2>
+  <div class="card"><div class="hm" id="heatmap"></div></div>
+  <div class="note">Rows = models (sorted by overall win rate), columns = languages. Cell = win rate %. Grey cells have too few games. Aborted games (model never produced a final answer) count as non-wins.</div>
+
+  <h2>All models</h2>
+  <div class="card" style="overflow-x:auto"><table class="detail" id="detail"></table></div>
+
+  <h2>Adding new models</h2>
+  <div class="card">
+    <p style="font-size:.85rem">This page renders <b>llm.json</b> — a single file generated from the benchmark
+    result tree by <b>build_llm_data.py</b>:
+    <pre style="font-size:.75rem;background:rgba(128,128,128,.12);padding:8px;border-radius:6px;overflow-x:auto">python3 build_llm_data.py --results-root /path/to/data/results --out llm.json</pre></p>
+    <p style="font-size:.85rem;margin-top:8px">New benchmark runs only need to follow the same folder layout
+    (<span style="font-family:monospace;font-size:.8rem">&lt;model&gt;/&lt;lang&gt;/&lt;experiment&gt;/instance_NNNNN/</span>) —
+    re-run the script and every model here, and in the post-game replay on the game page, updates automatically.
+    Or load a different llm.json from your computer with the button above.</p>
+  </div>
+</div>
+
+<script>
+var LLM = null;
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+function modelByKey(key) {
+  var m = (LLM.models || []).find(function (x) { return x.key === key; });
+  return m || { key: key, name: key, params: '' };
+}
+function display(m) { return m.name + (m.params ? ' ' + m.params : ''); }
+
+function renderMeta() {
+  var d = new Date(LLM.generated);
+  document.getElementById('meta').innerHTML =
+    'Generated ' + d.toISOString().slice(0, 10) +
+    ' · ' + LLM.n_games.toLocaleString() + ' recorded games · ' + LLM.models.length + ' models · ' + Object.keys(LLM.games).length + ' languages' +
+    '<button id="btn-loadfile" type="button" style="margin-left:8px">Load llm.json…</button>' +
+    '<input type="file" id="file-in" accept=".json,application/json" class="hidden">';
+  wireFileInput();
+}
+
+function renderOverall() {
+  var s = LLM.stats.overall || {};
+  var rows = Object.keys(s).map(function (k) { return { k: k, v: s[k] }; })
+    .sort(function (a, b) { return b.v.win_rate - a.v.win_rate; });
+  var html = '';
+  rows.forEach(function (r) {
+    var m = modelByKey(r.k);
+    var pct = Math.round(r.v.win_rate * 1000) / 10;
+    var cls = r.v.win_rate > 0.15 ? '' : 'weak';
+    html += '<div class="bar-row">' +
+      '<div class="nm" title="' + esc(r.k) + '">' + esc(display(m)) + '</div>' +
+      '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + pct + '%"></div></div>' +
+      '<div class="val">' + pct + '% · avg ' + r.v.avg_guesses.toFixed(1) + ' · ' + r.v.games + 'g</div>' +
+      '</div>';
+  });
+  document.getElementById('overall').innerHTML = html;
+}
+
+function heatColor(v) {
+  // 0..1 win rate -> light grey to green
+  if (v == null) return 'transparent';
+  var t = Math.max(0, Math.min(1, v / 0.65)); // scale: 65%+ = full green
+  // interpolate from #9aa0a6 to #3e8948
+  var a = [154, 160, 166], b = [62, 137, 72];
+  var c = a.map(function (x, i) { return Math.round(x + (b[i] - x) * t); });
+  return 'rgb(' + c.join(',') + ')';
+}
+function heatText(v) {
+  if (v == null) return 'var(--muted)';
+  var t = Math.max(0, Math.min(1, v / 0.65));
+  return t > 0.55 ? '#fff' : 'var(--text)';
+}
+
+var LANG_ORDER = ['wordle', 'wordle_de', 'wordle_es', 'wordle_fr', 'wordle_pt', 'wordle_et', 'wordle_lv', 'wordle_lt', 'wordle_ja'];
+var LANG_NAMES = { wordle: 'English', wordle_de: 'German', wordle_es: 'Spanish', wordle_fr: 'French', wordle_pt: 'Portuguese', wordle_et: 'Estonian', wordle_lv: 'Latvian', wordle_lt: 'Lithuanian', wordle_ja: 'Japanese' };
+function langLabel(l) { return LANG_NAMES[l] || l; }
+
+function renderHeatmap() {
+  var byLang = LLM.stats.by_lang || {};
+  var langs = LANG_ORDER.filter(function (l) { return byLang[l]; });
+  var rows = Object.keys(LLM.stats.overall || {}).map(function (k) { return { k: k, wr: LLM.stats.overall[k].win_rate }; })
+    .sort(function (a, b) { return b.wr - a.wr; });
+  var cols = '170px repeat(' + langs.length + ', minmax(56px,1fr))';
+  var hm = document.getElementById('heatmap');
+  hm.style.gridTemplateColumns = cols;
+  var html = '<div></div>';
+  langs.forEach(function (l) { html += '<div class="colh">' + esc(langLabel(l)) + '</div>'; });
+  rows.forEach(function (r) {
+    var m = modelByKey(r.k);
+    html += '<div class="lab" title="' + esc(r.k) + '">' + esc(display(m)) + '</div>';
+    langs.forEach(function (l) {
+      var s = byLang[l] ? byLang[l][r.k] : null;
+      if (!s) { html += '<div class="cell" style="background:transparent;color:var(--muted)">—</div>'; return; }
+      var pct = Math.round(s.win_rate * 100);
+      html += '<div class="cell" style="background:' + heatColor(s.win_rate) + ';color:' + heatText(s.win_rate) + '" title="' + esc(display(m)) + ' · ' + esc(langLabel(l)) + ': ' + pct + '% (' + s.games + ' games, avg ' + s.avg_guesses + ')">' + pct + '%</div>';
+    });
+  });
+  hm.innerHTML = html;
+}
+
+function renderTiers() {
+  var byTier = LLM.stats.by_tier || {};
+  var top = Object.keys(LLM.stats.overall || {}).map(function (k) { return { k: k, wr: LLM.stats.overall[k].win_rate }; })
+    .sort(function (a, b) { return b.wr - a.wr; }).slice(0, 8);
+  var tiers = ['high', 'medium', 'low'];
+  var html = '';
+  tiers.forEach(function (t) {
+    var s = byTier[t] || {};
+    html += '<div class="card"><h3 style="font-size:.85rem;margin-bottom:8px">' + t.charAt(0).toUpperCase() + t.slice(1) + ' frequency</h3>';
+    top.forEach(function (r) {
+      var m = modelByKey(r.k);
+      var st = s[r.k];
+      var pct = st ? Math.round(st.win_rate * 100) : 0;
+      html += '<div class="bar-row" style="grid-template-columns:1fr 60px">' +
+        '<div class="nm" style="text-align:left" title="' + esc(r.k) + '">' + esc(display(m)) + '</div>' +
+        '<div class="val" style="text-align:right;font-weight:700">' + (st ? pct + '%' : '—') + '</div>' +
+        '</div>' +
+        '<div class="bar-track" style="height:8px;margin:2px 0 6px"><div class="bar-fill ' + (st && st.win_rate > 0.15 ? '' : 'weak') + '" style="width:' + (st ? pct : 0) + '%"></div></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('tiers').innerHTML = html;
+}
+
+function renderDetail() {
+  var s = LLM.stats.overall || {};
+  var byLang = LLM.stats.by_lang || {};
+  var rows = Object.keys(s).sort(function (a, b) { return s[b].win_rate - s[a].win_rate; });
+  var th = '<tr><th>Model</th><th>Games</th><th>Win %</th><th>Avg guesses</th><th>1-guess wins</th><th>Aborted</th>';
+  Object.keys(byLang).forEach(function (l) { th += '<th title="' + esc(l) + '">' + esc(langLabel(l).slice(0, 3).toUpperCase()) + '</th>'; });
+  th += '</tr>';
+  var html = th;
+  rows.forEach(function (k) {
+    var m = modelByKey(k);
+    var st = s[k];
+    html += '<tr><td>' + esc(display(m)) + (st ? '<br><span style="color:var(--muted);font-size:.68rem">' + esc(k) + '</span>' : '') + '</td>' +
+      '<td>' + (st ? st.games : '—') + '</td>' +
+      '<td><b>' + (st ? Math.round(st.win_rate * 100) + '%' : '—') + '</b></td>' +
+      '<td>' + (st ? st.avg_guesses.toFixed(2) : '—') + '</td>' +
+      '<td>' + (st ? st.one_guess_wins : '—') + '</td>' +
+      '<td>' + (st ? st.aborted : '—') + '</td>';
+    Object.keys(byLang).forEach(function (l) {
+      var ls = byLang[l][k];
+      html += '<td>' + (ls ? Math.round(ls.win_rate * 100) + '%' : '—') + '</td>';
+    });
+    html += '</tr>';
+  });
+  document.getElementById('detail').innerHTML = html;
+}
+
+function renderAll() {
+  renderMeta();
+  renderOverall();
+  renderHeatmap();
+  renderTiers();
+  renderDetail();
+}
+
+function wireFileInput() {
+  var btn = document.getElementById('btn-loadfile');
+  var inp = document.getElementById('file-in');
+  if (!btn || !inp) return;
+  btn.onclick = function () { inp.click(); };
+  inp.onchange = function () {
+    var f = inp.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        LLM = JSON.parse(r.result);
+        renderAll();
+      } catch (e) { alert('Could not parse file: ' + e.message); }
+    };
+    r.readAsText(f);
+  };
+}
+
+fetch('llm.json', { cache: 'force-cache' })
+  .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(function (d) { LLM = d; renderAll(); })
+  .catch(function (e) {
+    document.getElementById('meta').innerHTML = 'Could not load llm.json (' + e.message + '). ' +
+      '<button id="btn-loadfile" type="button" style="margin-left:8px">Load llm.json…</button>' +
+      '<input type="file" id="file-in" accept=".json,application/json" class="hidden">';
+    wireFileInput();
+  });
+</script>
+</body>
+</html>
