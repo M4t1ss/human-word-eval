@@ -41,6 +41,9 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
+    if (request.method === 'GET') {
+      return json(200, { ok: true }, origin);
+    }
     if (request.method !== 'POST') {
       return json(405, { error: 'method not allowed' }, origin);
     }
