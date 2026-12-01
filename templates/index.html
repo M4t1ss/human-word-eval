@@ -1893,14 +1893,19 @@
         return;
       }
       var colors = evaluate(guess, state.target, lang);
-      // Japanese: normalize collapses ぽ/ぼ/ほ → ほ (and other dakuten families), so the
-      // color alone can't tell the player the exact form. For any green/yellow tile,
-      // reveal the exact target kana at that position (grey tiles keep the guess).
+      // Japanese: normalization collapses ぽ/ぼ/ほ → ほ (and っ→つ, small ょ→よ, etc.),
+      // so a GREEN tile's color alone can't tell the player the exact kana form. Only
+      // reveal the answer's exact form on a GREEN tile where the surface kana you typed
+      // actually differs from the answer's — that's the one moment it's useful (you typed
+      // ほ, the answer is ぽ). On YELLOW tiles the letter belongs at a different position,
+      // so keep showing what you typed: revealing the answer's letter there would show an
+      // unrelated kana and read like the board is rewriting your guess.
       var reveals = null;
       if (lang === 'wordle_ja') {
         var rawTarget = state.target.split('');
+        var rawGuess = guess.split('');
         reveals = colors.map(function (c, i) {
-          return (c === 'green' || c === 'yellow') ? rawTarget[i] : null;
+          return (c === 'green' && rawGuess[i] && rawGuess[i] !== rawTarget[i]) ? rawTarget[i] : null;
         });
       }
       state.guesses.push(guess);
