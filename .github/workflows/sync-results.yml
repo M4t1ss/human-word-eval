@@ -54,4 +54,6 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add human-results.jsonl collector/synced-keys.txt
           git commit -m "Sync human results from R2 collector"
+          # main may have moved since checkout (manual pushes); rebase so the push is a fast-forward
+          git pull --rebase origin main
           git push
