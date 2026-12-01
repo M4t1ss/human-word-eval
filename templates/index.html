@@ -1997,6 +1997,66 @@
       try { return JSON.parse(localStorage.getItem('human-wordle-results') || '[]'); } catch (e) { return []; }
     }
 
+    // Compare the human's result to how the LLMs played this exact word.
+    // llm.json is already downloaded for the post-game replay (HTTP-cached),
+    // so this is a cheap cache hit. Returns '' when the word has no LLM data
+    // (e.g. 4-char Japanese — the benchmark used 5-char targets).
+    var _LLM_CACHE = null;
+    function getLLMData() {
+      if (_LLM_CACHE) return Promise.resolve(_LLM_CACHE);
+      return fetch('llm.json', { cache: 'force-cache' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('llm.json HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (d) { _LLM_CACHE = d; return d; })
+        .catch(function () { _LLM_CACHE = { __missing: true }; return _LLM_CACHE; });
+    }
+
+    function llmComparisonHtml(won, n) {
+      var d = _LLM_CACHE;
+      if (!d || d.__missing) return '';
+      var g = ((d.games || {})[state.lang] || {})[state.target.toLowerCase()];
+      if (!g || !g.p) return '';
+      var p = g.p;
+      var total = 0, solved = 0, faster = 0, aborted = 0, fastestGc = 99, fastestName = '';
+      for (var k in p) {
+        var play = p[k];
+        if (!play) continue;
+        total++;
+        var r = play[1], gc = play[2];
+        if (r === 'aborted') { aborted++; continue; }
+        if (r === 'win') {
+          solved++;
+          var name = ((d.models || []).find(function (m) { return m.key === k; }) || {}).name || k;
+          if (gc < fastestGc) { fastestGc = gc; fastestName = name; }
+          if (won && gc > n) faster++;
+        }
+      }
+      if (!total) return '';
+      var line = '';
+      if (won) {
+        if (solved > 0) {
+          line = 'Faster than <b>' + faster + '</b> of ' + solved + ' LLMs that solved it';
+          if (solved === total && aborted === 0) line += ' — every single one';
+          line += ' (' + fastestName + ' needed ' + fastestGc + ')';
+        } else {
+          line = 'None of the ' + total + ' LLMs solved it — you beat them all 🏆';
+        }
+        if (aborted > 0) line += '. <b>' + aborted + '</b> never got a final answer';
+        line += '.';
+      } else {
+        if (solved > 0) {
+          line = '<b>' + solved + '</b> of ' + total + ' LLMs solved it (fastest: ' + fastestName + ' in ' + fastestGc + ')';
+        } else {
+          line = 'The LLMs struggled too — none of the ' + total + ' solved it';
+        }
+        if (aborted > 0) line += '. <b>' + aborted + '</b> gave up with no final answer';
+        line += '.';
+      }
+      return '<br><small style="opacity:.85">🤖 ' + line + '</small>';
+    }
+
     function showOverlay(won) {
       if (won) {
         olTitle.textContent = '\uD83C\uDF89 Brilliant!';
@@ -2006,6 +2066,11 @@
         olTitle.textContent = '\uD83D\uDE14 Better luck next time';
         olMsg.innerHTML = 'The word was: <b>' + state.target + '</b><br><small>Difficulty: ' + (DIFF_DISPLAY_LABELS[state.difficulty] || state.difficulty) + '</small>';
       }
+      // Append the LLM comparison once the data is in (cached after the first game).
+      getLLMData().then(function () {
+        var extra = llmComparisonHtml(won, state.guesses.length);
+        if (extra && overlayEl.classList.contains('show')) olMsg.innerHTML += extra;
+      });
       olBtn.textContent = 'Play Again';
       olBtn.onclick = function () {
         overlayEl.classList.remove('show');
