@@ -811,6 +811,30 @@
       color: var(--green);
     }
 
+    /* You-vs-LLM rows: table on desktop, stacked cards on phones */
+    .stat-footnote { font-size: .68rem; color: var(--grey); margin-top: 8px; line-height: 1.4; }
+    .stat-cards { display: none; }
+    .stat-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: rgba(128,128,128,.06);
+    }
+    .stat-card .lbl { font-size: .68rem; color: var(--grey); text-transform: uppercase; letter-spacing: .05em; }
+    .stat-card .val { font-size: 1.05rem; font-weight: 800; }
+    .stat-card .val b { font-weight: 800; }
+    .stat-card .sub { font-size: .7rem; color: var(--grey); }
+    .stat-card .delta { font-size: .78rem; font-weight: 800; text-align: right; align-self: end; }
+    @media (max-width: 640px) {
+      #stats-box { padding: 20px 16px; }
+      #stats-content .stat-table { display: none; }
+      .stat-cards { display: block; }
+    }
+
     .hidden {
       display: none !important;
     }
@@ -2043,7 +2067,7 @@
         } else {
           line = 'None of the ' + total + ' LLMs solved it — you beat them all 🏆';
         }
-        if (aborted > 0) line += '. <b>' + aborted + '</b> never got a final answer';
+        if (aborted > 0) line += '. <b>' + aborted + '</b> LLMs never finished';
         line += '.';
       } else {
         if (solved > 0) {
@@ -2051,7 +2075,7 @@
         } else {
           line = 'The LLMs struggled too — none of the ' + total + ' solved it';
         }
-        if (aborted > 0) line += '. <b>' + aborted + '</b> gave up with no final answer';
+        if (aborted > 0) line += '. <b>' + aborted + '</b> LLMs never finished';
         line += '.';
       }
       return '<br><small style="opacity:.85">🤖 ' + line + '</small>';
@@ -2116,10 +2140,16 @@
           agg.avg = gw ? gs / gw : null;
           applyLLMStats(byLangCode, agg, codeByName, results, wins, total);
         });
+        function statCard(label, val, sub, deltaHtml, deltaColor) {
+          return '<div class="stat-card">' +
+            '<div><div class="lbl">' + label + '</div><div class="val">' + val + '</div></div>' +
+            (deltaHtml ? '<div class="delta" style="color:' + deltaColor + '">' + deltaHtml + '</div>' : '<div></div>') +
+            '<div class="sub" style="grid-column:1 / -1">' + sub + '</div>' +
+            '</div>';
+        }
         function applyLLMStats(blc, ag, cby, res, w, t) {
           // Japanese caveat: the game plays 4-char words, the benchmark used 5-char targets.
           var JA_CODE = (GAME_DATA.wordle_ja && GAME_DATA.wordle_ja.word_length === 4) ? 'wordle_ja' : null;
-          var rows = '';
           var byLang = {};
           for (var i = 0; i < res.length; i++) {
             var r = res[i];
@@ -2127,8 +2157,14 @@
             byLang[r.lang_name].total++;
             if (r.won) byLang[r.lang_name].wins++;
           }
-          rows += '<tr><td>You</td><td>' + t + '</td><td>' + w + '</td><td><b>' + Math.round(w / t * 100) + '%</b></td><td colspan="3" style="color:var(--muted)">vs all ' + ag.games.toLocaleString() + ' recorded LLM games</td></tr>';
-          rows += '<tr><td>LLMs</td><td>' + ag.games.toLocaleString() + '</td><td>' + Math.round(ag.wins).toLocaleString() + '</td><td><b>' + Math.round(ag.wins / ag.games * 100) + '%</b></td><td colspan="3" style="color:var(--muted)">avg ' + (ag.avg ? ag.avg.toFixed(1) + ' guesses' : '—') + '</td></tr>';
+          var yourRate = Math.round(w / t * 100);
+          var llmRateAll = Math.round(ag.wins / ag.games * 100);
+          var overallDelta = yourRate - llmRateAll;
+
+          // Desktop table
+          var rows = '';
+          rows += '<tr><td>You</td><td>' + t + '</td><td>' + w + '</td><td><b>' + yourRate + '%</b></td><td colspan="3" style="color:var(--grey)">vs all ' + ag.games.toLocaleString() + ' recorded LLM games</td></tr>';
+          rows += '<tr><td>LLMs</td><td>' + ag.games.toLocaleString() + '</td><td>' + Math.round(ag.wins).toLocaleString() + '</td><td><b>' + llmRateAll + '%</b></td><td colspan="3" style="color:var(--grey)">avg ' + (ag.avg ? ag.avg.toFixed(1) + ' guesses' : '—') + '</td></tr>';
           for (var name in byLang) {
             var d = byLang[name];
             var code = cby[name];
@@ -2136,22 +2172,49 @@
             var youRate = Math.round(d.wins / d.total * 100);
             var cell;
             if (llm && llm.total > 0 && code !== JA_CODE) {
-              var llmRate = Math.round(llm.wins / llm.total * 100);
-              var delta = youRate - llmRate;
-              var col = delta >= 0 ? 'var(--green)' : 'var(--red, #ef4444)';
-              cell = '<td>' + llmRate + '%</td><td style="color:' + col + ';font-weight:700">' + (delta >= 0 ? '+' : '') + delta + 'pp</td><td style="color:var(--muted)">~' + (llm.avg ? llm.avg.toFixed(1) : '—') + '</td>';
+              var r2 = Math.round(llm.wins / llm.total * 100);
+              var delta = youRate - r2;
+              var col = delta >= 0 ? 'var(--green)' : '#ef4444';
+              cell = '<td>' + r2 + '%</td><td style="color:' + col + ';font-weight:700">' + (delta >= 0 ? '+' : '') + delta + 'pp</td><td style="color:var(--grey)">~' + (llm.avg ? llm.avg.toFixed(1) : '—') + '</td>';
             } else {
-              cell = '<td colspan="3" style="color:var(--muted)"' + (code === JA_CODE ? ' title="The benchmark used 5-character Japanese; the game plays 4-character words, so the rates are not comparable."' : '') + '>' + (code === JA_CODE ? 'not comparable (LLM data = 5-char words)' : 'no LLM data') + '</td>';
+              cell = '<td colspan="3" style="color:var(--grey)">' + (code === JA_CODE ? 'not comparable (5-char LLM data)' : 'no LLM data') + '</td>';
             }
             rows += '<tr><td>' + name + '</td><td>' + d.total + '</td><td>' + d.wins + '</td><td><b>' + youRate + '%</b></td>' + cell + '</tr>';
           }
           var tbl = '<table class="stat-table"><tr><th>Language</th><th>Played</th><th>Won</th><th>Your rate</th><th>LLM rate</th><th>You − LLM</th><th>LLM avg</th></tr>' + rows + '</table>';
-          html = '<div class="stat-total">Total: ' + t + ' | Wins: ' + w + ' | Win rate: ' + Math.round(w / t * 100) + '%</div>' +
+
+          // Mobile cards
+          var cards = '<div class="stat-cards">';
+          cards += statCard('You', yourRate + '%', w + ' of ' + t + ' won', null, null);
+          cards += statCard('LLMs · all models', llmRateAll + '%', ag.games.toLocaleString() + ' games · avg ' + (ag.avg ? ag.avg.toFixed(1) : '—') + ' guesses', (overallDelta >= 0 ? '▲ ' : '▼ ') + Math.abs(overallDelta) + 'pp vs you', overallDelta >= 0 ? 'var(--green)' : '#ef4444');
+          for (var name2 in byLang) {
+            var d2 = byLang[name2];
+            var code2 = cby[name2];
+            var llm2 = code2 ? blc[code2] : null;
+            var youRate2 = Math.round(d2.wins / d2.total * 100);
+            var sub, deltaHtml = null, deltaColor = null;
+            if (llm2 && llm2.total > 0 && code2 !== JA_CODE) {
+              var r3 = Math.round(llm2.wins / llm2.total * 100);
+              var delta2 = youRate2 - r3;
+              sub = 'vs LLMs ' + r3 + '% · avg ' + (llm2.avg ? llm2.avg.toFixed(1) : '—');
+              deltaHtml = (delta2 >= 0 ? '▲ ' : '▼ ') + Math.abs(delta2) + 'pp';
+              deltaColor = delta2 >= 0 ? 'var(--green)' : '#ef4444';
+            } else if (code2 === JA_CODE) {
+              sub = 'LLM data not comparable (5-char)';
+            } else {
+              sub = 'no LLM data';
+            }
+            cards += statCard(name2, youRate2 + '%', d2.wins + ' of ' + d2.total + ' won · ' + sub, deltaHtml, deltaColor);
+          }
+          cards += '</div>';
+
+          html = '<div class="stat-total">Total: ' + t + ' | Wins: ' + w + ' | Win rate: ' + yourRate + '%</div>' +
             tbl +
-            '<p style="font-size:.7rem;color:var(--muted);margin-top:8px">LLM figures are from the recorded benchmark (all models combined, ' + ag.games.toLocaleString() + ' games). pp = percentage points. Japanese LLM data comes from 5-char benchmark targets and is not comparable to the 4-char game words.</p>';
+            cards +
+            '<p class="stat-footnote">LLM figures are from the recorded benchmark (all models combined, ' + ag.games.toLocaleString() + ' games). pp = percentage points. Japanese LLM data comes from 5-char benchmark targets and is not comparable to the 4-char game words.</p>';
           statsCont.innerHTML = html;
         }
-        // render without LLM stats first (table may follow via applyLLMStats)
+        // render without LLM stats first (full table + cards may follow via applyLLMStats)
         html += '<table class="stat-table"><tr><th>Language</th><th>Played</th><th>Won</th><th>Rate</th></tr>';
         var byLang0 = {};
         for (var i0 = 0; i0 < results.length; i0++) {
