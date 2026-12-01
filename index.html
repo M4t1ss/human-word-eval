@@ -2088,17 +2088,81 @@
         var total = results.length;
         var wins = results.filter(function (r) { return r.won; }).length;
         html += '<div class="stat-total">Total: ' + total + ' | Wins: ' + wins + ' | Win rate: ' + Math.round(wins / total * 100) + '%</div>';
-        html += '<table class="stat-table"><tr><th>Language</th><th>Played</th><th>Won</th><th>Rate</th></tr>';
-        var byLang = {};
-        for (var i = 0; i < results.length; i++) {
-          var r = results[i];
-          if (!byLang[r.lang_name]) byLang[r.lang_name] = { total: 0, wins: 0 };
-          byLang[r.lang_name].total++;
-          if (r.won) byLang[r.lang_name].wins++;
+        // LLM benchmark stats (reuses the replay's cached llm.json)
+        var byLangCode = {}; // code -> {total, wins, avg}
+        var agg = { games: 0, wins: 0, guessSum: 0, guessN: 0 };
+        getLLMData().then(function (d) {
+          if (!d || d.__missing) return;
+          var bl = (d.stats || {}).by_lang || {};
+          var codeByName = {};
+          for (var code in GAME_DATA) codeByName[GAME_DATA[code].name] = code;
+          for (var l in bl) {
+            var sum = { total: 0, wins: 0, avg: null, wSum: 0 };
+            for (var k in bl[l]) {
+              var s = bl[l][k];
+              sum.total += s.games;
+              sum.wins += s.win_rate * s.games;
+              sum.wSum += s.avg_guesses * s.games;
+            }
+            if (sum.total > 0) sum.avg = sum.wSum / sum.total;
+            byLangCode[l] = sum;
+            agg.games += sum.total;
+            agg.wins += sum.wins;
+          }
+          // overall LLM avg guesses (game-weighted)
+          var overall2 = (d.stats || {}).overall || {};
+          var gw = 0, gs = 0;
+          for (var k2 in overall2) { gw += overall2[k2].games; gs += overall2[k2].avg_guesses * overall2[k2].games; }
+          agg.avg = gw ? gs / gw : null;
+          applyLLMStats(byLangCode, agg, codeByName, results, wins, total);
+        });
+        function applyLLMStats(blc, ag, cby, res, w, t) {
+          // Japanese caveat: the game plays 4-char words, the benchmark used 5-char targets.
+          var JA_CODE = (GAME_DATA.wordle_ja && GAME_DATA.wordle_ja.word_length === 4) ? 'wordle_ja' : null;
+          var rows = '';
+          var byLang = {};
+          for (var i = 0; i < res.length; i++) {
+            var r = res[i];
+            if (!byLang[r.lang_name]) byLang[r.lang_name] = { total: 0, wins: 0 };
+            byLang[r.lang_name].total++;
+            if (r.won) byLang[r.lang_name].wins++;
+          }
+          rows += '<tr><td>You</td><td>' + t + '</td><td>' + w + '</td><td><b>' + Math.round(w / t * 100) + '%</b></td><td colspan="3" style="color:var(--muted)">vs all ' + ag.games.toLocaleString() + ' recorded LLM games</td></tr>';
+          rows += '<tr><td>LLMs</td><td>' + ag.games.toLocaleString() + '</td><td>' + Math.round(ag.wins).toLocaleString() + '</td><td><b>' + Math.round(ag.wins / ag.games * 100) + '%</b></td><td colspan="3" style="color:var(--muted)">avg ' + (ag.avg ? ag.avg.toFixed(1) + ' guesses' : '—') + '</td></tr>';
+          for (var name in byLang) {
+            var d = byLang[name];
+            var code = cby[name];
+            var llm = code ? blc[code] : null;
+            var youRate = Math.round(d.wins / d.total * 100);
+            var cell;
+            if (llm && llm.total > 0 && code !== JA_CODE) {
+              var llmRate = Math.round(llm.wins / llm.total * 100);
+              var delta = youRate - llmRate;
+              var col = delta >= 0 ? 'var(--green)' : 'var(--red, #ef4444)';
+              cell = '<td>' + llmRate + '%</td><td style="color:' + col + ';font-weight:700">' + (delta >= 0 ? '+' : '') + delta + 'pp</td><td style="color:var(--muted)">~' + (llm.avg ? llm.avg.toFixed(1) : '—') + '</td>';
+            } else {
+              cell = '<td colspan="3" style="color:var(--muted)"' + (code === JA_CODE ? ' title="The benchmark used 5-character Japanese; the game plays 4-character words, so the rates are not comparable."' : '') + '>' + (code === JA_CODE ? 'not comparable (LLM data = 5-char words)' : 'no LLM data') + '</td>';
+            }
+            rows += '<tr><td>' + name + '</td><td>' + d.total + '</td><td>' + d.wins + '</td><td><b>' + youRate + '%</b></td>' + cell + '</tr>';
+          }
+          var tbl = '<table class="stat-table"><tr><th>Language</th><th>Played</th><th>Won</th><th>Your rate</th><th>LLM rate</th><th>You − LLM</th><th>LLM avg</th></tr>' + rows + '</table>';
+          html = '<div class="stat-total">Total: ' + t + ' | Wins: ' + w + ' | Win rate: ' + Math.round(w / t * 100) + '%</div>' +
+            tbl +
+            '<p style="font-size:.7rem;color:var(--muted);margin-top:8px">LLM figures are from the recorded benchmark (all models combined, ' + ag.games.toLocaleString() + ' games). pp = percentage points. Japanese LLM data comes from 5-char benchmark targets and is not comparable to the 4-char game words.</p>';
+          statsCont.innerHTML = html;
         }
-        for (var name in byLang) {
-          var d = byLang[name];
-          html += '<tr><td>' + name + '</td><td>' + d.total + '</td><td>' + d.wins + '</td><td>' + Math.round(d.wins / d.total * 100) + '%</td></tr>';
+        // render without LLM stats first (table may follow via applyLLMStats)
+        html += '<table class="stat-table"><tr><th>Language</th><th>Played</th><th>Won</th><th>Rate</th></tr>';
+        var byLang0 = {};
+        for (var i0 = 0; i0 < results.length; i0++) {
+          var r0 = results[i0];
+          if (!byLang0[r0.lang_name]) byLang0[r0.lang_name] = { total: 0, wins: 0 };
+          byLang0[r0.lang_name].total++;
+          if (r0.won) byLang0[r0.lang_name].wins++;
+        }
+        for (var name0 in byLang0) {
+          var d0 = byLang0[name0];
+          html += '<tr><td>' + name0 + '</td><td>' + d0.total + '</td><td>' + d0.wins + '</td><td>' + Math.round(d0.wins / d0.total * 100) + '%</td></tr>';
         }
         html += '</table>';
       }
