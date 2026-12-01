@@ -480,9 +480,9 @@
       gap: 6px;
     }
 
-    body.game-ja .row {
-      grid-template-columns: repeat(4, 1fr);
-    }
+    /* Japanese now plays 5-kana words, so it uses the same 5-column row as the
+       other languages. (The old 4-kana 4-column override was removed. The board
+       still gets extra rows for the harder game via #board below.) */
 
     .tile {
       width: clamp(45px, 15vw, 54px);
