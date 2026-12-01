@@ -554,6 +554,12 @@
       animation: dance .5s ease-in-out;
     }
 
+    /* Japanese dakuten reveal: the exact target form is shown on this tile.
+       Inset ring (not a border) so it works on top of green/yellow. */
+    .tile.revealed {
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+    }
+
     /* Romaji buffer styling - shows latin characters while typing */
     .tile.romaji-buffer {
       color: var(--grey);
@@ -747,6 +753,12 @@
       position: relative;
     }
 
+    /* The 7-column stats table needs more room on desktop; the game-over
+       result overlay stays narrow. */
+    #stats-box {
+      max-width: 680px;
+    }
+
     #stats-box h2 {
       text-align: center;
       margin-bottom: 18px;
@@ -782,11 +794,21 @@
       border-collapse: collapse;
       margin-bottom: 18px;
       margin-top: 10px;
+      table-layout: fixed;
     }
+
+    /* 7-column layout: keep the name column narrow, give the number columns
+       even room so headers don't wrap awkwardly in the wider desktop box. */
+    .stat-table.wide {
+      min-width: 460px;
+    }
+
+    .stat-table.wide col.c-lang { width: 20%; }
+    .stat-table.wide col.c-num  { width: 13%; }
 
     .stat-table th,
     .stat-table td {
-      padding: 10px 8px;
+      padding: 10px 6px;
       border-bottom: 1px solid var(--border);
       font-size: 0.9rem;
       text-align: center;
@@ -1875,9 +1897,19 @@
         return;
       }
       var colors = evaluate(guess, state.target, lang);
+      // Japanese: normalize collapses ぽ/ぼ/ほ → ほ (and other dakuten families), so the
+      // color alone can't tell the player the exact form. For any green/yellow tile,
+      // reveal the exact target kana at that position (grey tiles keep the guess).
+      var reveals = null;
+      if (lang === 'wordle_ja') {
+        var rawTarget = state.target.split('');
+        reveals = colors.map(function (c, i) {
+          return (c === 'green' || c === 'yellow') ? rawTarget[i] : null;
+        });
+      }
       state.guesses.push(guess);
       var row = state.row;
-      animateTiles(row, colors, function () {
+      animateTiles(row, colors, reveals, function () {
         updateKeyboard(guess, colors);
         if (normGuess === normalizeGuess(state.target, lang)) {
           state.won = true;
@@ -1927,7 +1959,7 @@
       return colors;
     }
 
-    function animateTiles(row, colors, callback) {
+    function animateTiles(row, colors, reveals, callback) {
       var done = 0;
       var len = colors.length;
       for (var c = 0; c < len; c++) {
@@ -1938,6 +1970,10 @@
             setTimeout(function () {
               tile.classList.remove('flip');
               tile.classList.add(colors[col]);
+              if (reveals && reveals[col]) {
+                tile.textContent = reveals[col];
+                tile.classList.add('revealed');
+              }
               done++;
               if (done === len) callback();
             }, 150);
@@ -2182,7 +2218,8 @@
             }
             rows += '<tr><td>' + name + '</td><td>' + d.total + '</td><td>' + d.wins + '</td><td><b>' + youRate + '%</b></td>' + cell + '</tr>';
           }
-          var tbl = '<table class="stat-table"><tr><th>Language</th><th>Played</th><th>Won</th><th>Your rate</th><th>LLM rate</th><th>You − LLM</th><th>LLM avg</th></tr>' + rows + '</table>';
+          var colgroup = '<colgroup><col class="c-lang"><col class="c-num"><col class="c-num"><col class="c-num"><col class="c-num"><col class="c-num"><col class="c-num"></colgroup>';
+          var tbl = '<table class="stat-table wide">' + colgroup + '<tr><th>Language</th><th>Played</th><th>Won</th><th>Your rate</th><th>LLM rate</th><th>You − LLM</th><th>LLM avg</th></tr>' + rows + '</table>';
 
           // Mobile cards
           var cards = '<div class="stat-cards">';
