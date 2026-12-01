@@ -153,10 +153,15 @@
     }
   }
 
-  // Rows of the board grid (at the usual width) hold 3 cards — play the LLMs
-  // in waves of 3, in board order (top performers first), so the viewer can
-  // actually follow who is doing what.
-  var GROUP_SIZE = 3;
+  /* Wave size = number of board columns currently visible, so each wave
+     matches one grid row: 3 columns on desktop, 2 on a phone. */
+  function currentGroupSize() {
+    try {
+      var tracks = (window.getComputedStyle(el.boards).gridTemplateColumns || '').split(' ').filter(Boolean);
+      if (tracks.length) return tracks.length;
+    } catch (e) {}
+    return 3;
+  }
 
   // Show a rejected attempt on a board: fill the row the model was aiming at
   // with the (invalid) guess, shake it, show a toast with the reason, then
@@ -216,6 +221,7 @@
     var rowTime = 5 * 190 * speed + 90 * speed; // time to reveal one row + gap
     var rejTime = 1050 * speed; // time per rejected attempt
     var groupGap = 600 * speed; // pause between waves
+    var GROUP_SIZE = currentGroupSize(); // 3 on desktop, 2 (or 1) when the grid is narrower
     var base = 150;
     var t = base;
     for (var i = 0; i < seq.length; i += GROUP_SIZE) {

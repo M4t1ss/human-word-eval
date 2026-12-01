@@ -1046,8 +1046,17 @@
       padding: 1px 6px; border-radius: 6px;
     }
     @media (max-width: 900px) {
-      #replay-body { flex-direction: column; }
+      #replay-body { flex-direction: column; align-items: stretch; }
+      #replay-boards { width: 100%; }
       #replay-stats { width: 100%; max-height: none; }
+    }
+    /* Phones: exactly 2 boards per row (replay waves follow this size). */
+    @media (max-width: 700px) {
+      #replay-boards { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .llm-card { padding: 8px; }
+      .mtile { font-size: 0.66rem; border-radius: 3px; }
+      .mrow { gap: 2px; }
+      .mboard { gap: 2px; }
     }
   </style>
 </head>
