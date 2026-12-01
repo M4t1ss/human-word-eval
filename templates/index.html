@@ -815,20 +815,20 @@
     .stat-footnote { font-size: .68rem; color: var(--grey); margin-top: 8px; line-height: 1.4; }
     .stat-cards { display: none; }
     .stat-card {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
       margin-bottom: 8px;
       background: rgba(128,128,128,.06);
     }
-    .stat-card .lbl { font-size: .68rem; color: var(--grey); text-transform: uppercase; letter-spacing: .05em; }
-    .stat-card .val { font-size: 1.05rem; font-weight: 800; }
-    .stat-card .val b { font-weight: 800; }
-    .stat-card .sub { font-size: .7rem; color: var(--grey); }
-    .stat-card .delta { font-size: .78rem; font-weight: 800; text-align: right; align-self: end; }
+    .sc-top, .sc-mid {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    }
+    .sc-top { margin-bottom: 2px; }
+    .sc-top .lbl { font-size: .68rem; color: var(--grey); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+    .sc-top .delta { font-size: .8rem; font-weight: 800; white-space: nowrap; }
+    .sc-mid .val { font-size: 1.2rem; font-weight: 800; line-height: 1; }
+    .sc-mid .sub { font-size: .72rem; color: var(--grey); text-align: right; }
     @media (max-width: 640px) {
       #stats-box { padding: 20px 16px; }
       #stats-content .stat-table { display: none; }
@@ -2142,9 +2142,10 @@
         });
         function statCard(label, val, sub, deltaHtml, deltaColor) {
           return '<div class="stat-card">' +
-            '<div><div class="lbl">' + label + '</div><div class="val">' + val + '</div></div>' +
-            (deltaHtml ? '<div class="delta" style="color:' + deltaColor + '">' + deltaHtml + '</div>' : '<div></div>') +
-            '<div class="sub" style="grid-column:1 / -1">' + sub + '</div>' +
+            '<div class="sc-top"><span class="lbl">' + label + '</span>' +
+            (deltaHtml ? '<span class="delta" style="color:' + deltaColor + '">' + deltaHtml + '</span>' : '') + '</div>' +
+            '<div class="sc-mid"><span class="val">' + val + '</span>' +
+            (sub ? '<span class="sub">' + sub + '</span>' : '') + '</div>' +
             '</div>';
         }
         function applyLLMStats(blc, ag, cby, res, w, t) {
@@ -2185,8 +2186,8 @@
 
           // Mobile cards
           var cards = '<div class="stat-cards">';
-          cards += statCard('You', yourRate + '%', w + ' of ' + t + ' won', null, null);
-          cards += statCard('LLMs · all models', llmRateAll + '%', ag.games.toLocaleString() + ' games · avg ' + (ag.avg ? ag.avg.toFixed(1) : '—') + ' guesses', (overallDelta >= 0 ? '▲ ' : '▼ ') + Math.abs(overallDelta) + 'pp vs you', overallDelta >= 0 ? 'var(--green)' : '#ef4444');
+          cards += statCard('You', yourRate + '%', w + '/' + t + ' won', null, null);
+          cards += statCard('LLMs · all models', llmRateAll + '%', ag.games.toLocaleString() + ' games · avg ' + (ag.avg ? ag.avg.toFixed(1) : '—'), (overallDelta >= 0 ? '▲ ' : '▼ ') + Math.abs(overallDelta) + 'pp', overallDelta >= 0 ? 'var(--green)' : '#ef4444');
           for (var name2 in byLang) {
             var d2 = byLang[name2];
             var code2 = cby[name2];
@@ -2196,15 +2197,15 @@
             if (llm2 && llm2.total > 0 && code2 !== JA_CODE) {
               var r3 = Math.round(llm2.wins / llm2.total * 100);
               var delta2 = youRate2 - r3;
-              sub = 'vs LLMs ' + r3 + '% · avg ' + (llm2.avg ? llm2.avg.toFixed(1) : '—');
+              sub = d2.wins + '/' + d2.total + ' won · LLMs ' + r3 + '% · avg ' + (llm2.avg ? llm2.avg.toFixed(1) : '—');
               deltaHtml = (delta2 >= 0 ? '▲ ' : '▼ ') + Math.abs(delta2) + 'pp';
               deltaColor = delta2 >= 0 ? 'var(--green)' : '#ef4444';
             } else if (code2 === JA_CODE) {
-              sub = 'LLM data not comparable (5-char)';
+              sub = d2.wins + '/' + d2.total + ' won · LLM data not comparable (5-char)';
             } else {
-              sub = 'no LLM data';
+              sub = d2.wins + '/' + d2.total + ' won · no LLM data';
             }
-            cards += statCard(name2, youRate2 + '%', d2.wins + ' of ' + d2.total + ' won · ' + sub, deltaHtml, deltaColor);
+            cards += statCard(name2, youRate2 + '%', sub, deltaHtml, deltaColor);
           }
           cards += '</div>';
 
