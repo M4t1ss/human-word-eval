@@ -2519,6 +2519,12 @@
           processRomajiChar(e.key.toLowerCase());
           return;
         }
+        if (e.key === '-' || e.key === '=') {
+          // long vowel ー (ROMAJI_TO_HIRA maps '-'); '=' is Shift+'-'
+          e.preventDefault();
+          processRomajiChar('-');
+          return;
+        }
         return;
       }
       
