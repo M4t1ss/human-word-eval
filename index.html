@@ -1937,21 +1937,35 @@
     }
 
     function addLetter(ch) {
-      if (state.col >= getWordLength()) return;
+      if (state.col >= getWordLength()) {
+        if (state.lang !== 'wordle_jam') return;
+        // 4-mora: the row is "full", but a trailing pending sokuon (っ) still
+        // has to receive its kana — っ + て merges into ONE tile (って),
+        // which does not add a tile. Allow that single merge, else refuse.
+        var cur0 = currentRawGuess();
+        var tiles0 = jaToMoraTiles(cur0);
+        var pending = tiles0.length > 0 && tiles0[tiles0.length - 1] === 'っ';
+        if (!pending) return;
+        var merged = jaToMoraTiles(cur0 + ch);
+        if (merged.length > getWordLength()) return;
+      }
       if (state.lang === 'wordle_jam') {
-        // 4-mora board: tiles hold whole morae (1-2 kana). A dependent small
-        // kana updates the current tile in place instead of filling a new one.
+        // 4-mora board: tiles hold whole morae (1-2 kana). Dependent smalls
+        // and sokuon bind to a neighbor, so re-derive all tiles from the raw
+        // kana string instead of filling one tile at a time.
         var cur = currentRawGuess();
-        var before = jaToMoraTiles(cur).length;
         var afterTiles = jaToMoraTiles(cur + ch);
-        var after = afterTiles.length;
-        if (after > getWordLength()) return; // would exceed 4 morae
-        var tile = document.getElementById('tile-' + state.row + '-' + (after - 1));
-        tile.textContent = afterTiles[after - 1];
-        tile.classList.add('filled', 'active');
-        tile.classList.remove('romaji-buffer');
+        if (afterTiles.length > getWordLength()) return; // would exceed 4 morae
+        for (var c2 = 0; c2 < getWordLength(); c2++) {
+          var t2 = document.getElementById('tile-' + state.row + '-' + c2);
+          if (c2 < afterTiles.length) { t2.textContent = afterTiles[c2]; t2.classList.add('filled'); }
+          else { t2.textContent = ''; t2.classList.remove('filled'); }
+          t2.classList.remove('romaji-buffer');
+        }
+        state.col = afterTiles.length;
+        var tile = document.getElementById('tile-' + state.row + '-' + (afterTiles.length - 1));
+        tile.classList.add('active');
         setTimeout(function () { tile.classList.remove('active'); }, 100);
-        if (after > before) state.col++;
         return;
       }
       var tile = document.getElementById('tile-' + state.row + '-' + state.col);
