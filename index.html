@@ -878,6 +878,12 @@
       font-size: clamp(1.05rem, 3.6vw, 1.5rem);
     }
 
+    /* 4-mora tiles may hold a 2-kana mora (って / きょ): shrink slightly */
+    body.game-jam .tile[data-tile-len="2"] {
+      font-size: 0.95rem;
+      letter-spacing: -0.12em;
+    }
+
     #overlay-box h2 {
       font-size: 1.8rem;
       font-weight: 800;
@@ -1874,14 +1880,12 @@
             ['Enter', '⌫']
           ];
           if (lang === 'wordle_jam') {
-            // 4-mora needs a pending small tsu (っ) that merges with the next
-            // kana into one tile (って) — つ is the full 1-mora つ.
-            // And voiced kana need their own keys (the base-kana rows above
-            // can't produce が/ざ/だ/ば by tapping), JIS-row style.
+            // 4-mora: extra っ key (pending sokuon; merges with the next kana
+            // into one tile, っ+て -> って). The keyboard otherwise stays the
+            // SIMPLIFIED base-kana set: っ/つ are the same key, and は covers
+            // は/ば/ぱ (like the 5-kana game) — the evaluator matches across
+            // voiced forms instead of demanding exact taps.
             kataRows[4].push('っ');
-            kataRows.splice(5, 0,
-              ['が', 'ぎ', 'ぐ', 'げ', 'ご', 'ざ', 'じ', 'ず', 'ぜ', 'ぞ'],
-              ['だ', 'づ', 'で', 'ど', 'ば', 'び', 'ぶ', 'べ', 'ぼ']);
           }
           var allowed = getAllowedLetters(lang);
           var rows = kataRows.map(function (row) {
@@ -1918,7 +1922,10 @@
         btn.className = 'key' + (isWide ? ' wide' : '');
         btn.textContent = k;
         btn.dataset.key = k;
-        btn.dataset.normKey = normalizeGuess(k, state.lang || 'wordle');
+        var nk = normalizeGuess(k, state.lang || 'wordle');
+      // wordle_jam keeps the simplified base-kana keyboard: a key lights up
+      // if its whole family (は: は/ば/ぱ, つ: つ/っ) matched.
+      btn.dataset.normKey = (state.lang === 'wordle_jam') ? (JA_CANONICAL[nk] || nk) : nk;
         btn.onclick = (function (key) {
           return function () {
             handleKey(key);
@@ -1968,8 +1975,8 @@
         if (afterTiles.length > getWordLength()) return; // would exceed 4 morae
         for (var c2 = 0; c2 < getWordLength(); c2++) {
           var t2 = document.getElementById('tile-' + state.row + '-' + c2);
-          if (c2 < afterTiles.length) { t2.textContent = afterTiles[c2]; t2.classList.add('filled'); }
-          else { t2.textContent = ''; t2.classList.remove('filled'); }
+          if (c2 < afterTiles.length) { t2.textContent = afterTiles[c2]; t2.classList.add('filled'); t2.dataset.tileLen = afterTiles[c2].length; }
+          else { t2.textContent = ''; t2.classList.remove('filled'); delete t2.dataset.tileLen; }
           t2.classList.remove('romaji-buffer');
         }
         state.col = afterTiles.length;
@@ -2038,12 +2045,16 @@
       // ほ, the answer is ぽ). On YELLOW tiles the letter belongs at a different position,
       // so keep showing what you typed: revealing the answer's letter there would show an
       // unrelated kana and read like the board is rewriting your guess.
+      // wordle_ja: reveal the exact target form on a GREEN tile (the base-kana
+      // color alone can't say は vs ば vs ぱ). wordle_jam: NO reveal — tiles are
+      // whole morae and matching across voiced/sokuon forms is the point of the
+      // game, so the color IS the complete feedback.
       var reveals = null;
-      if (lang === 'wordle_ja' || lang === 'wordle_jam') {
+      if (lang === 'wordle_ja') {
         var rawTarget = state.target.split('');
         var rawGuess = guess.split('');
-        var gUnits = (lang === 'wordle_jam') ? jaToMoraTiles(guess) : rawGuess; // surface tiles (what was typed)
-        var tUnits = (lang === 'wordle_jam') ? jaToMoraTiles(normalizeJam(state.target)) : rawTarget;
+        var gUnits = rawGuess;
+        var tUnits = rawTarget;
         reveals = colors.map(function (c, i) {
           var gt = gUnits[i], tt = tUnits[i];
           return (c === 'green' && gt && gt !== tt) ? tt : null;
@@ -2053,7 +2064,10 @@
       var row = state.row;
       animateTiles(row, colors, reveals, function () {
         updateKeyboard(guess, colors);
-        if (normGuess === normalizeGuess(state.target, lang)) {
+        var jamWin = (lang === 'wordle_jam')
+          ? jaToMoraTiles(normalizeGuess(guess, 'wordle_jam')).join('') === jaToMoraTiles(normalizeGuess(state.target, 'wordle_jam')).join('')
+          : (normGuess === normalizeGuess(state.target, lang));
+        if (jamWin) {
           state.won = true;
           state.gameOver = true;
           for (var c2 = 0; c2 < cols; c2++) {
@@ -2103,6 +2117,22 @@
 
     // 4-mora feedback for wordle_jam: green/yellow/red on whole MORA tiles
     // (multiset-safe; mirrors wordle_jam's GuessValidator).
+    // wordle_jam tile matching across "the same sound":
+    //  - voiced vs base vs semi-voiced fold (が/ば/ぱ all match か/は)
+    //  - つ (full, 1 mora) matches っX (sokuon, 1 mora): the っ/つ key is
+    //    ambiguous by design; the exact form is yours to deduce.
+    //  - a plain mora X does NOT match っX: the sokuon is audible.
+    function jamTileKey(t) {
+      var key = '';
+      for (var i = 0; i < t.length; i++) key += JA_CANONICAL[t.charAt(i)] || t.charAt(i);
+      return key;
+    }
+    function jamMatch(gt, tt) {
+      if (gt === tt) return true;
+      if (gt === 'つ' && tt.length === 2 && tt.charAt(0) === 'っ') return true;
+      if (tt === 'つ' && gt.length === 2 && gt.charAt(0) === 'っ') return true;
+      return jamTileKey(gt) === jamTileKey(tt);
+    }
     function evaluateJam(guess, target) {
       var gTiles = jaToMoraTiles(normalizeGuess(guess, 'wordle_jam'));
       var tTiles = jaToMoraTiles(normalizeGuess(target, 'wordle_jam'));
@@ -2111,11 +2141,14 @@
       var tCopy = tTiles.slice();
       for (var x = 0; x < len; x++) colors.push('grey');
       for (var i = 0; i < len; i++) {
-        if (i < gTiles.length && gTiles[i] === tCopy[i]) { colors[i] = 'green'; tCopy[i] = null; }
+        if (i < gTiles.length && jamMatch(gTiles[i], tCopy[i])) { colors[i] = 'green'; tCopy[i] = null; }
       }
       for (var i = 0; i < len; i++) {
         if (colors[i] === 'green' || i >= gTiles.length) continue;
-        var j = tCopy.indexOf(gTiles[i]);
+        var j = -1;
+        for (var k = 0; k < tCopy.length; k++) {
+          if (tCopy[k] !== null && jamMatch(gTiles[i], tCopy[k])) { j = k; break; }
+        }
         if (j !== -1) { colors[i] = 'yellow'; tCopy[j] = null; }
       }
       return colors;
@@ -2169,7 +2202,7 @@
       }
       for (var ch in keyStates) {
         var color = keyStates[ch];
-        var norm = normalizeGuess(ch, state.lang);
+        var norm = (state.lang === 'wordle_jam') ? (JA_CANONICAL[ch] || ch) : normalizeGuess(ch, state.lang);
         var keys = document.querySelectorAll('.key[data-norm-key="' + norm + '"]');
         for (var k = 0; k < keys.length; k++) {
           var el = keys[k];

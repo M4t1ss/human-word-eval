@@ -54,6 +54,30 @@ def get_word_length(lang):
 _JAM_SMALL0 = set("ぁぃぅぇぉゎっ")
 _JAM_DEP = set("ゃゅょ")
 
+# wordle_jam keyboard folding: one key per base kana; voiced/semi-voiced
+# forms and the sokuon/tsu ambiguity are matched in the evaluator instead.
+_JAM_CANONICAL = {
+    "ぁ": "あ", "ぃ": "い", "ぅ": "う", "ぇ": "え", "ぉ": "お",
+    "ゃ": "や", "ゅ": "ゆ", "ょ": "よ", "ゎ": "わ", "っ": "つ",
+    "ば": "は", "ぱ": "は", "び": "ひ", "ぴ": "ひ", "ぶ": "ふ", "ぷ": "ふ",
+    "べ": "へ", "ぺ": "へ", "ぼ": "ほ", "ぽ": "ほ",
+    "が": "か", "ぎ": "き", "ぐ": "く", "げ": "け", "ご": "こ",
+    "ざ": "さ", "じ": "し", "ず": "す", "ぜ": "せ", "ぞ": "そ",
+    "だ": "た", "ぢ": "ち", "づ": "つ", "で": "て", "ど": "と",
+}
+
+def _jam_tile_key(t):
+    return "".join(_JAM_CANONICAL.get(c, c) for c in t)
+
+def _jam_match(g, t):
+    if g == t:
+        return True
+    if g == "つ" and len(t) == 2 and t[0] == "っ":
+        return True
+    if t == "つ" and len(g) == 2 and g[0] == "っ":
+        return True
+    return _jam_tile_key(g) == _jam_tile_key(t)
+
 def _mora_tiles(word):
     """Decompose a hiragana word into mora tiles (mirrors wordle_jam/utils/mora.py)."""
     tiles, i, n = [], 0, len(word)
@@ -106,16 +130,18 @@ def evaluate_guess(guess, target, valid_words, lang):
         t_copy = list(t_tiles)
         colors = [0] * len(t_tiles)
         for i in range(len(t_tiles)):
-            if i < len(g_tiles) and g_tiles[i] == t_copy[i]:
+            if i < len(g_tiles) and _jam_match(g_tiles[i], t_copy[i]):
                 colors[i] = 2  # green
                 t_copy[i] = None
         for i in range(len(t_tiles)):
             if colors[i] != 0 or i >= len(g_tiles):
                 continue
-            if g_tiles[i] in t_copy:
-                colors[i] = 1  # yellow
-                t_copy[t_copy.index(g_tiles[i])] = None
-        won = all(c == 2 for c in colors)
+            for j, tt in enumerate(t_copy):
+                if tt is not None and _jam_match(g_tiles[i], tt):
+                    colors[i] = 1  # yellow
+                    t_copy[j] = None
+                    break
+        won = all(c == 2 for c in colors) and "".join(g_tiles) == "".join(t_tiles)
         return colors, True, won
 
     expected_len = get_word_length(lang)

@@ -73,6 +73,25 @@ language, with a 0.5×–4× speed control and a replay button.
 > kana, e.g. きょ / っぴ / ー) in 8 rounds — it is the harder Japanese
 > variant and has no LLM benchmark data yet, so replays/stats show
 > "no LLM data" for it.
+>
+> **`wordle_jam` matching rules (the "simplified keyboard" design):**
+> the on-screen keyboard keeps one key per *base* kana (plus one っ key),
+> like the 5-kana game — voiced kana are never demanded as separate taps.
+> The evaluator matches across forms of the same sound:
+>
+> - **が / ば / ぱ all count as は** (dakuten/handakuten folding, per row
+>   group, exactly like `wordle_ja`'s keyboard),
+> - **the つ/っ key counts as either** an independent つ *or* a sokuon tile
+>   (って): the っ tap starts a pending sokuon that merges with the next
+>   kana into one 1-mora tile,
+> - but a plain mora **never** counts as a sokuon (て ≠ って — the
+>   small tsu is audible),
+> - a guess wins only when its **exact tiles** equal the answer's, even
+>   though the feedback colors are the folded/simplified ones (so
+>   がんばって gives all-green against answer かんばつ but is not a win).
+>
+> Input works by tapping the kana keys or by romaji (`gannbatte` →
+> が ん ば って; `tt` is the sokuon, `-` is the long vowel ー).
 
 ### LLM leaderboard
 
