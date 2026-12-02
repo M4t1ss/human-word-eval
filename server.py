@@ -46,18 +46,78 @@ def log_result(result):
     print(f"[LOG] Game result: {result['lang']} / {result['difficulty']} / {'WIN' if result['won'] else 'LOSS'} / {result['guess_count']} guesses / target={result['target_word']}")
 
 def get_word_length(lang):
-    """Get expected word length for a language."""
+    """Get expected word length for a language (wordle_jam: 4 in MORA)."""
+    if lang == "wordle_jam":
+        return 4
     return 5
 
+_JAM_SMALL0 = set("ぁぃぅぇぉゎっ")
+_JAM_DEP = set("ゃゅょ")
+
+def _mora_tiles(word):
+    """Decompose a hiragana word into mora tiles (mirrors wordle_jam/utils/mora.py)."""
+    tiles, i, n = [], 0, len(word)
+    while i < n:
+        c = word[i]
+        nxt = word[i + 1] if i + 1 < n else ""
+        if c in _JAM_DEP and tiles:
+            tiles[-1] += c; i += 1
+        elif c == "っ" and nxt and nxt not in _JAM_SMALL0 and nxt != "ー":
+            tiles.append(c + nxt); i += 2
+        elif c in ("ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "ゎ") and nxt in _JAM_DEP and tiles:
+            tiles.append(c + nxt); i += 2
+        elif c in ("ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "ゎ") and tiles:
+            tiles[-1] += c; i += 1
+        else:
+            tiles.append(c); i += 1
+    return tiles
+
+def _count_mora(word):
+    m = 0
+    for ch in word:
+        if ch in _JAM_SMALL0 or ch in _JAM_DEP:
+            continue
+        elif ch == "ー":
+            m += 1
+        elif "ぁ" <= ch <= "ん":
+            m += 1
+        elif ch in "ゝゞ":
+            m += 1
+    return m
+
+def _kana_only(word):
+    return all("ぁ" <= c <= "ん" or c == "ー" for c in word)
+
 def evaluate_guess(guess, target, valid_words, lang):
-    """Evaluate a guess against the target word. Returns (colors, valid)."""
+    """Evaluate a guess against the target word. Returns (colors, valid, result)."""
     guess = guess.lower().strip()
     target = target.lower()
-    
+
     # Check valid word
     if guess not in valid_words:
         return None, False, "NOT_VALID_WORD"
-    
+
+    if lang == "wordle_jam":
+        # 4-mora game: validate mora count, compare whole mora tiles.
+        if not _kana_only(guess) or _count_mora(guess) != 4:
+            return None, False, "INVALID_WORD_LENGTH"
+        g_tiles = _mora_tiles(guess)
+        t_tiles = _mora_tiles(target)
+        t_copy = list(t_tiles)
+        colors = [0] * len(t_tiles)
+        for i in range(len(t_tiles)):
+            if i < len(g_tiles) and g_tiles[i] == t_copy[i]:
+                colors[i] = 2  # green
+                t_copy[i] = None
+        for i in range(len(t_tiles)):
+            if colors[i] != 0 or i >= len(g_tiles):
+                continue
+            if g_tiles[i] in t_copy:
+                colors[i] = 1  # yellow
+                t_copy[t_copy.index(g_tiles[i])] = None
+        won = all(c == 2 for c in colors)
+        return colors, True, won
+
     expected_len = get_word_length(lang)
     # For Japanese, check character count
     if lang == "wordle_ja":
@@ -178,7 +238,7 @@ class WordleHandler(SimpleHTTPRequestHandler):
             "valid_words": set(w.lower() for w in lang_data["valid_words"]),
             "guess_count": 0,
             "history": [],
-            "max_guesses": 6,
+            "max_guesses": 8 if lang == "wordle_jam" else 6,
             "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "won": None,
         }
@@ -194,7 +254,7 @@ class WordleHandler(SimpleHTTPRequestHandler):
             "session_id": session_id,
             "lang_name": lang_data["name"],
             "difficulty": difficulty,
-            "max_guesses": 6,
+            "max_guesses": game["max_guesses"],
             "guess_count": 0,
         })
     

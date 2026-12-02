@@ -5,8 +5,9 @@ across multiple languages, plus a leaderboard and animated replay of how
 large language models played the same words.
 
 Players pick a language and difficulty, guess a hidden target word in up to
-6 attempts using standard color-coded letter feedback (green / yellow /
-red), and every completed game is recorded. The game page is fully
+6 attempts (8 for Japanese 4-mora, which is harder) using standard
+color-coded letter/mora feedback (green / yellow / red), and every completed
+game is recorded. The game page is fully
 client-side — it only POSTs finished games to `/api/log-result` when a
 server is running, and works fine as a static GitHub Pages site otherwise.
 
@@ -19,7 +20,8 @@ server is running, and works fine as a static GitHub Pages site otherwise.
 | Spanish    | `wordle_es` | Latin   | 5           |
 | Estonian   | `wordle_et` | Latin   | 5           |
 | French     | `wordle_fr` | Latin   | 5           |
-| Japanese   | `wordle_ja` | Kana    | 4           |
+| Japanese   | `wordle_ja` | Kana    | 5 (8 rounds)|
+| Japanese (4-mora) | `wordle_jam` | Kana | 4 morae (4 tiles, 8 rounds) |
 | Lithuanian | `wordle_lt` | Latin   | 5           |
 | Latvian    | `wordle_lv` | Latin   | 5           |
 | Portuguese | `wordle_pt` | Latin   | 5           |
@@ -65,11 +67,12 @@ benchmark's own feedback strings, so the replay is faithful to what each
 model actually saw). A side panel shows each LLM's average results for that
 language, with a 0.5×–4× speed control and a replay button.
 
-> Note: the benchmark LLM runs used **5-character Japanese** words, while
-> this game's Japanese edition uses 4 characters (the base game version
-> that was preferred). Replays match on the exact target word, so for
-> Japanese you'll typically see "No recorded LLM games for this word" —
-> all other languages line up 1:1 with the benchmark.
+> Note: the benchmark LLM runs used **5-kana Japanese** words, so the
+> `wordle_ja` (5-kana) edition lines up 1:1 with the benchmark. The newer
+> `wordle_jam` edition plays **4-mora** words (4 tiles; a tile may hold 1–2
+> kana, e.g. きょ / っぴ / ー) in 8 rounds — it is the harder Japanese
+> variant and has no LLM benchmark data yet, so replays/stats show
+> "no LLM data" for it.
 
 ### LLM leaderboard
 

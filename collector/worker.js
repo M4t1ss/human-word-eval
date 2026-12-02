@@ -72,7 +72,7 @@ export default {
       typeof r.target_word !== 'string' ||
       typeof r.guess_count !== 'number' ||
       !Array.isArray(r.guesses) ||
-      r.guesses.length > 6
+      r.guesses.length > 8 // wordle_jam plays up to 8 rounds; other langs up to 6
     ) {
       return json(400, { error: 'bad payload' }, origin);
     }
