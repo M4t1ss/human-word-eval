@@ -1873,6 +1873,11 @@
             ['ラ', 'リ', 'ル', 'レ', 'ロ', 'ー'],
             ['Enter', '⌫']
           ];
+          if (lang === 'wordle_jam') {
+            // 4-mora needs a pending small tsu (っ) that merges with the next
+            // kana into one tile (って) — ツ is the full 1-mora つ.
+            kataRows[4].push('っ');
+          }
           var allowed = getAllowedLetters(lang);
           var rows = kataRows.map(function (row) {
             return row.map(function (k) {
@@ -1908,7 +1913,10 @@
         btn.className = 'key' + (isWide ? ' wide' : '');
         btn.textContent = k;
         btn.dataset.key = k;
-        btn.dataset.normKey = normalizeGuess(k, state.lang || 'wordle');
+        var nk = normalizeGuess(k, state.lang || 'wordle');
+      // wordle_jam's keyboard only has base kana keys: a voiced input (が→か,
+      // ば→は) lights the base key, like wordle_ja. っ shares the つ key.
+      btn.dataset.normKey = (state.lang === 'wordle_jam') ? (JA_CANONICAL[nk] || nk) : nk;
         btn.onclick = (function (key) {
           return function () {
             handleKey(key);
@@ -2159,7 +2167,7 @@
       }
       for (var ch in keyStates) {
         var color = keyStates[ch];
-        var norm = normalizeGuess(ch, state.lang);
+        var norm = (state.lang === 'wordle_jam') ? (JA_CANONICAL[ch] || ch) : normalizeGuess(ch, state.lang);
         var keys = document.querySelectorAll('.key[data-norm-key="' + norm + '"]');
         for (var k = 0; k < keys.length; k++) {
           var el = keys[k];
