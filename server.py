@@ -69,6 +69,13 @@ _JAM_CANONICAL = {
 def _jam_tile_key(t):
     return "".join(_JAM_CANONICAL.get(c, c) for c in t)
 
+def _jam_base_form(w):
+    """wordle_jam base form: the full JA_CANONICAL fold (mirrors the
+    browser's jamBaseForm). The keyboard has one key per base kana
+    (は covers は/ば/ぱ) and one tsu key, so validity + winning compare
+    this form: かんはって counts as がんばって."""
+    return "".join(_JAM_CANONICAL.get(c, c) for c in w)
+
 def _jam_match(g, t):
     if g == t:
         return True
@@ -78,16 +85,57 @@ def _jam_match(g, t):
         return True
     return _jam_tile_key(g) == _jam_tile_key(t)
 
-def _mora_tiles(word):
-    """Decompose a hiragana word into mora tiles (mirrors wordle_jam/utils/mora.py)."""
+def _mora_tiles_raw(word, glue):
+    """Tiling with an explicit sokuon reading (mirrors the browser jaTileRaw)."""
     tiles, i, n = [], 0, len(word)
     while i < n:
         c = word[i]
         nxt = word[i + 1] if i + 1 < n else ""
         if c in _JAM_DEP and tiles:
             tiles[-1] += c; i += 1
-        elif c == "っ" and nxt and nxt not in _JAM_SMALL0 and nxt != "ー":
+        elif c == "っ":
+            if nxt and nxt not in _JAM_SMALL0 and nxt != "ー":
+                if glue:
+                    tiles.append(c + nxt); i += 2   # real sokuon
+                else:
+                    tiles.append("つ"); i += 1      # plain full tsu
+            else:
+                tiles.append(c); i += 1             # trailing: pending
+        elif c in ("ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "ゎ") and nxt in _JAM_DEP and tiles:
             tiles.append(c + nxt); i += 2
+        elif c in ("ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "ゎ") and tiles:
+            tiles[-1] += c; i += 1
+        else:
+            tiles.append(c); i += 1
+    return tiles
+
+
+def _mora_tiles(word):
+    """Decompose a hiragana word into mora tiles (mirrors wordle_jam/utils/
+    mora.py for list words, plus the browser's count-aware tsu-key resolution
+    for TYPED strings: the keyboard's one tsu key emits a sokuon, which reads
+    as a plain full tsu when the standalone reading fills the 4 tiles)."""
+    dec = sum(1 for i in range(len(word) - 1)
+              if word[i] == "っ" and word[i + 1] not in _JAM_SMALL0 and word[i + 1] != "ー")
+    if dec == 0:
+        return _mora_tiles_raw(word, True)
+    G = len(_mora_tiles_raw(word, False)) - 4
+    if G < 0 or G > dec:
+        return _mora_tiles_raw(word, True)
+    tiles, i, n, glued = [], 0, len(word), 0
+    while i < n:
+        c = word[i]
+        nxt = word[i + 1] if i + 1 < n else ""
+        if c in _JAM_DEP and tiles:
+            tiles[-1] += c; i += 1
+        elif c == "っ":
+            if nxt and nxt not in _JAM_SMALL0 and nxt != "ー":
+                if glued < G:
+                    tiles.append(c + nxt); i += 2; glued += 1
+                else:
+                    tiles.append("つ"); i += 1
+            else:
+                tiles.append(c); i += 1
         elif c in ("ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "ゎ") and nxt in _JAM_DEP and tiles:
             tiles.append(c + nxt); i += 2
         elif c in ("ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "ゎ") and tiles:
@@ -117,13 +165,21 @@ def evaluate_guess(guess, target, valid_words, lang):
     guess = guess.lower().strip()
     target = target.lower()
 
-    # Check valid word
-    if guess not in valid_words:
+    # Check valid word. wordle_jam keys are FOLDED base forms (one key per
+    # base kana + one tsu key), so validity is checked in that space —
+    # かんはって passes because its base form (がんばって's) is in the list.
+    if lang == "wordle_jam":
+        if _jam_base_form(guess) not in valid_words:
+            return None, False, "NOT_VALID_WORD"
+    elif guess not in valid_words:
         return None, False, "NOT_VALID_WORD"
 
     if lang == "wordle_jam":
-        # 4-mora game: validate mora count, compare whole mora tiles.
-        if not _kana_only(guess) or _count_mora(guess) != 4:
+        # 4-mora game: the base-kana keyboard can only spell the FOLDED
+        # base form of a word (one key per base kana, one tsu key), so
+        # validity also accepts it — かんはって counts as がんばって.
+        # Win is on the same base form. Compare whole mora tiles.
+        if not _kana_only(guess) or len(_mora_tiles(guess)) != 4:
             return None, False, "INVALID_WORD_LENGTH"
         g_tiles = _mora_tiles(guess)
         t_tiles = _mora_tiles(target)
@@ -141,7 +197,7 @@ def evaluate_guess(guess, target, valid_words, lang):
                     colors[i] = 1  # yellow
                     t_copy[j] = None
                     break
-        won = all(c == 2 for c in colors) and "".join(g_tiles) == "".join(t_tiles)
+        won = all(c == 2 for c in colors) and _jam_base_form(guess) == _jam_base_form(target)
         return colors, True, won
 
     expected_len = get_word_length(lang)
@@ -261,7 +317,14 @@ class WordleHandler(SimpleHTTPRequestHandler):
             "lang_name": lang_data["name"],
             "difficulty": difficulty,
             "target_word": target_word,
-            "valid_words": set(w.lower() for w in lang_data["valid_words"]),
+            "valid_words": (
+                # wordle_jam: FOLDED base forms (mirrors the browser's
+                # validSet — one key per base kana + one tsu key), so the
+                # keyboard's base spelling of a word counts as valid.
+                set(_jam_base_form(w.lower()) for w in lang_data["valid_words"])
+                if lang == "wordle_jam"
+                else set(w.lower() for w in lang_data["valid_words"])
+            ),
             "guess_count": 0,
             "history": [],
             "max_guesses": 8 if lang == "wordle_jam" else 6,
@@ -385,7 +448,12 @@ class WordleHandler(SimpleHTTPRequestHandler):
             return
         
         valid_words = GAME_DATA["languages"][lang]["valid_words"]
-        self.respond_json({"valid": word in valid_words})
+        if lang == "wordle_jam":
+            # base-kana keyboard: the word's folded base form counts
+            valid = _jam_base_form(word) in {_jam_base_form(w) for w in valid_words}
+        else:
+            valid = word in valid_words
+        self.respond_json({"valid": valid})
     
     def serve_index(self):
         with open(os.path.join(TEMPLATES_DIR, "index.html"), "r", encoding="utf-8") as f:

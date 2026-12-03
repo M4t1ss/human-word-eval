@@ -1598,7 +1598,12 @@
       return m;
     }
 
-    function jaToMoraTiles(w) {
+    // Tiling a hiragana string with an explicit sokuon reading:
+    //   glue = true  -> every っ followed by a full kana glues forward (って)
+    //   glue = false -> every such っ is a plain full つ (standalone reading)
+    // A trailing っ (nothing after) is always left as-is (pending marker).
+    // All other smalls bind as before (ゃゅょ back, ぁぃぅぇぉゎ back).
+    function jaTileRaw(w, glue) {
       var tiles = [];
       var i = 0, n = w.length;
       while (i < n) {
@@ -1606,15 +1611,70 @@
         var nxt = i + 1 < n ? w.charAt(i + 1) : '';
         if (JAM_DEP_SMALL[c] && tiles.length) {      // ゃゅょ bind back: きょ
           tiles[tiles.length - 1] += c; i += 1;
-        } else if (c === 'っ' && nxt && !JAM_SMALL0[nxt] && nxt !== 'ー') { // っ binds forward: っぴ
-          tiles.push(c + nxt); i += 2;
-        } else if (JAM_SMALL0[c] && c !== 'っ' && JAM_DEP_SMALL[nxt] && tiles.length) { // ぁ+ゃ one cluster
-          tiles.push(c + nxt); i += 2;
-        } else if (JAM_SMALL0[c] && c !== 'っ' && tiles.length) { // standalone small binds back: ふぁ
-          tiles[tiles.length - 1] += c; i += 1;
+        } else if (c === 'っ') {
+          var can = nxt !== '' && !JAM_SMALL0[nxt] && nxt !== 'ー';
+          if (can && glue) { tiles.push(c + nxt); i += 2; }   // real sokuon
+          else if (can) { tiles.push('つ'); i += 1; }         // plain full tsu
+          else { tiles.push(c); i += 1; }                     // trailing: pending
+        } else if (JAM_SMALL0[c] && c !== 'っ') {   // ぁぃぅぇぉゎ
+          if (JAM_DEP_SMALL[nxt] && tiles.length) { tiles.push(c + nxt); i += 2; }
+          else if (tiles.length) { tiles[tiles.length - 1] += c; i += 1; }
+          else { tiles.push(c); i += 1; }
         } else { tiles.push(c); i += 1; }
       }
       return tiles;
+    }
+
+    function jaToMoraTiles(w) {
+      // One tsu key on the keyboard makes every typed っ ambiguous: a real
+      // sokuon (って) or a plain full つ (つうこく). The board is exactly 4
+      // tiles, so the count decides: the standalone reading (all full つ)
+      // has T tiles, and each glued sokuon removes one — glue exactly T-4
+      // sokuons (first ones first) to reach 4. Words without a っ+full-kana
+      // pair keep the reference tiling, so list words always tile exactly
+      // as in wordle_jam/utils/mora.py.
+      var dec = 0, i;
+      for (i = 0; i < w.length - 1; i++) {
+        if (w.charAt(i) === 'っ' && !JAM_SMALL0[w.charAt(i + 1)] && w.charAt(i + 1) !== 'ー') dec++;
+      }
+      if (dec === 0) return jaTileRaw(w, true);
+      var G = jaTileRaw(w, false).length - 4;
+      if (G < 0 || G > dec) return jaTileRaw(w, true);
+      var tiles = [];
+      var glued = 0;
+      i = 0;
+      var n = w.length;
+      while (i < n) {
+        var c = w.charAt(i);
+        var nxt = i + 1 < n ? w.charAt(i + 1) : '';
+        if (JAM_DEP_SMALL[c] && tiles.length) {
+          tiles[tiles.length - 1] += c; i += 1;
+        } else if (c === 'っ') {
+          var can = nxt !== '' && !JAM_SMALL0[nxt] && nxt !== 'ー';
+          if (can && glued < G) { tiles.push(c + nxt); i += 2; glued++; }
+          else if (can) { tiles.push('つ'); i += 1; }
+          else { tiles.push(c); i += 1; }
+        } else if (JAM_SMALL0[c] && c !== 'っ') {
+          if (JAM_DEP_SMALL[nxt] && tiles.length) { tiles.push(c + nxt); i += 2; }
+          else if (tiles.length) { tiles[tiles.length - 1] += c; i += 1; }
+          else { tiles.push(c); i += 1; }
+        } else { tiles.push(c); i += 1; }
+      }
+      return tiles;
+    }
+
+    // wordle_jam base form: the full JA_CANONICAL fold — the exact
+    // equivalent of wordle_ja's folded validity (は covers は/ば/ぱ, and the
+    // one tsu key covers つ/っ). The base-kana keyboard can only produce
+    // this form, so validity + winning compare it: かんはって counts as
+    // がんばって.
+    function jamBaseForm(w) {
+      var out = '';
+      for (var i = 0; i < w.length; i++) {
+        var c = w.charAt(i);
+        out += JA_CANONICAL[c] || c;
+      }
+      return out;
     }
 
     function isJamActive() {
@@ -1819,7 +1879,13 @@
       for (var d in GAME_DATA[state.lang].target_words) {
         targets = targets.concat(GAME_DATA[state.lang].target_words[d]);
       }
-      state.validSet = new Set(vw.concat(targets).map(function (w) { return normalizeGuess(w, state.lang); }));
+      // wordle_jam keys are FOLDED base forms: the keyboard has one key per
+      // base kana (は covers は/ば/ぱ) and one tsu key, so a typed guess is
+      // compared against the word list in that same base form —
+      // かんはって matches がんばって. Exact-surface words stay keyable too.
+      state.validSet = new Set(vw.concat(targets).map(function (w) {
+        return (state.lang === 'wordle_jam') ? jamBaseForm(normalizeGuess(w, 'wordle_jam')) : normalizeGuess(w, state.lang);
+      }));
       state.row = 0;
       state.col = 0;
       state.guesses = [];
@@ -1879,14 +1945,6 @@
             ['ラ', 'リ', 'ル', 'レ', 'ロ', 'ー'],
             ['Enter', '⌫']
           ];
-          if (lang === 'wordle_jam') {
-            // 4-mora: extra っ key (pending sokuon; merges with the next kana
-            // into one tile, っ+て -> って). The keyboard otherwise stays the
-            // SIMPLIFIED base-kana set: っ/つ are the same key, and は covers
-            // は/ば/ぱ (like the 5-kana game) — the evaluator matches across
-            // voiced forms instead of demanding exact taps.
-            kataRows[4].push('っ');
-          }
           var allowed = getAllowedLetters(lang);
           var rows = kataRows.map(function (row) {
             return row.map(function (k) {
@@ -1954,22 +2012,24 @@
     }
 
     function addLetter(ch) {
-      if (state.col >= getWordLength()) {
-        if (state.lang !== 'wordle_jam') return;
-        // 4-mora: the row is "full", but a trailing pending sokuon (っ) still
-        // has to receive its kana — っ + て merges into ONE tile (って),
-        // which does not add a tile. Allow that single merge, else refuse.
-        var cur0 = currentRawGuess();
-        var tiles0 = jaToMoraTiles(cur0);
-        var pending = tiles0.length > 0 && tiles0[tiles0.length - 1] === 'っ';
-        if (!pending) return;
-        var merged = jaToMoraTiles(cur0 + ch);
-        if (merged.length > getWordLength()) return;
-      }
       if (state.lang === 'wordle_jam') {
         // 4-mora board: tiles hold whole morae (1-2 kana). Dependent smalls
         // and sokuon bind to a neighbor, so re-derive all tiles from the raw
         // kana string instead of filling one tile at a time.
+        // The single tsu key: a tsu at the LAST slot starts a gemination,
+        // so it is a sokuon (って) that still needs its kana; elsewhere it
+        // is a full つ (つうこく). The tap emits a sokuon in both cases and
+        // jaToMoraTiles resolves it by the 4-mora count.
+        if (ch === 'つ') ch = 'っ';
+        if (state.col >= getWordLength()) {
+          // The row is full, but a trailing sokuon (slot 4) still needs its
+          // kana — っ + て merges into ONE tile (って) without adding one.
+          var cur0 = currentRawGuess();
+          var tiles0 = jaToMoraTiles(cur0);
+          var pending = tiles0.length > 0 && tiles0[tiles0.length - 1] === 'っ';
+          if (!pending) return;
+          if (jaToMoraTiles(cur0 + ch).length > getWordLength()) return;
+        }
         var cur = currentRawGuess();
         var afterTiles = jaToMoraTiles(cur + ch);
         if (afterTiles.length > getWordLength()) return; // would exceed 4 morae
@@ -2027,12 +2087,23 @@
       }
       var lang = state.lang;
       var normGuess = normalizeGuess(guess, lang);
-      if (lang === 'wordle_jam' && jaCountMora(normGuess) !== cols) {
+      // wordle_jam: count RESOLVED tiles, not raw characters — the tsu key's
+      // ambiguity is settled by the tiler, so a typed っ counts once resolved
+      // (a trailing っ submits as a full tsu).
+      if (lang === 'wordle_jam' && jaToMoraTiles(normGuess).length !== cols) {
         showToast('Not 4 morae');
         shakeRow();
         return;
       }
-      if (!state.validSet.has(normGuess)) {
+      // wordle_jam: validate the FOLDED base form (one key per base kana,
+      // one tsu key) — かんはって passes because がんばって is in the list.
+      if (lang === 'wordle_jam') {
+        if (!state.validSet.has(jamBaseForm(normGuess))) {
+          showToast('Not in word list');
+          shakeRow();
+          return;
+        }
+      } else if (!state.validSet.has(normGuess)) {
         showToast('Not in word list');
         shakeRow();
         return;
@@ -2046,9 +2117,9 @@
       // so keep showing what you typed: revealing the answer's letter there would show an
       // unrelated kana and read like the board is rewriting your guess.
       // wordle_ja: reveal the exact target form on a GREEN tile (the base-kana
-      // color alone can't say は vs ば vs ぱ). wordle_jam: NO reveal — tiles are
-      // whole morae and matching across voiced/sokuon forms is the point of the
-      // game, so the color IS the complete feedback.
+      // color alone can't say は vs ば vs ぱ). wordle_jam: NO reveal — the
+      // colors are the complete feedback (a tapped tsu already displays as
+      // って or つ, which is the form information).
       var reveals = null;
       if (lang === 'wordle_ja') {
         var rawTarget = state.target.split('');
@@ -2064,8 +2135,10 @@
       var row = state.row;
       animateTiles(row, colors, reveals, function () {
         updateKeyboard(guess, colors);
+        // wordle_jam: win on the FOLDED base form (the keyboard can only
+        // produce it), so がんばって wins when the target is がんばって.
         var jamWin = (lang === 'wordle_jam')
-          ? jaToMoraTiles(normalizeGuess(guess, 'wordle_jam')).join('') === jaToMoraTiles(normalizeGuess(state.target, 'wordle_jam')).join('')
+          ? jamBaseForm(normGuess) === jamBaseForm(normalizeGuess(state.target, 'wordle_jam'))
           : (normGuess === normalizeGuess(state.target, lang));
         if (jamWin) {
           state.won = true;
