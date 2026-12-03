@@ -1598,6 +1598,15 @@
       return m;
     }
 
+    // Yoon ambiguity for the base-kana keyboard: one key per base kana means
+    // しゃ is typed し+や, and し+や can be a yoon (しゃ) or two morae (し や).
+    // A yoon is only possible before a full や/ゆ/よ and NOT right after a
+    // vowel/wa/wo/n (あや = あ+や, やよい = や+よ, やわ/よい/やん are never
+    // yoons), which keeps independent 1-mora ya/yu/yo words typeable. Like
+    // the tsu key, the 4-mora count decides which pairs are yoons.
+    const JAM_YOON_PAIR = { 'や': 1, 'ゆ': 1, 'よ': 1 };
+    const JAM_YOON_BLOCK = { 'あ': 1, 'い': 1, 'う': 1, 'え': 1, 'お': 1, 'わ': 1, 'を': 1, 'ん': 1, 'ゝ': 1, 'ゞ': 1 };
+
     // Tiling a hiragana string with an explicit sokuon reading:
     //   glue = true  -> every っ followed by a full kana glues forward (って)
     //   glue = false -> every such っ is a plain full つ (standalone reading)
@@ -1626,22 +1635,37 @@
     }
 
     function jaToMoraTiles(w) {
-      // One tsu key on the keyboard makes every typed っ ambiguous: a real
-      // sokuon (って) or a plain full つ (つうこく). The board is exactly 4
-      // tiles, so the count decides: the standalone reading (all full つ)
-      // has T tiles, and each glued sokuon removes one — glue exactly T-4
-      // sokuons (first ones first) to reach 4. Words without a っ+full-kana
-      // pair keep the reference tiling, so list words always tile exactly
+      // The base-kana keyboard makes TWO kinds of taps ambiguous:
+      //   1. the single tsu key emits っ: a real sokuon (って) or a plain
+      //      full つ (つうこく), and
+      //   2. a base kana + full や/ゆ/よ: a yoon (きよ) or two morae (き よ).
+      // The board is exactly 4 tiles, so the count decides: the standalone
+      // reading (all full つ, no yoons) has T tiles, and each glued pair
+      // removes one — glue exactly T-4 pairs (sokuon before yoon, first
+      // ones first) to reach 4. A trailing っ stays pending (submits as a
+      // full つ). Yoons are only allowed where the vowel-block rule holds
+      // (あや is あ+や, やよい is や+よ, やわ/よい/やん are not yoons), so
+      // independent ya/yu/yo words stay typeable. List words tile exactly
       // as in wordle_jam/utils/mora.py.
-      var dec = 0, i;
+      var dec = 0, ydec = 0, i;
       for (i = 0; i < w.length - 1; i++) {
-        if (w.charAt(i) === 'っ' && !JAM_SMALL0[w.charAt(i + 1)] && w.charAt(i + 1) !== 'ー') dec++;
+        var c0 = w.charAt(i), x0 = w.charAt(i + 1);
+        if (c0 === 'っ' && !JAM_SMALL0[x0] && !JAM_DEP_SMALL[x0] && x0 !== 'ー') { dec++; continue; }
+        if (JAM_YOON_PAIR[x0] && !JAM_SMALL0[c0] && !JAM_DEP_SMALL[c0] &&
+            !JAM_YOON_BLOCK[c0] && c0 !== 'っ' && c0 !== 'ー') ydec++;
       }
-      if (dec === 0) return jaTileRaw(w, true);
+      if (dec === 0 && ydec === 0) return jaTileRaw(w, true);
       var G = jaTileRaw(w, false).length - 4;
-      if (G < 0 || G > dec) return jaTileRaw(w, true);
+      // G === 0 is the standalone reading filling exactly 4 tiles: glue
+      // nothing (the typed っ reads as a plain full つ). Only G < 0 (too
+      // few tiles) or G beyond the pair count falls back to full gluing.
+      if (G < 0 || G > dec + ydec) return jaTileRaw(w, true);
+      // ONE shared glue budget: sokuon pairs are preferred (they are always
+      // real geminations in list words), then yoon pairs, first ones first.
+      var gsCap = Math.min(dec, G);
+      var gyCap = Math.min(ydec, G - gsCap);
       var tiles = [];
-      var glued = 0;
+      var gs = 0, gy = 0;
       i = 0;
       var n = w.length;
       while (i < n) {
@@ -1650,15 +1674,19 @@
         if (JAM_DEP_SMALL[c] && tiles.length) {
           tiles[tiles.length - 1] += c; i += 1;
         } else if (c === 'っ') {
-          var can = nxt !== '' && !JAM_SMALL0[nxt] && nxt !== 'ー';
-          if (can && glued < G) { tiles.push(c + nxt); i += 2; glued++; }
+          var can = nxt !== '' && !JAM_SMALL0[nxt] && !JAM_DEP_SMALL[nxt] && nxt !== 'ー';
+          if (can && gs < gsCap) { tiles.push(c + nxt); i += 2; gs++; }
           else if (can) { tiles.push('つ'); i += 1; }
           else { tiles.push(c); i += 1; }
         } else if (JAM_SMALL0[c] && c !== 'っ') {
           if (JAM_DEP_SMALL[nxt] && tiles.length) { tiles.push(c + nxt); i += 2; }
           else if (tiles.length) { tiles[tiles.length - 1] += c; i += 1; }
           else { tiles.push(c); i += 1; }
-        } else { tiles.push(c); i += 1; }
+        } else {
+          var isYoo = JAM_YOON_PAIR[nxt] && !JAM_SMALL0[nxt] && !JAM_YOON_BLOCK[c] && c !== 'っ' && nxt !== 'ー';
+          if (isYoo && gy < gyCap) { tiles.push(c + nxt); i += 2; gy++; }
+          else { tiles.push(c); i += 1; }
+        }
       }
       return tiles;
     }
@@ -2021,16 +2049,14 @@
         // is a full つ (つうこく). The tap emits a sokuon in both cases and
         // jaToMoraTiles resolves it by the 4-mora count.
         if (ch === 'つ') ch = 'っ';
-        if (state.col >= getWordLength()) {
-          // The row is full, but a trailing sokuon (slot 4) still needs its
-          // kana — っ + て merges into ONE tile (って) without adding one.
-          var cur0 = currentRawGuess();
-          var tiles0 = jaToMoraTiles(cur0);
-          var pending = tiles0.length > 0 && tiles0[tiles0.length - 1] === 'っ';
-          if (!pending) return;
-          if (jaToMoraTiles(cur0 + ch).length > getWordLength()) return;
-        }
         var cur = currentRawGuess();
+        // Re-derive all tiles from the raw string: a tap either fills the
+        // next tile or MERGES back into the previous one (a trailing sokuon
+        // completed by its kana, っ+て → って, or a yoon, き+よ → きよ).
+        // The tap is accepted exactly when the resolved tiling still fits
+        // the 4-tile board — a yoon merge that collapses 4 tiles into 3
+        // does NOT fit (it would drop the first mora), so it is refused;
+        // the user can backspace and type differently.
         var afterTiles = jaToMoraTiles(cur + ch);
         if (afterTiles.length > getWordLength()) return; // would exceed 4 morae
         for (var c2 = 0; c2 < getWordLength(); c2++) {

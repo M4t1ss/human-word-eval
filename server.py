@@ -53,7 +53,12 @@ def get_word_length(lang):
 
 _JAM_SMALL0 = set("ぁぃぅぇぉゎっ")
 _JAM_DEP = set("ゃゅょ")
-
+# yoon ambiguity for the base-kana keyboard: しゃ is typed し+や and can be a
+# yoon or two morae. Yoons are only possible before a full や/ゆ/よ and NOT
+# right after a vowel/wa/wo/n (あや = あ+や, やよい = や+よ, やわ/よい/やん),
+# which keeps independent 1-mora ya/yu/yo words typeable.
+_JAM_YOON_PAIR = set("やゆよ")
+_JAM_YOON_BLOCK = set("あいうえおわをんゝゞ")
 # wordle_jam keyboard folding: one key per base kana; voiced/semi-voiced
 # forms and the sokuon/tsu ambiguity are matched in the evaluator instead.
 _JAM_CANONICAL = {
@@ -112,17 +117,29 @@ def _mora_tiles_raw(word, glue):
 
 def _mora_tiles(word):
     """Decompose a hiragana word into mora tiles (mirrors wordle_jam/utils/
-    mora.py for list words, plus the browser's count-aware tsu-key resolution
-    for TYPED strings: the keyboard's one tsu key emits a sokuon, which reads
-    as a plain full tsu when the standalone reading fills the 4 tiles)."""
+    mora.py for list words, plus the browser's count-aware resolution for
+    TYPED strings: the single tsu key emits a sokuon — a real sokuon (って)
+    or a plain full つ (つうこく) — and base kana + full や/ゆ/よ can be a
+    yoon (きよ) or two morae (き よ). The board is exactly 4 tiles, so the
+    count decides: glue exactly T-4 pairs (sokuon before yoon, first ones
+    first) to reach 4; a trailing っ stays pending."""
     dec = sum(1 for i in range(len(word) - 1)
               if word[i] == "っ" and word[i + 1] not in _JAM_SMALL0 and word[i + 1] != "ー")
-    if dec == 0:
+    ydec = sum(1 for i in range(len(word) - 1)
+               if word[i + 1] in _JAM_YOON_PAIR and word[i] not in _JAM_SMALL0
+               and word[i] not in _JAM_DEP and word[i] not in _JAM_YOON_BLOCK
+               and word[i] not in "っー")
+    if dec == 0 and ydec == 0:
         return _mora_tiles_raw(word, True)
     G = len(_mora_tiles_raw(word, False)) - 4
-    if G < 0 or G > dec:
+    # G == 0: standalone reading fills exactly 4 tiles -> glue nothing.
+    if G < 0 or G > dec + ydec:
         return _mora_tiles_raw(word, True)
-    tiles, i, n, glued = [], 0, len(word), 0
+    # ONE shared glue budget: sokuon pairs are preferred (they are always
+    # real geminations in list words), then yoon pairs, first ones first.
+    gs_cap = min(dec, G)
+    gy_cap = min(ydec, G - gs_cap)
+    tiles, i, n, gs, gy = [], 0, len(word), 0, 0
     while i < n:
         c = word[i]
         nxt = word[i + 1] if i + 1 < n else ""
@@ -130,8 +147,8 @@ def _mora_tiles(word):
             tiles[-1] += c; i += 1
         elif c == "っ":
             if nxt and nxt not in _JAM_SMALL0 and nxt != "ー":
-                if glued < G:
-                    tiles.append(c + nxt); i += 2; glued += 1
+                if gs < gs_cap:
+                    tiles.append(c + nxt); i += 2; gs += 1
                 else:
                     tiles.append("つ"); i += 1
             else:
@@ -141,7 +158,12 @@ def _mora_tiles(word):
         elif c in ("ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "ゎ") and tiles:
             tiles[-1] += c; i += 1
         else:
-            tiles.append(c); i += 1
+            is_yoo = (nxt in _JAM_YOON_PAIR and nxt not in _JAM_SMALL0
+                      and c not in _JAM_YOON_BLOCK and c != "っ" and nxt != "ー")
+            if is_yoo and gy < gy_cap:
+                tiles.append(c + nxt); i += 2; gy += 1
+            else:
+                tiles.append(c); i += 1
     return tiles
 
 def _count_mora(word):

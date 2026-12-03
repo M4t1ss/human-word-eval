@@ -85,6 +85,17 @@ language, with a 0.5×–4× speed control and a replay button.
 > - **the single tsu key emits a sokuon** (っ): it either merges with the
 >   next kana into one tile (って) or, when the word has no sokuon, counts
 >   as an independent full つ — the 4-mora count resolves which,
+> - **yōon are typed as base kana + full ya/yu/yo** (しゃ = し + や): the
+>   4-mora count decides whether a pair is a yōon (しゃ, one tile) or two
+>   separate morae (し や) — the same count-aware rule as the tsu key,
+>   so とうきょう is typed と う き よ う and the keyboard merges き+よ
+>   into きょ. A yōon is only possible before a full や/ゆ/よ and not
+>   right after a vowel/wa/wo/n (あや is あ+や, やよい is や+よ), which
+>   keeps independent ya/yu/yo words typeable (なかよし = な か よ し).
+>   A handful of very rare 4-mora words with *two* yōons in a row (e.g.
+>   ふやじょう) are ambiguous on a base-kana keyboard; none is a target,
+>   and their typed form is still a valid guess (it folds to the
+>   word's base form either way),
 > - a plain mora **never** counts as a sokuon (て ≠ って — the
 >   sokuon is audible), and a sokuon never matches a plain tsu,
 > - a guess is **valid** when its folded base form (all voiced→base, all
