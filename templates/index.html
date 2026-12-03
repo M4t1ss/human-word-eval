@@ -1835,7 +1835,9 @@
         btn.onclick = function () { applyTheme(btn.dataset.theme); };
       });
 
-      selectLang('wordle');
+      var savedLang = null;
+      try { savedLang = localStorage.getItem('word-game-lang'); } catch (e) {}
+      selectLang(savedLang && GAME_DATA[savedLang] ? savedLang : 'wordle');
       selectDiff('high');
     }
 
@@ -1901,6 +1903,8 @@
     function selectLang(lang) {
       var prevDiff = state.difficulty;
       state.lang = lang;
+      // Remember the language across refreshes (same pattern as the theme).
+      try { localStorage.setItem('word-game-lang', lang); } catch (e) {}
       setJaMode(lang === 'wordle_ja');
       document.body.classList.toggle('game-jam', lang === 'wordle_jam');
       state.difficulty = null;
