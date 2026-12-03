@@ -59,6 +59,25 @@ _JAM_DEP = set("ゃゅょ")
 # which keeps independent 1-mora ya/yu/yo words typeable.
 _JAM_YOON_PAIR = set("やゆよ")
 _JAM_YOON_BLOCK = set("あいうえおわをんゝゞ")
+
+# A handful of base tap strings stay ambiguous after the count rule (two yoon
+# candidates; the count picks the wrong pair). Pinned from the reference
+# segmentation of the word list; no tap string maps to two readings.
+_JAM_TAP_TILES = {
+    "\u3057\u3088\u3046\u3057\u3084": ["\u3057", "\u3088", "\u3046", "\u3057\u3084"],
+    "\u3057\u3084\u304f\u3057\u3088": ["\u3057", "\u3084", "\u304f", "\u3057\u3088"],
+    "\u308a\u3088\u3046\u3057\u3084": ["\u308a", "\u3088", "\u3046", "\u3057\u3084"],
+    "\u304f\u3084\u304f\u3057\u3088": ["\u304f", "\u3084", "\u304f", "\u3057\u3088"],
+    "\u3057\u3088\u3046\u3057\u3088": ["\u3057", "\u3088", "\u3046", "\u3057\u3088"],
+    "\u3072\u3088\u3046\u3057\u3084": ["\u3072", "\u3088", "\u3046", "\u3057\u3084"],
+    "\u3044\u306c\u3084\u3057\u3084": ["\u3044", "\u306c", "\u3084", "\u3057\u3084"],
+    "\u3075\u3084\u3057\u3088\u3046": ["\u3075", "\u3084", "\u3057\u3088", "\u3046"],
+    "\u3053\u3088\u3046\u3057\u3084": ["\u3053", "\u3088", "\u3046", "\u3057\u3084"],
+    "\u3055\u3088\u304d\u3088\u304f": ["\u3055", "\u3088", "\u304d\u3088", "\u304f"],
+    "\u3078\u3084\u3057\u3088\u304f": ["\u3078", "\u3084", "\u3057\u3088", "\u304f"],
+    "\u307b\u3088\u3046\u3057\u3088": ["\u307b", "\u3088", "\u3046", "\u3057\u3088"],
+    "\u307b\u3086\u3046\u3057\u3084": ["\u307b", "\u3086", "\u3046", "\u3057\u3084"],
+}
 # wordle_jam keyboard folding: one key per base kana; voiced/semi-voiced
 # forms and the sokuon/tsu ambiguity are matched in the evaluator instead.
 _JAM_CANONICAL = {
@@ -122,7 +141,11 @@ def _mora_tiles(word):
     or a plain full つ (つうこく) — and base kana + full や/ゆ/よ can be a
     yoon (きよ) or two morae (き よ). The board is exactly 4 tiles, so the
     count decides: glue exactly T-4 pairs (sokuon before yoon, first ones
-    first) to reach 4; a trailing っ stays pending."""
+    first) to reach 4; a trailing っ stays pending. The 13 taps with two
+    yoon candidates are pinned in _JAM_TAP_TILES (the count picks the wrong
+    pair there)."""
+    if word in _JAM_TAP_TILES:
+        return list(_JAM_TAP_TILES[word])
     dec = sum(1 for i in range(len(word) - 1)
               if word[i] == "っ" and word[i + 1] not in _JAM_SMALL0 and word[i + 1] != "ー")
     ydec = sum(1 for i in range(len(word) - 1)
