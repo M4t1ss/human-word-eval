@@ -92,10 +92,9 @@ language, with a 0.5×–4× speed control and a replay button.
 >   into きょ. A yōon is only possible before a full や/ゆ/よ and not
 >   right after a vowel/wa/wo/n (あや is あ+や, やよい is や+よ), which
 >   keeps independent ya/yu/yo words typeable (なかよし = な か よ し).
->   A handful of very rare 4-mora words with *two* yōons in a row (e.g.
->   ふやじょう) are ambiguous on a base-kana keyboard; none is a target,
->   and their typed form is still a valid guess (it folds to the
->   word's base form either way),
+>   The rare words with *two* yōon candidates (e.g. しようしゃ,
+>   ふやじょう) are settled by a small pinned lookup built from the
+>   word list, so every word in the list is typeable,
 > - a plain mora **never** counts as a sokuon (て ≠ って — the
 >   sokuon is audible), and a sokuon never matches a plain tsu,
 > - a guess is **valid** when its folded base form (all voiced→base, all
