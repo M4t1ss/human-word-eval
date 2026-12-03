@@ -2178,7 +2178,16 @@
         shakeRow();
         return;
       }
-      var colors = (lang === 'wordle_jam') ? evaluateJam(guess, state.target) : evaluate(guess, state.target, lang);
+      var colors;
+      var reveals;
+      if (lang === 'wordle_jam') {
+        var jamRes = evaluateJam(guess, state.target);
+        colors = jamRes.colors;
+        reveals = jamRes.reveals;
+      } else {
+        colors = evaluate(guess, state.target, lang);
+        reveals = null;
+      }
       // Japanese: normalization collapses ぽ/ぼ/ほ → ほ (and っ→つ, small ょ→よ, etc.),
       // so a GREEN tile's color alone can't tell the player the exact kana form. Only
       // reveal the answer's exact form on a GREEN tile where the surface kana you typed
@@ -2187,10 +2196,11 @@
       // so keep showing what you typed: revealing the answer's letter there would show an
       // unrelated kana and read like the board is rewriting your guess.
       // wordle_ja: reveal the exact target form on a GREEN tile (the base-kana
-      // color alone can't say は vs ば vs ぱ). wordle_jam: NO reveal — the
-      // colors are the complete feedback (a tapped tsu already displays as
-      // って or つ, which is the form information).
-      var reveals = null;
+      // color alone can't say は vs ば vs ぱ). wordle_jam: no GREEN reveal
+      // (green already means same size + same sound); the ONE jam exception
+      // is filled in by evaluateJam itself — a YELLOW tile whose sound matched
+      // inside a combined answer tile (き vs きょ, つ vs って) reveals the
+      // answer's 2-kana form, so "bound, not standalone" is readable.
       if (lang === 'wordle_ja') {
         var rawTarget = state.target.split('');
         var rawGuess = guess.split('');
@@ -2304,8 +2314,9 @@
       var tTiles = jaToMoraTiles(normalizeGuess(target, 'wordle_jam'));
       var len = tTiles.length;
       var colors = [];
+      var reveals = [];
       var tCopy = tTiles.slice();
-      for (var x = 0; x < len; x++) colors.push('grey');
+      for (var x = 0; x < len; x++) { colors.push('grey'); reveals.push(null); }
       for (var i = 0; i < len; i++) {
         if (i < gTiles.length && jamMatch(gTiles[i], tCopy[i])) { colors[i] = 'green'; tCopy[i] = null; }
       }
@@ -2315,9 +2326,18 @@
         for (var k = 0; k < tCopy.length; k++) {
           if (tCopy[k] !== null && jamMatchAny(gTiles[i], tCopy[k])) { j = k; break; }
         }
-        if (j !== -1) { colors[i] = 'yellow'; tCopy[j] = null; }
+        if (j !== -1) {
+          colors[i] = 'yellow';
+          // The sound matched INSIDE a combined (2-kana) answer tile: the
+          // player typed it standalone (き where the word has きょ, つ where
+          // it has って). Reveal the answer's exact form on this tile so
+          // "right sound, bound not standalone" is visible — same inset-ring
+          // reveal wordle_ja uses. Position stays hidden (it's yellow).
+          if (gTiles[i].length === 1 && tCopy[j].length === 2) reveals[i] = tCopy[j];
+          tCopy[j] = null;
+        }
       }
-      return colors;
+      return { colors: colors, reveals: reveals };
     }
 
     function animateTiles(row, colors, reveals, callback) {

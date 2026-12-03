@@ -107,9 +107,12 @@ language, with a 0.5×–4× speed control and a replay button.
 >   On the keyboard this means the small keys (`ゃ ゅ ょ っ`) light
 >   **independently** of the big keys (や / つ): typing the big や against a しゃ
 >   answers leaves や yellow, and only the exact ゃ / しゃ form greens the small
->   key. This is the "the sound is there but I formed it the wrong size" signal
->   — it helps humans converge on the exact reading and gives LLMs an extra
->   gradient beyond bare green/grey.
+>   key.
+>   **Yellow-reveal:** when that yellow came from a sound matched *inside* a
+>   combined answer tile, the tile itself flips to show the answer's exact
+>   2-kana form (with an inset ring), so き against えいきょう reads as **きょ** —
+>   the board tells you "bound, not standalone" without giving away the
+>   position. (Standalone-answer yellows show no reveal; green rules unchanged.)
 > - a guess is **valid** when its folded base form (all voiced→base, all
 >   sokuon→つ) is in the word list, and it **wins** when that base form
 >   equals the answer's (so typing the base form `かんはって` for the
