@@ -72,3 +72,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"about","guess_count":1,"won":true,"guesses":["about"],"timestamp":"2026-12-02T16:45:00Z"}
 {"lang":"wordle_jam","lang_name":"Japanese (4-mora)","difficulty":"high","target_word":"ROXYTEST-POPLANO","guess_count":8,"won":false,"guesses":["ひつよう","じょうほう","さーびす","ほうほう","ていきょう","せんたく","きこえる","こうてき"],"timestamp":"2026-12-02T16:50:00Z"}
 {"lang":"wordle_jam","lang_name":"Japanese (4-mora)","difficulty":"high","target_word":"かんがえ","guess_count":8,"won":false,"guesses":["がんばって","とうきょう","あけぼの","さくらだ","すずしい","なるほど","さぽーと","ふくしま"],"timestamp":"2026-12-02T09:38:12.215Z"}
+{"lang":"wordle_jam","lang_name":"Japanese (4-mora)","difficulty":"high","target_word":"せつぞく","guess_count":8,"won":false,"guesses":["しようしや","とうきよう","もらえる","わたくし","あけほの","まさゆき","かんはって","ふくしま"],"timestamp":"2026-12-03T04:41:51.686Z"}
+{"lang":"wordle_jam","lang_name":"Japanese (4-mora)","difficulty":"high","target_word":"えいきょう","guess_count":8,"won":false,"guesses":["さくらき","がんばって","あかばね","もらえる","なるほど","わたくし","いけばな","えきまえ"],"timestamp":"2026-12-03T07:49:18.968Z"}
+{"lang":"wordle_jam","lang_name":"Japanese (4-mora)","difficulty":"high","target_word":"せつめい","guess_count":8,"won":false,"guesses":["かんきょう","さくらだ","しぶかわ","あかばね","むらさき","せんたく","そろそろ","やまいも"],"timestamp":"2026-12-03T08:29:26.894Z"}
