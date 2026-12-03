@@ -2004,12 +2004,12 @@
             ['ラ', 'リ', 'ル', 'レ', 'ロ', 'ー']
           ];
           if (lang === 'wordle_jam') {
-            // Dedicated small-kana row (jam only): oritsu yoon
-            // ゃ ゅ ょ and sokuon っ. The base keys stay - either
-            // input form is accepted; an explicit small binds
-            // deterministically in the tiler. Keys that never occur
-            // in the jam word list are filtered out automatically.
-            kataRows.push(['ゃ', 'ゅ', 'ょ', 'っ']);
+            // Jam only: the smalls ride on the LAST kana row (one row,
+            // like the other rows) - oritsu yoon ゃ ゅ ょ and sokuon
+            // っ after ろ ー. The base keys stay: either input form
+            // is accepted; an explicit small binds deterministically in
+            // the tiler.
+            kataRows[kataRows.length - 1].push('ゃ', 'ゅ', 'ょ', 'っ');
           }
           kataRows.push(['Enter', '⌫']);
           var allowed = getAllowedLetters(lang);
