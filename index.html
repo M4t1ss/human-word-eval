@@ -1585,6 +1585,13 @@
     //   itaku ゝゞ : 1 (rare, stand alone)
     const JAM_DEP_SMALL = { 'ゃ': 1, 'ゅ': 1, 'ょ': 1 };
     const JAM_SMALL0 = { 'ぁ': 1, 'ぃ': 1, 'ぅ': 1, 'ぇ': 1, 'ぉ': 1, 'ゎ': 1, 'っ': 1 };
+    // Dedicated small keys on the jam keyboard (the base keys stay too):
+    // typing base kana OR the explicit small tiles the same way.
+    // In COLORING, only the same-size form is the correct one: a
+    // standalone ya never greens a 2-kana yoon tile (and a standalone
+    // tsu never greens a sokuon tile) - the sound is still reported,
+    // as yellow.
+    const JAM_SMALL_KEY = { 'ゃ': 1, 'ゅ': 1, 'ょ': 1, 'っ': 1 };
 
     function jaCountMora(w) {
       var m = 0;
@@ -1994,9 +2001,17 @@
             ['サ', 'シ', 'ス', 'セ', 'ソ', 'タ', 'チ', 'ツ', 'テ', 'ト'],
             ['ナ', 'ニ', 'ヌ', 'ネ', 'ノ', 'ハ', 'ヒ', 'フ', 'ヘ', 'ホ'],
             ['マ', 'ミ', 'ム', 'メ', 'モ', 'ヤ', 'ユ', 'ヨ', 'ワ', 'ン'],
-            ['ラ', 'リ', 'ル', 'レ', 'ロ', 'ー'],
-            ['Enter', '⌫']
+            ['ラ', 'リ', 'ル', 'レ', 'ロ', 'ー']
           ];
+          if (lang === 'wordle_jam') {
+            // Dedicated small-kana row (jam only): oritsu yoon
+            // ゃ ゅ ょ and sokuon っ. The base keys stay - either
+            // input form is accepted; an explicit small binds
+            // deterministically in the tiler. Keys that never occur
+            // in the jam word list are filtered out automatically.
+            kataRows.push(['ゃ', 'ゅ', 'ょ', 'っ']);
+          }
+          kataRows.push(['Enter', '⌫']);
           var allowed = getAllowedLetters(lang);
           var rows = kataRows.map(function (row) {
             return row.map(function (k) {
@@ -2035,7 +2050,12 @@
         var nk = normalizeGuess(k, state.lang || 'wordle');
       // wordle_jam keeps the simplified base-kana keyboard: a key lights up
       // if its whole family (は: は/ば/ぱ, つ: つ/っ) matched.
-      btn.dataset.normKey = (state.lang === 'wordle_jam') ? (JA_CANONICAL[nk] || nk) : nk;
+      // wordle_jam keys light up by family (ha: ha/ba/ha) - except the
+      // dedicated small keys (ゃ ゅ ょ っ): a small is its own size, so it
+      // lights independently of the big key (ya / tsu).
+      btn.dataset.normKey = (state.lang === 'wordle_jam')
+        ? (JAM_SMALL_KEY[nk] ? nk : (JA_CANONICAL[nk] || nk))
+        : nk;
         btn.onclick = (function (key) {
           return function () {
             handleKey(key);
@@ -2250,11 +2270,34 @@
       for (var i = 0; i < t.length; i++) key += JA_CANONICAL[t.charAt(i)] || t.charAt(i);
       return key;
     }
+    // Green-capable match: SAME tile size (length) + same sound (the
+    // voicing fold still applies - ha vs ba are the same size). A
+    // ゃ-sized standalone never greens a 2-kana yoon tile, and a
+    // つ never greens a sokuon tile: only the same-size form is the
+    // correct form.
     function jamMatch(gt, tt) {
+      if (gt.length !== tt.length) return false;
       if (gt === tt) return true;
-      if (gt === 'つ' && tt.length === 2 && tt.charAt(0) === 'っ') return true;
-      if (tt === 'つ' && gt.length === 2 && gt.charAt(0) === 'っ') return true;
       return jamTileKey(gt) === jamTileKey(tt);
+    }
+    // Yellow-only "sound containment": the sound of a 1-kana tile
+    // occurs inside a 2-kana combined tile (ゃ in shiゃ, shi in shiゃ,
+    // っ in っpi, つ in っte). The sound IS in the word -
+    // just not as a same-size standalone mora - so the tile is yellow,
+    // never green, never grey.
+    function jamSoundIn(g1, t2) {
+      var gk = JA_CANONICAL[g1] || g1;
+      for (var i = 0; i < t2.length; i++) {
+        if ((JA_CANONICAL[t2.charAt(i)] || t2.charAt(i)) === gk) return true;
+      }
+      return false;
+    }
+    function jamMatchAny(gt, tt) {
+      // Yellow phase: green-capable match, plus sound containment when
+      // the typed tile is smaller than the answer tile.
+      if (gt.length === tt.length) return jamMatch(gt, tt);
+      if (gt.length === 1 && tt.length === 2) return jamSoundIn(gt, tt);
+      return false;
     }
     function evaluateJam(guess, target) {
       var gTiles = jaToMoraTiles(normalizeGuess(guess, 'wordle_jam'));
@@ -2270,7 +2313,7 @@
         if (colors[i] === 'green' || i >= gTiles.length) continue;
         var j = -1;
         for (var k = 0; k < tCopy.length; k++) {
-          if (tCopy[k] !== null && jamMatch(gTiles[i], tCopy[k])) { j = k; break; }
+          if (tCopy[k] !== null && jamMatchAny(gTiles[i], tCopy[k])) { j = k; break; }
         }
         if (j !== -1) { colors[i] = 'yellow'; tCopy[j] = null; }
       }
@@ -2325,7 +2368,15 @@
       }
       for (var ch in keyStates) {
         var color = keyStates[ch];
-        var norm = (state.lang === 'wordle_jam') ? (JA_CANONICAL[ch] || ch) : normalizeGuess(ch, state.lang);
+        var norm;
+        if (state.lang === 'wordle_jam') {
+          // The small part of a combined tile (shiゃ / っte) lights its own
+          // small key, not the big-key family (ya / つ): only the same
+          // size counts as the correct form.
+          norm = JAM_SMALL_KEY[ch] ? ch : (JA_CANONICAL[ch] || ch);
+        } else {
+          norm = normalizeGuess(ch, state.lang);
+        }
         var keys = document.querySelectorAll('.key[data-norm-key="' + norm + '"]');
         for (var k = 0; k < keys.length; k++) {
           var el = keys[k];

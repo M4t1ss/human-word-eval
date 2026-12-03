@@ -53,6 +53,11 @@ def get_word_length(lang):
 
 _JAM_SMALL0 = set("ぁぃぅぇぉゎっ")
 _JAM_DEP = set("ゃゅょ")
+# Dedicated small keys on the jam keyboard (mirror of the browser
+# JAM_SMALL_KEY): base kana OR the explicit small are both accepted
+# input; only the same-size form counts as the correct form in
+# coloring.
+_JAM_SMALL_KEY = set("ゃゅょっ")
 # yoon ambiguity for the base-kana keyboard: しゃ is typed し+や and can be a
 # yoon or two morae. Yoons are only possible before a full や/ゆ/よ and NOT
 # right after a vowel/wa/wo/n (あや = あ+や, やよい = や+よ, やわ/よい/やん),
@@ -101,13 +106,27 @@ def _jam_base_form(w):
     return "".join(_JAM_CANONICAL.get(c, c) for c in w)
 
 def _jam_match(g, t):
+    # Green-capable match: SAME tile size (length) + same sound (the
+    # voicing fold still applies). A standalone ya never greens a
+    # 2-kana yoon tile; a standalone tsu never greens a sokuon tile.
+    if len(g) != len(t):
+        return False
     if g == t:
         return True
-    if g == "つ" and len(t) == 2 and t[0] == "っ":
-        return True
-    if t == "つ" and len(g) == 2 and g[0] == "っ":
-        return True
     return _jam_tile_key(g) == _jam_tile_key(t)
+
+def _jam_match_any(g, t):
+    # Yellow phase: green-capable match, plus "sound containment" - the
+    # sound of a 1-kana tile occurring inside a 2-kana combined tile
+    # (ya in shi-ya, shi in shi-ya, sokuon in sokuon+pi, tsu in
+    # sokuon+te): the sound is in the word, just not as a same-size
+    # standalone mora, so the tile is yellow, never green, never grey.
+    if len(g) == len(t):
+        return _jam_match(g, t)
+    if len(g) == 1 and len(t) == 2:
+        gk = _JAM_CANONICAL.get(g, g)
+        return any(_JAM_CANONICAL.get(c, c) == gk for c in t)
+    return False
 
 def _mora_tiles_raw(word, glue):
     """Tiling with an explicit sokuon reading (mirrors the browser jaTileRaw)."""
@@ -238,7 +257,7 @@ def evaluate_guess(guess, target, valid_words, lang):
             if colors[i] != 0 or i >= len(g_tiles):
                 continue
             for j, tt in enumerate(t_copy):
-                if tt is not None and _jam_match(g_tiles[i], tt):
+                if tt is not None and _jam_match_any(g_tiles[i], tt):
                     colors[i] = 1  # yellow
                     t_copy[j] = None
                     break

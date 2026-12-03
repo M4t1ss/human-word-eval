@@ -77,8 +77,11 @@ language, with a 0.5×–4× speed control and a replay button.
 > **`wordle_jam` matching rules (the "simplified keyboard" design):**
 > the on-screen keyboard keeps one key per *base* kana, like the 5-kana
 > game — voiced kana are never demanded as separate taps, and there is a
-> single tsu key (no separate sokuon button).
-> The evaluator matches across forms of the same sound:
+> single tsu key (no separate sokuon button). Jam also adds a dedicated
+> **small-kana row** (`ゃ ゅ ょ っ`, the four smalls that occur in the jam
+> word list) — but the base keys stay, so **either input form is accepted**
+> for a yōon/sokuon. The evaluator matches across forms of the same sound:
+>
 >
 > - **が / ば / ぱ all count as は** (dakuten/handakuten folding, per row
 >   group, exactly like `wordle_ja`'s keyboard),
@@ -95,8 +98,18 @@ language, with a 0.5×–4× speed control and a replay button.
 >   The rare words with *two* yōon candidates (e.g. しようしゃ,
 >   ふやじょう) are settled by a small pinned lookup built from the
 >   word list, so every word in the list is typeable,
-> - a plain mora **never** counts as a sokuon (て ≠ って — the
->   sokuon is audible), and a sokuon never matches a plain tsu,
+> - **only the *same-size* form is "correct" (green).** A yōon tile is two
+>   kana (しゃ); a standalone や is one. So a standalone や typed where the
+>   answer has しゃ is **not** green — but the sound *is* in the word, so it
+>   lights **yellow as a hint** (never green, never grey). Same for the sokuon:
+>   a full つ is not green against a って tile, it's yellow. The *voicing* fold
+>   is unaffected (は / ば / ぱ are all one size, so they still match green).
+>   On the keyboard this means the small keys (`ゃ ゅ ょ っ`) light
+>   **independently** of the big keys (や / つ): typing the big や against a しゃ
+>   answers leaves や yellow, and only the exact ゃ / しゃ form greens the small
+>   key. This is the "the sound is there but I formed it the wrong size" signal
+>   — it helps humans converge on the exact reading and gives LLMs an extra
+>   gradient beyond bare green/grey.
 > - a guess is **valid** when its folded base form (all voiced→base, all
 >   sokuon→つ) is in the word list, and it **wins** when that base form
 >   equals the answer's (so typing the base form `かんはって` for the
@@ -105,6 +118,9 @@ language, with a 0.5×–4× speed control and a replay button.
 >
 > Input works by tapping the kana keys or by romaji (`gannbatte` →
 > が ん ば って, the tsu key merges into って; `-` is the long vowel ー).
+> A yōon/sokuon can be typed two ways, both of which tile identically:
+> the base-key form (count-aware merge, e.g. しゃ = し + や) or the dedicated
+> small (`しゃ`, `って`).
 
 ### LLM leaderboard
 
