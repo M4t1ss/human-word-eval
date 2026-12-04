@@ -2,8 +2,8 @@ name: Sync human results from R2
 
 on:
   schedule:
-    # every 6 hours
-    - cron: '0 */6 * * *'
+    # every 3 hours
+    - cron: '0 */3 * * *'
   workflow_dispatch: {}
 
 permissions:
