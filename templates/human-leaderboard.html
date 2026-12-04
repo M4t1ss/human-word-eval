@@ -116,9 +116,9 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
   <div class="card chart-card" id="scatter"></div>
 
   <h2>Games by guess number</h2>
-  <div class="secnote">Where games end, as a share of that language's own games (so the languages are comparable). Coloured bars = the guess the player won on; the red bar = games that were never won. You can only lose on your final guess, so the red bar sits at each language's last guess — 6 for most, 8 for Japanese (a small share of players give up early — see the tooltip).</div>
+  <div class="secnote">Where games end, as a share of that language's own games (so the languages are comparable). Coloured bars = the guess the player won on; the red bars = games that were never won, shown at the guess they were lost on (you can only lose on your final guess — 6 for most languages, 8 for Japanese). The 8-guess panel is Japanese, whose retired 5-kana board had a few losses at guess 6 before the 4-mora 8-guess board took over.</div>
   <div class="card chart-card" id="guesshist"></div>
-  <div class="clegend"><span><span class="sw" style="background:#22c55e"></span>won on this guess</span><span><span class="sw" style="background:#ef4444"></span>never won (at the final guess)</span><span class="tt-mut">% of that language's games</span></div>
+  <div class="clegend"><span><span class="sw" style="background:#22c55e"></span>won on this guess</span><span><span class="sw" style="background:#ef4444"></span>never won (at the loss guess)</span><span class="tt-mut">% of that language's games</span></div>
 
   <h2>Games &amp; win rate by language</h2>
   <div class="secnote">Bar length = share of all recorded games (per language). The marker is that language's win rate vs. its game share. Sorted by games. Square-root scale by default so the smaller languages stay visible.</div>
@@ -396,36 +396,25 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
     var sel = DATA.langs.filter(function (l) { return state.selected.indexOf(l.name) >= 0; });
     var W = 1000, H = 340, mL = 52, mR = 20, mT = 14, mB = 40;
     var iw = W - mL - mR, ih = H - mT - mB;
-    var GMAX = 8;   // the Japanese board allows up to 8 guesses
-    function lastG(l) {   // this language's final guess (where its "never won" games sit)
-      for (var g = GMAX; g >= 1; g--) if (l.dist && l.dist[g] && l.dist[g][1] > 0) return g;
-      return 6;
-    }
-    function pctWin(g, l) { return (l.games > 0 && l.dist && l.dist[g]) ? 100 * l.dist[g][0] / l.games : 0; }
-    function pctLoss(l) { var lg = lastG(l); return (l.games > 0 && l.dist && l.dist[lg]) ? 100 * l.dist[lg][1] / l.games : 0; }
-    function yMaxFor(list) {
-      var m = 0;
-      list.forEach(function (l) {
-        for (var g = 1; g <= GMAX; g++) m = Math.max(m, pctWin(g, l));
-        m = Math.max(m, pctLoss(l));
-      });
-      m = m * 1.05;
-      var steps = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100];
-      for (var i = 0; i < steps.length; i++) if (m <= steps[i]) return steps[i];
-      return Math.ceil(m / 10) * 10;
-    }
+    var GMAX = 8;            // the Japanese board allows up to 8 guesses
+    var YMAX = 100;          // fixed 0–100% of that language's games (comparable panels)
+    function hasLoss(l, g) { return l.dist && l.dist[g] && l.dist[g][1] > 0; }
+    function hasWin(l, g) { return l.dist && l.dist[g] && l.dist[g][0] > 0; }
+    function lastG(l) { for (var g = GMAX; g >= 1; g--) if (hasLoss(l, g)) return g; return 6; }
+    function pctWin(g, l) { return hasWin(l, g) ? 100 * l.dist[g][0] / l.games : 0; }
+    function pctLoss(g, l) { return hasLoss(l, g) ? 100 * l.dist[g][1] / l.games : 0; }
     function fmtPct(v) { return v.toFixed(v % 1 ? 1 : 0) + '%'; }
-    function Y(v, yMax) { return mT + ih - (v / yMax) * ih; }
+    function Y(v) { return mT + ih - (v / YMAX) * ih; }
     var bw = iw / GMAX;
-    var n = Math.max(1, sel.length);
-    var slot = bw / n;        // each language gets a slice of each guess slot
-    var barW = Math.min(34, slot * 0.9);
-    function drawGroup(title, list, yMax) {
+    function drawGroup(title, list) {
+      var n = Math.max(1, list.length);
+      var slot = bw / n;
+      var barW = Math.min(30, slot * 0.9);
       var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '">';
       for (var i = 0; i <= 4; i++) {
-        var v = yMax * i / 4;
-        out += '<line class="grid-line" x1="' + mL + '" y1="' + Y(v, yMax) + '" x2="' + (mL + iw) + '" y2="' + Y(v, yMax) + '"/>';
-        out += '<text class="axis-lab" x="' + (mL - 8) + '" y="' + (Y(v, yMax) + 4) + '" text-anchor="end">' + fmtPct(v) + '</text>';
+        var v = YMAX * i / 4;
+        out += '<line class="grid-line" x1="' + mL + '" y1="' + Y(v) + '" x2="' + (mL + iw) + '" y2="' + Y(v) + '"/>';
+        out += '<text class="axis-lab" x="' + (mL - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + fmtPct(v) + '</text>';
       }
       for (var g = 1; g <= GMAX; g++) {
         var x0 = mL + (g - 1) * bw;
@@ -435,30 +424,22 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
       var yb = mT + ih;
       out += '<line x1="' + mL + '" y1="' + yb + '" x2="' + (mL + iw) + '" y2="' + yb + '" stroke="var(--text)" stroke-width="1.5" opacity="0.5"/>';
       list.forEach(function (l, idx) {
-        // centre of this language's slice within guess slot g
         function scx(g) { return mL + (g - 1) * bw + (idx + 0.5) * slot; }
-        var lg = lastG(l);
-        for (var g2 = 1; g2 <= GMAX; g2++) {
-          var w = pctWin(g2, l);
-          var c = scx(g2);
-          if (g2 < lg) {
-            if (w > 0) {
-              var h = w / yMax * ih;
-              out += '<rect class="pt" data-tip="hw|' + esc(l.name) + '|' + g2 + '|' + w + '|' + esc(l.flag) + '|' + l.games + '" x="' + (c - barW / 2) + '" y="' + (yb - h) + '" width="' + barW + '" height="' + Math.max(1, h) + '" fill="' + langColor(l.name) + '" opacity="0.9"></rect>';
-            }
-          } else if (g2 === lg) {
-            // final guess: wins + never-won, side by side inside this language's slice
-            var pairW = slot * 0.94;
-            var half = pairW / 2;
-            if (w > 0) {
-              var hw = w / yMax * ih;
-              out += '<rect class="pt" data-tip="hw|' + esc(l.name) + '|' + g2 + '|' + w + '|' + esc(l.flag) + '|' + l.games + '" x="' + (c - pairW / 2) + '" y="' + (yb - hw) + '" width="' + half + '" height="' + Math.max(1, hw) + '" fill="' + langColor(l.name) + '" opacity="0.9"></rect>';
-            }
-            var pl = pctLoss(l);
-            if (pl > 0) {
-              var hl = pl / yMax * ih;
-              out += '<rect class="pt" data-tip="hl|' + esc(l.name) + '|' + pl + '|' + esc(l.flag) + '|' + l.games + '|' + lg + '" x="' + (c + half - pairW / 2) + '" y="' + (yb - hl) + '" width="' + half + '" height="' + Math.max(1, hl) + '" fill="#ef4444" opacity="0.8"></rect>';
-            }
+        for (var g = 1; g <= GMAX; g++) {
+          var w = pctWin(g, l), pl = pctLoss(g, l), c = scx(g);
+          if (w > 0 && pl > 0) {
+            // both a win and a loss at this guess: split the slice side by side
+            var pairW = slot * 0.94, half = pairW / 2;
+            var hw = w / YMAX * ih;
+            out += '<rect class="pt" data-tip="hw|' + esc(l.name) + '|' + g + '|' + w + '|' + esc(l.flag) + '|' + l.games + '" x="' + (c - pairW / 2) + '" y="' + (yb - hw) + '" width="' + half + '" height="' + Math.max(1, hw) + '" fill="' + langColor(l.name) + '" opacity="0.9"></rect>';
+            var hl = pl / YMAX * ih;
+            out += '<rect class="pt" data-tip="hl|' + esc(l.name) + '|' + g + '|' + pl + '|' + esc(l.flag) + '|' + l.games + '" x="' + (c + half - pairW / 2) + '" y="' + (yb - hl) + '" width="' + half + '" height="' + Math.max(1, hl) + '" fill="#ef4444" opacity="0.8"></rect>';
+          } else if (w > 0) {
+            var h = w / YMAX * ih;
+            out += '<rect class="pt" data-tip="hw|' + esc(l.name) + '|' + g + '|' + w + '|' + esc(l.flag) + '|' + l.games + '" x="' + (c - barW / 2) + '" y="' + (yb - h) + '" width="' + barW + '" height="' + Math.max(1, h) + '" fill="' + langColor(l.name) + '" opacity="0.9"></rect>';
+          } else if (pl > 0) {
+            var h2 = pl / YMAX * ih;
+            out += '<rect class="pt" data-tip="hl|' + esc(l.name) + '|' + g + '|' + pl + '|' + esc(l.flag) + '|' + l.games + '" x="' + (c - barW / 2) + '" y="' + (yb - h2) + '" width="' + barW + '" height="' + Math.max(1, h2) + '" fill="#ef4444" opacity="0.8"></rect>';
           }
         }
       });
@@ -466,16 +447,16 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
       out += '</svg>';
       return out;
     }
-    var six = sel.filter(function (l) { return lastG(l) < GMAX; });
-    var eight = sel.filter(function (l) { return lastG(l) >= GMAX; });
+    var six = sel.filter(function (l) { return !hasLoss(l, GMAX) && !hasWin(l, GMAX); });
+    var eight = sel.filter(function (l) { return hasLoss(l, GMAX) || hasWin(l, GMAX); });
     var html = '';
     if (six.length) {
       html += '<div style="font-size:.74rem;color:var(--muted);margin-bottom:4px">' + esc(six.map(function (l) { return l.name; }).join(' · ')) + ' — 6-guess boards</div>' +
-        drawGroup('Games by guess number (6-guess boards)', six, yMaxFor(six));
+        drawGroup('Games by guess number (6-guess boards)', six);
     }
     if (eight.length) {
       html += '<div style="font-size:.74rem;color:var(--muted);margin:' + (six.length ? '16px' : '4px') + ' 0 4px">' + esc(eight.map(function (l) { return l.name; }).join(' · ')) + ' — 8-guess board (Japanese)</div>' +
-        drawGroup('Games by guess number (8-guess board)', eight, yMaxFor(eight));
+        drawGroup('Games by guess number (8-guess board)', eight);
     }
     if (!html) html = '<div class="empty">No languages selected.</div>';
     el.innerHTML = html;
@@ -489,10 +470,10 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
             '<div style="color:#22c55e;font-weight:700">' + w.toFixed(1) + '% of games</div>' +
             '<div class="tt-mut">' + Math.round(w / 100 * games).toLocaleString() + ' of ' + games.toLocaleString() + ' games</div>';
         } else {
-          var pl = Number(a[2]), games2 = Number(a[4]);
-          html = '<div class="tt-title">' + a[3] + ' ' + a[1] + ' — never won</div>' +
+          var pl = Number(a[3]), games2 = Number(a[5]);
+          html = '<div class="tt-title">' + a[4] + ' ' + a[1] + ' — never won</div>' +
             '<div style="color:#ef4444;font-weight:700">' + pl.toFixed(1) + '% of games</div>' +
-            '<div class="tt-mut">' + Math.round(pl / 100 * games2).toLocaleString() + ' of ' + games2.toLocaleString() + ' games, all at the ' + a[5] + 'th (final) guess</div>';
+            '<div class="tt-mut">' + Math.round(pl / 100 * games2).toLocaleString() + ' of ' + games2.toLocaleString() + ' games, lost at guess ' + a[2] + '</div>';
         }
         tipShow(html, e.clientX, e.clientY);
       });
