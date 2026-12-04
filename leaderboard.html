@@ -611,8 +611,8 @@ function heatText(v) {
   return t > 0.55 ? '#fff' : 'var(--text)';
 }
 
-var LANG_ORDER = ['wordle', 'wordle_de', 'wordle_es', 'wordle_fr', 'wordle_pt', 'wordle_et', 'wordle_lv', 'wordle_lt', 'wordle_ja', 'wordle_jam'];
-var LANG_NAMES = { wordle: 'English', wordle_de: 'German', wordle_es: 'Spanish', wordle_fr: 'French', wordle_pt: 'Portuguese', wordle_et: 'Estonian', wordle_lv: 'Latvian', wordle_lt: 'Lithuanian', wordle_ja: 'Japanese', wordle_jam: 'Japanese' };
+var LANG_ORDER = ['wordle', 'wordle_de', 'wordle_es', 'wordle_fr', 'wordle_pt', 'wordle_et', 'wordle_lv', 'wordle_lt', 'wordle_jam'];
+var LANG_NAMES = { wordle: 'English', wordle_de: 'German', wordle_es: 'Spanish', wordle_fr: 'French', wordle_pt: 'Portuguese', wordle_et: 'Estonian', wordle_lv: 'Latvian', wordle_lt: 'Lithuanian', wordle_jam: 'Japanese' };
 function langLabel(l) { return LANG_NAMES[l] || l; }
 
 function renderHeatmap() {
@@ -650,8 +650,8 @@ function renderHeatmap() {
   });
 }
 
-/* Language chips (click → language panel). If two languages share a display name
-   (wordle_ja + wordle_jam both → "Japanese"), disambiguate with the short code. */
+/* Language chips (click → language panel). If two languages share a display name,
+   disambiguate with the short code. */
 function renderLangChips() {
   var el = document.getElementById('lang-chips');
   if (!el) return;
