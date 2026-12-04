@@ -75,3 +75,6 @@
 {"lang":"wordle_jam","lang_name":"Japanese (4-mora)","difficulty":"high","target_word":"せつぞく","guess_count":8,"won":false,"guesses":["しようしや","とうきよう","もらえる","わたくし","あけほの","まさゆき","かんはって","ふくしま"],"timestamp":"2026-12-03T04:41:51.686Z"}
 {"lang":"wordle_jam","lang_name":"Japanese (4-mora)","difficulty":"high","target_word":"えいきょう","guess_count":8,"won":false,"guesses":["さくらき","がんばって","あかばね","もらえる","なるほど","わたくし","いけばな","えきまえ"],"timestamp":"2026-12-03T07:49:18.968Z"}
 {"lang":"wordle_jam","lang_name":"Japanese (4-mora)","difficulty":"high","target_word":"せつめい","guess_count":8,"won":false,"guesses":["かんきょう","さくらだ","しぶかわ","あかばね","むらさき","せんたく","そろそろ","やまいも"],"timestamp":"2026-12-03T08:29:26.894Z"}
+{"lang":"wordle_jam","lang_name":"Japanese (4-mora)","difficulty":"high","target_word":"さんしょう","guess_count":3,"won":true,"guesses":["さんぽう","さんちょう","さんしょう"],"timestamp":"2026-12-04T01:15:48.306Z"}
+{"lang":"wordle_jam","lang_name":"Japanese (4-mora)","difficulty":"high","target_word":"かんけい","guess_count":8,"won":false,"guesses":["よみかた","さよなら","あかばね","くまがや","べんとう","かんしょう","わすれた","かんしゅう"],"timestamp":"2026-12-04T01:43:36.019Z"}
+{"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"hacia","guess_count":6,"won":true,"guesses":["costa","pulpa","regla","banda","hacha","hacia"],"timestamp":"2026-12-04T04:50:36.490Z"}
