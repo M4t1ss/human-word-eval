@@ -68,6 +68,8 @@ _JAM_YOON_BLOCK = set("あいうえおわをんゝゞ")
 # A handful of base tap strings stay ambiguous after the count rule (two yoon
 # candidates; the count picks the wrong pair). Pinned from the reference
 # segmentation of the word list; no tap string maps to two readings.
+# 13 from the 5-mora list + 4 that the finalized 4-mora list (36,850 words)
+# surfaced - each of those big-key inputs is unique in the list.
 _JAM_TAP_TILES = {
     "\u3057\u3088\u3046\u3057\u3084": ["\u3057", "\u3088", "\u3046", "\u3057\u3084"],
     "\u3057\u3084\u304f\u3057\u3088": ["\u3057", "\u3084", "\u304f", "\u3057\u3088"],
@@ -82,6 +84,11 @@ _JAM_TAP_TILES = {
     "\u3078\u3084\u3057\u3088\u304f": ["\u3078", "\u3084", "\u3057\u3088", "\u304f"],
     "\u307b\u3088\u3046\u3057\u3088": ["\u307b", "\u3088", "\u3046", "\u3057\u3088"],
     "\u307b\u3086\u3046\u3057\u3084": ["\u307b", "\u3086", "\u3046", "\u3057\u3084"],
+    # The 4 big-key taps the count rule misreads on the finalized 4-mora list:
+    "\u3050\u3084\u30fc\u3057\u3086": ["\u3050", "\u3084", "\u30fc", "\u3057\u3085"],
+    "\u3075\u3084\u3058\u3088\u3046": ["\u3075", "\u3084", "\u3058\u3087", "\u3046"],
+    "\u3055\u3063\u304d\u3088\u304f\u3084": ["\u3055", "\u3063\u304d\u3087", "\u304f", "\u3084"],
+    "\u307b\u3088\u3046\u3058\u3088": ["\u307b", "\u3088", "\u3046", "\u3058\u3087"],
 }
 # wordle_jam keyboard folding: one key per base kana; voiced/semi-voiced
 # forms and the sokuon/tsu ambiguity are matched in the evaluator instead.
@@ -162,7 +169,7 @@ def _mora_tiles(word):
     count decides: glue exactly T-4 pairs (sokuon before yoon, first ones
     first) to reach 4; a trailing っ stays pending. The 13 taps with two
     yoon candidates are pinned in _JAM_TAP_TILES (the count picks the wrong
-    pair there)."""
+    pair there; 13 from the 5-mora list + 4 from the finalized 4-mora list)."""
     if word in _JAM_TAP_TILES:
         return list(_JAM_TAP_TILES[word])
     dec = sum(1 for i in range(len(word) - 1)
@@ -190,7 +197,17 @@ def _mora_tiles(word):
         elif c == "っ":
             if nxt and nxt not in _JAM_SMALL0 and nxt != "ー":
                 if gs < gs_cap:
-                    tiles.append(c + nxt); i += 2; gs += 1
+                    # っXY with Y a yoon char (っきよ -> っきょ): the sokuon and
+                    # the yoon share X, so a plain っX glue would orphan Y and
+                    # leave 5 tiles. Use the 3-char composite when (and only
+                    # when) the plain glue cannot still complete the budget.
+                    y_at = word[i + 2] if i + 2 < n else ""
+                    plain_ok = (G - 1) <= (dec - 1) + (ydec - 1)
+                    if (y_at in _JAM_YOON_PAIR and gy < gy_cap and not plain_ok
+                            and (G - 2) <= (dec - 1) + (ydec - 1)):
+                        tiles.append(c + nxt + y_at); i += 3; gs += 1; gy += 1
+                    else:
+                        tiles.append(c + nxt); i += 2; gs += 1
                 else:
                     tiles.append("つ"); i += 1
             else:

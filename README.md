@@ -27,7 +27,15 @@ server is running, and works fine as a static GitHub Pages site otherwise.
 | Portuguese | `wordle_pt` | Latin   | 5           |
 
 Each language has 150 target words in three frequency tiers (high / medium /
-low, 50 each) and a full valid-word list used to validate guesses.
+low, 50 each) and a full valid-word list used to validate guesses — except
+`wordle_jam`, whose finalized 4-mora list ships with **36,850 valid words**
+and **147 targets (49 high / 50 medium / 48 low)**. 102 candidates from
+the final list are dropped because the 4-tile board cannot express them
+(77 trailing-sokuon verb stubs like たずさわっ, 20 archaic kana
+ゔ/ゕ/ゖ, 2 double-sokuon words that need 5 tiles, 1 initial small ぁ,
+and 2 words — あっらーは, せってぃんぐ — whose mid-word sokuon locks a
+full つ into the board mid-input, blocking the last kana). Both stay in
+the valid list, so they remain typeable as guesses.
 
 ## Running
 
@@ -97,7 +105,9 @@ language, with a 0.5×–4× speed control and a replay button.
 >   keeps independent ya/yu/yo words typeable (なかよし = な か よ し).
 >   The rare words with *two* yōon candidates (e.g. しようしゃ,
 >   ふやじょう) are settled by a small pinned lookup built from the
->   word list, so every word in the list is typeable,
+>   word list (17 taps: 13 from the 5-mora list + 4 surfaced by the
+>   finalized 4-mora list, whose big-key inputs are each unique), so every
+>   word in the list is typeable,
 > - **only the *same-size* form is "correct" (green).** A yōon tile is two
 >   kana (しゃ); a standalone や is one. So a standalone や typed where the
 >   answer has しゃ is **not** green — but the sound *is* in the word, so it
@@ -123,7 +133,11 @@ language, with a 0.5×–4× speed control and a replay button.
 > が ん ば って, the tsu key merges into って; `-` is the long vowel ー).
 > A yōon/sokuon can be typed two ways, both of which tile identically:
 > the base-key form (count-aware merge, e.g. しゃ = し + や) or the dedicated
-> small (`しゃ`, `って`).
+> small (`しゃ`, `って`). One more composite the finalized list required:
+> **sokuon + yōon sharing a base kana** (っきよ must be き + っきょ, the
+> 3-kana tile, because the plain っX glue would orphan the よ and leave 5
+> tiles) — the tiler emits the composite exactly when the plain glue cannot
+> still complete the 4-tile budget.
 
 ### LLM leaderboard
 
