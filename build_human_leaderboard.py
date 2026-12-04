@@ -95,6 +95,7 @@ def agg_langs(rows):
             "games": 0, "wins": 0, "guess_sum": 0,
             "high": [0, 0], "medium": [0, 0], "low": [0, 0],
             "words": {}, "first": None, "last": None,
+            "dist": {i: [0, 0] for i in range(1, 7)},  # guess -> [wins, losses]
         })
         d["games"] += 1
         won = 1 if r.get("won") else 0
@@ -105,6 +106,8 @@ def agg_langs(rows):
         if diff in ("high", "medium", "low"):
             d[diff][0] += 1
             d[diff][1] += won
+        if 1 <= gc <= 6:
+            d["dist"][gc][0 if won else 1] += 1
         w = str(r.get("target_word", "")).lower()
         wd = d["words"].setdefault(w, {"word": r.get("target_word", ""), "games": 0, "wins": 0, "guess_sum": 0})
         wd["games"] += 1
@@ -138,6 +141,7 @@ def build_data(rows):
             "avg": round(d["guess_sum"] / d["games"], 1) if d["games"] else 0,
             "high": d["high"], "medium": d["medium"], "low": d["low"],
             "first": d["first"], "last": d["last"], "words": words,
+            "dist": {str(i): d["dist"][i] for i in d["dist"]},
         })
     out_langs.sort(key=lambda x: (-x["games"], x["name"]))
 
@@ -163,12 +167,62 @@ def build_data(rows):
         "total": len(rows),
         "live_total": sum(1 for r in rows if r.get("source") != "paper"),
         "paper_total": sum(1 for r in rows if r.get("source") == "paper"),
+        "llm": load_llm_stats(),
         "langs": out_langs,
         "recent": recent_out,
         "first_day": all_days[0] if all_days else None,
         "last_day": all_days[-1] if all_days else None,
         "generated": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
+
+
+# Benchmark language keys -> display names (same as the game's GAME_DATA).
+LLM_LANG_NAMES = {
+    "wordle": "English", "wordle_de": "German", "wordle_es": "Spanish",
+    "wordle_fr": "French", "wordle_pt": "Portuguese", "wordle_et": "Estonian",
+    "wordle_lv": "Latvian", "wordle_lt": "Lithuanian",
+    "wordle_ja": "Japanese (5-kana, retired)", "wordle_jam": "Japanese",
+}
+
+
+def _weighted(models_map):
+    """Games-weighted (win_rate, avg_guesses) for a {model: stats} map."""
+    tot = 0
+    wsum = 0.0
+    gsum = 0.0
+    for st in (models_map or {}).values():
+        n = st.get("games", 0)
+        tot += n
+        wsum += n * st.get("win_rate", 0)
+        gsum += n * st.get("avg_guesses", 0)
+    return (round(100.0 * wsum / tot) if tot else None,
+            round(gsum / tot, 2) if tot else None)
+
+
+def load_llm_stats():
+    """Aggregate the LLM benchmark (llm.json) into overall + per-language
+    reference points for the charts: a games-weighted (rate, avg) and a
+    per-model list per language. Returns None when llm.json is absent
+    (the page handles that gracefully)."""
+    p = os.path.join(HERE, "llm.json")
+    if not os.path.exists(p):
+        return None
+    try:
+        d = json.load(open(p, encoding="utf-8"))
+    except Exception as e:
+        print(f"warning: could not read llm.json ({e}); LLM reference points disabled")
+        return None
+    stats = d.get("stats", {})
+    ovr = _weighted(stats.get("overall"))
+    by_lang = {}
+    for code, mm in (stats.get("by_lang") or {}).items():
+        rate, avg = _weighted(mm)
+        models = [{"key": m, "name": m, "rate": round(st.get("win_rate", 0) * 100),
+                   "avg": st.get("avg_guesses", 0)}
+                  for m, st in (mm or {}).items() if st.get("games", 0) > 0]
+        by_lang[code] = {"name": LLM_LANG_NAMES.get(code, code), "rate": rate,
+                         "avg": avg, "models": models}
+    return {"overall": {"rate": ovr[0], "avg": ovr[1]}, "by_lang": by_lang}
 
 
 def main():

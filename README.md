@@ -78,7 +78,12 @@ python3 build_human_leaderboard.py
 and is rebuilt automatically by the sync workflow after every results sync, so
 it updates itself as data lands (Latvian first, then other languages). Games
 are recorded anonymously and shown per language / per word — win rate, avg
-guesses, per-difficulty breakdowns, and a recent-games feed. The retired
+guesses, per-difficulty breakdowns, and a recent-games feed. The top of the
+page has interactive charts in the same style as the LLM leaderboard: a
+win-rate-vs-efficiency scatter (human dots + the LLM benchmark model cloud
+per language, from `llm.json`) and a games-by-guess-number histogram
+(wins up / losses down), both with hover tooltips and clickable language
+chips. The retired
 5-kana Japanese edition is merged into the single "Japanese" row, and obvious
 smoke-test games are excluded.
 
