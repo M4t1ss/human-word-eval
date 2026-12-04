@@ -209,8 +209,10 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
     feed.innerHTML = '<li class="empty">No games recorded yet.</li>';
   } else {
     feed.innerHTML = DATA.recent.map(function (g) {
+      var diff = g.difficulty || g.diff;
+      var meta = (diff ? '· ' + esc(diff) + ' · ' : '') + esc(g.name);
       return '<li><span class="dt">' + esc(g.date || '—') + '</span>' +
-        '<span class="wd">' + g.flag + ' ' + esc(g.word) + ' <span class="diff">· ' + esc(g.diff) + ' · ' + esc(g.name) + '</span></span>' +
+        '<span class="wd">' + g.flag + ' ' + esc(g.word) + ' <span class="diff">' + meta + '</span></span>' +
         '<span class="res ' + (g.won ? 'win' : 'loss') + '">' + (g.won ? '✓' : '✗') + ' ' + g.guesses + (g.won ? '' : ' tries') + '</span></li>';
     }).join('');
   }
