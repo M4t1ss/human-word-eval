@@ -95,7 +95,7 @@ def agg_langs(rows):
             "games": 0, "wins": 0, "guess_sum": 0,
             "high": [0, 0], "medium": [0, 0], "low": [0, 0],
             "words": {}, "first": None, "last": None,
-            "dist": {i: [0, 0] for i in range(1, 7)},  # guess -> [wins, losses]
+            "dist": {i: [0, 0] for i in range(1, 9)},  # guess -> [wins, losses] (up to 8: Japanese uses 8 guesses)
         })
         d["games"] += 1
         won = 1 if r.get("won") else 0
@@ -106,7 +106,7 @@ def agg_langs(rows):
         if diff in ("high", "medium", "low"):
             d[diff][0] += 1
             d[diff][1] += won
-        if 1 <= gc <= 6:
+        if 1 <= gc <= 8:
             d["dist"][gc][0 if won else 1] += 1
         w = str(r.get("target_word", "")).lower()
         wd = d["words"].setdefault(w, {"word": r.get("target_word", ""), "games": 0, "wins": 0, "guess_sum": 0})
