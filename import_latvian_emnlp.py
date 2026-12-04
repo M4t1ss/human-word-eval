@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import the Latvian Vārdis human-play corpus from the EMNLP paper repo.
+"""Import the Latvian Vārdulis human-play corpus from the EMNLP paper repo.
 
 Source: emnlp-paper/data/latvian-human-results/<word>.txt
   - one file per target word (150 files = the game's full wordle_lv target set)
@@ -68,7 +68,7 @@ def main():
                 "target_word": target,
                 "guess_count": len(guesses),
                 "won": won,
-                "source": "emnlp",  # Vārdis corpus via the EMNLP paper
+                "source": "emnlp",  # Vārdulis corpus via the EMNLP paper
             })
 
     with open(OUT, "w", encoding="utf-8") as f:

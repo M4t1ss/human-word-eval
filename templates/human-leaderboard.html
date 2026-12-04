@@ -142,7 +142,7 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
   var paperN = DATA.paper_total || 0;
   DATA.langs.forEach(function (l) { totalWins += l.wins; });
   var summary = [
-    { lbl: 'Games recorded', val: totalGames.toLocaleString(), sub: liveN.toLocaleString() + ' live + ' + paperN.toLocaleString() + ' V\u00e0rdulis (EMNLP corpus)' },
+    { lbl: 'Games recorded', val: totalGames.toLocaleString(), sub: liveN.toLocaleString() + ' live + ' + paperN.toLocaleString() + ' V\u0101rdulis (EMNLP corpus)' },
     { lbl: 'Overall win rate', val: pct(totalWins, totalGames), sub: totalWins.toLocaleString() + ' of ' + totalGames.toLocaleString() },
     { lbl: 'Most played', val: DATA.langs[0] ? DATA.langs[0].name : '—', sub: DATA.langs[0] ? DATA.langs[0].games + ' games' : '' },
     { lbl: 'Date range', val: DATA.last_day ? DATA.last_day.slice(5) : '—', sub: DATA.first_day ? 'since ' + DATA.first_day : 'no dates yet' }
@@ -220,7 +220,7 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
   document.getElementById('footnote').innerHTML =
     'Every finished game is recorded anonymously (no accounts or usernames), so this is an ' +
     '<b>aggregate</b> leaderboard of human play across all languages. Two sources: <b>live</b> ' +
-    'games from the game page (synced from the collector), and the <b>V\u00e0rdulis corpus</b> ' +
+    'games from the game page (synced from the collector), and the <b>V\u0101rdulis corpus</b> ' +
     '(\u224861k Latvian sessions) from the EMNLP paper. This page rebuilds on each sync and when ' +
     'the corpus is re-imported. Compare against the ' +
     '<a href="leaderboard.html" style="color:var(--accent)">LLM leaderboard</a>.';
