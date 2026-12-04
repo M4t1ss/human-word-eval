@@ -49,10 +49,15 @@ jobs:
           done < new-keys.txt
           echo "human-results.jsonl now has $(wc -l < human-results.jsonl) lines"
 
-          mkdir -p collector
+      - name: Rebuild human leaderboard
+        run: |
+          python3 build_human_leaderboard.py
+
+      - name: Commit + push
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add human-results.jsonl collector/synced-keys.txt
+          git add human-results.jsonl collector/synced-keys.txt human-leaderboard.html
           git commit -m "Sync human results from R2 collector"
           # main may have moved since checkout (manual pushes); rebase so the push is a fast-forward
           git pull --rebase origin main
