@@ -409,7 +409,7 @@ function renderScatter() {
         '<div class="tt-title" style="color:' + seriesColor(k) + '">' + esc(modelLabel(k)) + '</div>' +
         '<div class="tt-big">' + Math.round(v.win_rate * 100) + '% win rate</div>' +
         '<div>' + v.avg_guesses.toFixed(2) + ' avg guesses · ' + v.games + ' games</div>' +
-        '<div class="tt-mut">1-guess wins: ' + v.one_guess_wins + ' · aborted: ' + v.aborted + '</div>' +
+        '<div class="tt-mut">aborted: ' + v.aborted + '</div>' +
         '<div class="tt-mut" style="margin-top:3px">click to ' + (state.selected.indexOf(k) >= 0 ? 'remove from' : 'add to') + ' charts</div>',
         ev.clientX, ev.clientY);
     });
@@ -751,7 +751,6 @@ var COLS = [
   { id: 'games', label: 'Games', num: true },
   { id: 'win', label: 'Win %', num: true },
   { id: 'avg', label: 'Avg guesses', num: true },
-  { id: 'g1', label: '1-guess wins', num: true },
   { id: 'abort', label: 'Aborted', num: true },
   { id: 'langs', label: null, num: true } // placeholder, real lang cols appended below
 ];
@@ -761,7 +760,6 @@ function colValue(k, id, byLang) {
   if (id === 'games') return s.games;
   if (id === 'win') return s.win_rate;
   if (id === 'avg') return s.avg_guesses;
-  if (id === 'g1') return s.one_guess_wins;
   if (id === 'abort') return s.aborted;
   var li = id.match(/^lang_(.+)$/);
   if (li) { var ls = byLang[li[1]] && byLang[li[1]][k]; return ls ? ls.win_rate : null; }
@@ -801,7 +799,6 @@ function renderDetail() {
       '<td>' + st.games + '</td>' +
       '<td><b>' + Math.round(st.win_rate * 100) + '%</b></td>' +
       '<td>' + st.avg_guesses.toFixed(2) + '</td>' +
-      '<td>' + st.one_guess_wins + '</td>' +
       '<td>' + st.aborted + '</td>';
     langCols.forEach(function (l) {
       var ls = byLang[l][k];
@@ -1002,7 +999,6 @@ function openModelPanel(k) {
     '<div class="pn-grid">' +
     '<div class="pn-stat"><div class="v">' + Math.round(s.win_rate * 100) + '%</div><div class="l">win rate</div></div>' +
     '<div class="pn-stat"><div class="v">' + s.avg_guesses.toFixed(2) + '</div><div class="l">avg guesses</div></div>' +
-    '<div class="pn-stat"><div class="v">' + (s.one_guess_wins || 0).toLocaleString() + '</div><div class="l">1-guess wins</div></div>' +
     '<div class="pn-stat"><div class="v">' + (s.aborted || 0).toLocaleString() + '</div><div class="l">aborted</div></div>' +
     '</div>' +
     '<h4>Outcome by guess</h4>' + outcomeBar(k);
