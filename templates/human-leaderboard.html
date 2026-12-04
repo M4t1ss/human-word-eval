@@ -405,8 +405,8 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
     function pctLoss(g, l) { return hasLoss(l, g) ? 100 * l.dist[g][1] / l.games : 0; }
     function fmtPct(v) { return v.toFixed(v % 1 ? 1 : 0) + '%'; }
     function Y(v) { return mT + ih - (v / YMAX) * ih; }
-    var bw = iw / GMAX;
-    function drawGroup(title, list) {
+    function drawGroup(title, list, gMax) {   // gMax = this panel's last guess (6 or 8)
+      var bw = iw / gMax;
       var n = Math.max(1, list.length);
       var slot = bw / n;
       var barW = Math.min(30, slot * 0.9);
@@ -416,7 +416,7 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
         out += '<line class="grid-line" x1="' + mL + '" y1="' + Y(v) + '" x2="' + (mL + iw) + '" y2="' + Y(v) + '"/>';
         out += '<text class="axis-lab" x="' + (mL - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + fmtPct(v) + '</text>';
       }
-      for (var g = 1; g <= GMAX; g++) {
+      for (var g = 1; g <= gMax; g++) {
         var x0 = mL + (g - 1) * bw;
         out += '<line class="grid-line" x1="' + (x0 + bw / 2) + '" y1="' + mT + '" x2="' + (x0 + bw / 2) + '" y2="' + (mT + ih) + '" opacity="0.4"/>';
         out += '<text class="axis-lab" x="' + (x0 + bw / 2) + '" y="' + (mT + ih + 18) + '" text-anchor="middle">guess ' + g + '</text>';
@@ -425,7 +425,7 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
       out += '<line x1="' + mL + '" y1="' + yb + '" x2="' + (mL + iw) + '" y2="' + yb + '" stroke="var(--text)" stroke-width="1.5" opacity="0.5"/>';
       list.forEach(function (l, idx) {
         function scx(g) { return mL + (g - 1) * bw + (idx + 0.5) * slot; }
-        for (var g = 1; g <= GMAX; g++) {
+        for (var g = 1; g <= gMax; g++) {
           var w = pctWin(g, l), pl = pctLoss(g, l), c = scx(g);
           if (w > 0 && pl > 0) {
             // both a win and a loss at this guess: split the slice side by side
@@ -452,11 +452,11 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
     var html = '';
     if (six.length) {
       html += '<div style="font-size:.74rem;color:var(--muted);margin-bottom:4px">' + esc(six.map(function (l) { return l.name; }).join(' · ')) + ' — 6-guess boards</div>' +
-        drawGroup('Games by guess number (6-guess boards)', six);
+        drawGroup('Games by guess number (6-guess boards)', six, 6);
     }
     if (eight.length) {
       html += '<div style="font-size:.74rem;color:var(--muted);margin:' + (six.length ? '16px' : '4px') + ' 0 4px">' + esc(eight.map(function (l) { return l.name; }).join(' · ')) + ' — 8-guess board (Japanese)</div>' +
-        drawGroup('Games by guess number (8-guess board)', eight);
+        drawGroup('Games by guess number (8-guess board)', eight, GMAX);
     }
     if (!html) html = '<div class="empty">No languages selected.</div>';
     el.innerHTML = html;
