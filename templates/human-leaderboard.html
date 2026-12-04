@@ -116,9 +116,9 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
   <div class="card chart-card" id="scatter"></div>
 
   <h2>Games by guess number</h2>
-  <div class="secnote">Where games end: wins (green, above the axis) and losses (red, below). The guess-6 bar is the heaviest for losing languages — that's where the corpus shows players running out of attempts.</div>
+  <div class="secnote">Where games end. Coloured bars = the guess the player won on; the red bar at guess 6 = games that were never won. You can only lose on your final guess, so all "never won" games sit at 6 (a small share of players give up early — see the tooltip).</div>
   <div class="card chart-card" id="guesshist"></div>
-  <div class="clegend"><span><span class="sw" style="background:#22c55e"></span>won on this guess</span><span><span class="sw" style="background:#ef4444"></span>lost after this guess</span></div>
+  <div class="clegend"><span><span class="sw" style="background:#22c55e"></span>won on this guess</span><span><span class="sw" style="background:#ef4444"></span>never won (all at guess 6)</span></div>
 
   <h2>Games &amp; win rate by language</h2>
   <div class="secnote">Bar length = share of all recorded games (per language). The marker is that language's win rate vs. its game share. Sorted by games.</div>
@@ -368,42 +368,75 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
   function renderHist() {
     var el = document.getElementById('guesshist');
     var sel = DATA.langs.filter(function (l) { return state.selected.indexOf(l.name) >= 0; });
-    var W = 1000, H = 320, mL = 64, mR = 20, mT = 14, mB = 40;
+    var W = 1000, H = 340, mL = 70, mR = 20, mT = 14, mB = 40;
     var iw = W - mL - mR, ih = H - mT - mB;
     var maxV = 1;
     sel.forEach(function (l) {
+      var totL = 0;
       for (var g = 1; g <= 6; g++) {
         var d = (l.dist && l.dist[g]) || [0, 0];
-        maxV = Math.max(maxV, d[0], d[1]);
+        maxV = Math.max(maxV, d[0]);
+        totL += d[1];
       }
+      maxV = Math.max(maxV, totL);
     });
+    function niceMax(v) {
+      var p = Math.pow(10, Math.floor(Math.log(v) / Math.log(10)));
+      var n = v / p;
+      var m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+      return m * p;
+    }
+    var yMax = niceMax(maxV);
+    function Y(v) { return mT + ih - (v / yMax) * ih; }
+    function fmtK(v) { return v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'k' : String(v); }
     var bw = iw / 6;
+    var n = sel.length;
+    var slot = bw / Math.max(1, n);        // each language gets a slice of each guess slot
+    var barW = Math.min(34, slot * 0.9);   // bars tile their slice (no overlap)
     var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Games by guess number">';
+    var i;
+    for (i = 0; i <= 4; i++) {
+      var v = yMax * i / 4;
+      out += '<line class="grid-line" x1="' + mL + '" y1="' + Y(v) + '" x2="' + (mL + iw) + '" y2="' + Y(v) + '"/>';
+      out += '<text class="axis-lab" x="' + (mL - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + fmtK(v) + '</text>';
+    }
     for (var g = 1; g <= 6; g++) {
       var x0 = mL + (g - 1) * bw;
-      out += '<line class="grid-line" x1="' + (x0 + bw / 2) + '" y1="' + mT + '" x2="' + (x0 + bw / 2) + '" y2="' + (mT + ih) + '"/>';
+      out += '<line class="grid-line" x1="' + (x0 + bw / 2) + '" y1="' + mT + '" x2="' + (x0 + bw / 2) + '" y2="' + (mT + ih) + '" opacity="0.4"/>';
       out += '<text class="axis-lab" x="' + (x0 + bw / 2) + '" y="' + (mT + ih + 18) + '" text-anchor="middle">guess ' + g + '</text>';
     }
-    var y0 = mT + ih * 0.42; // baseline sits 42% down (room for losses below)
-    var upH = y0 - mT, dnH = mT + ih - y0;
-    var scUp = upH / maxV, scDn = dnH / maxV;
-    out += '<line x1="' + mL + '" y1="' + y0 + '" x2="' + (mL + iw) + '" y2="' + y0 + '" stroke="var(--text)" stroke-width="1.5" opacity="0.5"/>';
-    var barW = Math.min(34, bw * 0.62);
-    var ystep = 1 / Math.max(1, sel.length);
-    sel.forEach(function (l, i) {
-      var off = (i - (sel.length - 1) / 2) * barW * ystep * 1.15;
+    var yb = mT + ih;
+    out += '<line x1="' + mL + '" y1="' + yb + '" x2="' + (mL + iw) + '" y2="' + yb + '" stroke="var(--text)" stroke-width="1.5" opacity="0.5"/>';
+    sel.forEach(function (l, idx) {
+      // centre of this language's slice within guess slot g
+      function scx(g) { return mL + (g - 1) * bw + (idx + 0.5) * slot; }
+      var lost6 = 0, earlyL = 0;
       for (var g = 1; g <= 6; g++) {
         var d = (l.dist && l.dist[g]) || [0, 0];
-        var w = d[0], lo = d[1];
-        var cx = mL + (g - 0.5) * bw + off;
-        var tip = 'hist|' + esc(l.name) + '|' + g + '|' + w + '|' + lo + '|' + (w + lo) + '|' + esc(l.flag);
-        if (w > 0) {
-          var h = w * scUp;
-          out += '<rect class="pt" data-tip="' + tip + '" x="' + (cx - barW / 2) + '" y="' + (y0 - h) + '" width="' + barW + '" height="' + Math.max(1, h) + '" fill="' + langColor(l.name) + '" opacity="0.9"></rect>';
-        }
-        if (lo > 0) {
-          var hl = lo * scDn;
-          out += '<rect class="pt" data-tip="' + tip + '" x="' + (cx - barW / 2) + '" y="' + y0 + '" width="' + barW + '" height="' + Math.max(1, hl) + '" fill="#ef4444" opacity="0.75"></rect>';
+        if (g < 6) earlyL += d[1]; else lost6 = d[1];
+      }
+      var totL = lost6 + earlyL;
+      for (var g2 = 1; g2 <= 6; g2++) {
+        var dd = (l.dist && l.dist[g2]) || [0, 0];
+        var w = dd[0];
+        var c = scx(g2);
+        if (g2 < 6) {
+          if (w > 0) {
+            var h = w / yMax * ih;
+            out += '<rect class="pt" data-tip="hw|' + esc(l.name) + '|' + g2 + '|' + w + '|' + esc(l.flag) + '" x="' + (c - barW / 2) + '" y="' + (yb - h) + '" width="' + barW + '" height="' + Math.max(1, h) + '" fill="' + langColor(l.name) + '" opacity="0.9"></rect>';
+          }
+        } else {
+          // guess 6: wins + never-won, side by side inside this language's slice
+          var pairW = slot * 0.94;
+          var half = pairW / 2;
+          if (w > 0) {
+            var hw = w / yMax * ih;
+            out += '<rect class="pt" data-tip="hw|' + esc(l.name) + '|6|' + w + '|' + esc(l.flag) + '" x="' + (c - pairW / 2) + '" y="' + (yb - hw) + '" width="' + half + '" height="' + Math.max(1, hw) + '" fill="' + langColor(l.name) + '" opacity="0.9"></rect>';
+          }
+          if (totL > 0) {
+            var hl = totL / yMax * ih;
+            out += '<rect class="pt" data-tip="hl|' + esc(l.name) + '|' + totL + '|' + earlyL + '|' + lost6 + '|' + esc(l.flag) + '" x="' + (c + half - pairW / 2) + '" y="' + (yb - hl) + '" width="' + half + '" height="' + Math.max(1, hl) + '" fill="#ef4444" opacity="0.8"></rect>';
+          }
         }
       }
     });
@@ -413,13 +446,18 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
     el.querySelectorAll('.pt').forEach(function (r) {
       r.addEventListener('mousemove', function (e) {
         var a = r.getAttribute('data-tip').split('|');
-        var wins = Number(a[3]), losses = Number(a[4]), tot = Number(a[5]);
-        var share = tot > 0 ? Math.round(100 * (wins + losses) / tot) : 0;
-        tipShow('<div class="tt-title">' + a[6] + ' ' + a[1] + ' — guess ' + a[2] + '</div>' +
-          '<div style="color:#22c55e;font-weight:700">' + wins.toLocaleString() + ' won here</div>' +
-          '<div style="color:#ef4444;font-weight:700">' + losses.toLocaleString() + ' lost here</div>' +
-          '<div class="tt-mut">' + share + '% of this language\'s games</div>',
-          e.clientX, e.clientY);
+        var html;
+        if (a[0] === 'hw') {
+          html = '<div class="tt-title">' + a[4] + ' ' + a[1] + ' — won on guess ' + a[2] + '</div>' +
+            '<div style="color:#22c55e;font-weight:700">' + Number(a[3]).toLocaleString() + ' games</div>';
+        } else {
+          var tot = Number(a[2]), early = Number(a[3]), at6 = Number(a[4]);
+          var p6 = tot > 0 ? Math.round(100 * at6 / tot) : 0;
+          html = '<div class="tt-title">' + a[5] + ' ' + a[1] + ' — never won</div>' +
+            '<div style="color:#ef4444;font-weight:700">' + tot.toLocaleString() + ' games</div>' +
+            '<div class="tt-mut">' + p6 + '% after the 6th guess (the only real loss); ' + early.toLocaleString() + ' gave up earlier</div>';
+        }
+        tipShow(html, e.clientX, e.clientY);
       });
       r.addEventListener('mouseleave', tipHide);
     });
