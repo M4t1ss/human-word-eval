@@ -44,11 +44,11 @@ TIER_MAP = {
 # Japanese green is U+7DD1 (legacy form) as written by the benchmark, not U+7FA4.
 GREEN_TOKEN = {
     "wordle": "green", "wordle_de": "gr\u00fcn", "wordle_es": "verde", "wordle_et": "roheline",
-    "wordle_fr": "vert", "wordle_ja": "\u7dd1", "wordle_lt": "\u017ealia", "wordle_lv": "za\u013c\u0161", "wordle_pt": "verde",
+    "wordle_fr": "vert", "wordle_ja": "\u7dd1", "wordle_jam": "\u7dd1", "wordle_lt": "\u017ealia", "wordle_lv": "za\u013c\u0161", "wordle_pt": "verde",
 }
 YELLOW_TOKEN = {
     "wordle": "yellow", "wordle_de": "gelb", "wordle_es": "amarillo", "wordle_et": "kollane",
-    "wordle_fr": "jaune", "wordle_ja": "\u9ec4", "wordle_lt": "geltona", "wordle_lv": "dzeltens", "wordle_pt": "amarelo",
+    "wordle_fr": "jaune", "wordle_ja": "\u9ec4", "wordle_jam": "\u9ec4", "wordle_lt": "geltona", "wordle_lv": "dzeltens", "wordle_pt": "amarelo",
 }
 
 import re as _re
@@ -62,14 +62,26 @@ GUESS_TAG = {
     "wordle_et": r"pakkumine\s*:",
     "wordle_fr": r"tentative\s*:",
     "wordle_ja": r"\u6b21\u306e\u63a8\u7d04\s*[:\uff1a]",
+    "wordle_jam": r"\u63a8\u7d04\s*[:\uff1a]",
     "wordle_lt": r"sp\u0117jimas\s*:",
     "wordle_lv": r"min\u0113jums\s*:",
     "wordle_pt": r"palpite\s*:",
 }
 
 
-def rejection_reason_code(text):
+def rejection_reason_code(text, lang=""):
     """Classify a benchmark rejection message: 0=invalid word, 1=wrong length, 2=format."""
+    if lang == "wordle_jam":
+        # Japanese: classify on the error-reason line only. The boilerplate that
+        # follows every reprompt mentions both モーラ and ちょうど, so scanning the
+        # whole message would misclassify format errors as length errors.
+        reason = text.split("\u30a8\u30e9\u30fc:", 1)[1] if "\u30a8\u30e9\u30fc:" in text else text
+        reason = reason.split("\n", 1)[0]
+        if "\u30ea\u30b9\u30c8" in reason or "\u5358\u8a9e" in reason:
+            return 0  # not in the game's word list
+        if "\u30e2\u30fc\u30e9" in reason or "\u3058\u3087\u3046\u3060" in reason or "\u9577\u3055" in reason:
+            return 1  # wrong mora count
+        return 2  # format
     sl = text.lower()
     if any(k in sl for k in ("length", "l\u00e4nge", "longitud", "pikkus", "ilgis", "garum")):
         return 1
@@ -106,7 +118,7 @@ def extract_rejections(it, langname):
                     valid_done += 1
                     pending = None
                 else:
-                    out.append([pending, rejection_reason_code(c), valid_done])
+                    out.append([pending, rejection_reason_code(c, langname), valid_done])
                     pending = None
     return out
 

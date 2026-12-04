@@ -242,9 +242,28 @@ function selectedList() {
   return state.selected.filter(function (k) { return LLM.stats.overall[k]; });
 }
 
-/* Per-guess win/loss counts. Prefer a precomputed llm.json field (win_g1..6 / loss_g1..6),
-   otherwise derive from the full game records once at load. */
+/* Per-guess win/loss counts. Prefer a precomputed llm.json field (win_g1..N / loss_g1..N),
+   otherwise derive from the full game records once at load. The number of guess
+   buckets follows the data (6 for the classic board, 8 once wordle_jam lands) so
+   longer games don't silently drop off the charts. */
+var MAXG = 6;
+function maxGuesses() {
+  MAXG = 6;
+  if (!LLM.games) return MAXG;
+  for (var lg in LLM.games) {
+    var words = LLM.games[lg];
+    for (var w in words) {
+      var p = words[w].p || {};
+      for (var k in p) {
+        var play = p[k];
+        if (play && play[2] > MAXG) MAXG = play[2];
+      }
+    }
+  }
+  return MAXG;
+}
 function buildDist() {
+  var ng = maxGuesses();
   DIST = {};
   if (!LLM.games) return;
   for (var lg in LLM.games) {
@@ -254,10 +273,14 @@ function buildDist() {
       for (var k in p) {
         var play = p[k];
         if (!play) continue;
-        if (!DIST[k]) DIST[k] = { w: [0, 0, 0, 0, 0, 0], l: [0, 0, 0, 0, 0, 0] };
+        if (!DIST[k]) {
+          var ww = [], ll = [];
+          for (var i = 0; i < ng; i++) { ww.push(0); ll.push(0); }
+          DIST[k] = { w: ww, l: ll };
+        }
         var r = play[1], g = play[2];
-        if (r === 'win' && g >= 1 && g <= 6) DIST[k].w[g - 1]++;
-        else if (r === 'loss' && g >= 1 && g <= 6) DIST[k].l[g - 1]++;
+        if (r === 'win' && g >= 1 && g <= ng) DIST[k].w[g - 1]++;
+        else if (r === 'loss' && g >= 1 && g <= ng) DIST[k].l[g - 1]++;
       }
     }
   }
@@ -265,12 +288,12 @@ function buildDist() {
 function winCount(k, g) {
   var s = LLM.stats.overall[k];
   if (s && ('win_g' + g) in s) return s['win_g' + g];
-  return (DIST && DIST[k]) ? DIST[k].w[g - 1] : 0;
+  return (DIST && DIST[k] && DIST[k].w[g - 1] != null) ? DIST[k].w[g - 1] : 0;
 }
 function lossCount(k, g) {
   var s = LLM.stats.overall[k];
   if (s && ('loss_g' + g) in s) return s['loss_g' + g];
-  return (DIST && DIST[k]) ? DIST[k].l[g - 1] : 0;
+  return (DIST && DIST[k] && DIST[k].l[g - 1] != null) ? DIST[k].l[g - 1] : 0;
 }
 
 /* ---- tooltip ---- */
@@ -320,7 +343,13 @@ function renderScatter() {
   var s = LLM.stats.overall || {};
   var W = 1000, H = 400, mL = 64, mR = 20, mT = 16, mB = 46;
   var iw = W - mL - mR, ih = H - mT - mB;
-  var xMax = 0.70, yMin = 2.0, yMax = 5.6;
+  var xMax = 0.70;
+  // y range follows the data so full-abort models (avg 0) and long games (8 turns
+  // for wordle_jam) both stay on the chart instead of being clipped.
+  var avgs = Object.keys(s).map(function (k) { return s[k].avg_guesses; });
+  var yMax = Math.max(6, Math.max.apply(null, avgs.concat([0])));
+  yMax = Math.ceil((yMax + 0.1) * 2) / 2;
+  var yMin = 0;
   function X(v) { return mL + (v / xMax) * iw; }
   function Y(v) { return mT + (1 - (v - yMin) / (yMax - yMin)) * ih; }
   var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Win rate versus average guesses">';
@@ -549,8 +578,8 @@ function heatText(v) {
   return t > 0.55 ? '#fff' : 'var(--text)';
 }
 
-var LANG_ORDER = ['wordle', 'wordle_de', 'wordle_es', 'wordle_fr', 'wordle_pt', 'wordle_et', 'wordle_lv', 'wordle_lt', 'wordle_ja'];
-var LANG_NAMES = { wordle: 'English', wordle_de: 'German', wordle_es: 'Spanish', wordle_fr: 'French', wordle_pt: 'Portuguese', wordle_et: 'Estonian', wordle_lv: 'Latvian', wordle_lt: 'Lithuanian', wordle_ja: 'Japanese' };
+var LANG_ORDER = ['wordle', 'wordle_de', 'wordle_es', 'wordle_fr', 'wordle_pt', 'wordle_et', 'wordle_lv', 'wordle_lt', 'wordle_ja', 'wordle_jam'];
+var LANG_NAMES = { wordle: 'English', wordle_de: 'German', wordle_es: 'Spanish', wordle_fr: 'French', wordle_pt: 'Portuguese', wordle_et: 'Estonian', wordle_lv: 'Latvian', wordle_lt: 'Lithuanian', wordle_ja: 'Japanese', wordle_jam: 'Japanese 4-mora' };
 function langLabel(l) { return LANG_NAMES[l] || l; }
 
 function renderHeatmap() {

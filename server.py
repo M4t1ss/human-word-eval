@@ -282,13 +282,8 @@ def evaluate_guess(guess, target, valid_words, lang):
         return colors, True, won
 
     expected_len = get_word_length(lang)
-    # For Japanese, check character count
-    if lang == "wordle_ja":
-        if len(guess) != 5:  # 5 katakana characters
-            return None, False, "INVALID_WORD_LENGTH"
-    else:
-        if len(guess) != expected_len:
-            return None, False, "INVALID_WORD_LENGTH"
+    if len(guess) != expected_len:
+        return None, False, "INVALID_WORD_LENGTH"
     
     # Evaluate colors
     colors = []

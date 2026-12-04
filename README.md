@@ -20,7 +20,6 @@ server is running, and works fine as a static GitHub Pages site otherwise.
 | Spanish    | `wordle_es` | Latin   | 5           |
 | Estonian   | `wordle_et` | Latin   | 5           |
 | French     | `wordle_fr` | Latin   | 5           |
-| Japanese   | `wordle_ja` | Kana    | 5 (8 rounds)|
 | Japanese (4-mora) | `wordle_jam` | Kana | 4 morae (4 tiles, 8 rounds) |
 | Lithuanian | `wordle_lt` | Latin   | 5           |
 | Latvian    | `wordle_lv` | Latin   | 5           |
@@ -75,16 +74,16 @@ benchmark's own feedback strings, so the replay is faithful to what each
 model actually saw). A side panel shows each LLM's average results for that
 language, with a 0.5×–4× speed control and a replay button.
 
-> Note: the benchmark LLM runs used **5-kana Japanese** words, so the
-> `wordle_ja` (5-kana) edition lines up 1:1 with the benchmark. The newer
+> Note: the benchmark LLM runs used **5-kana Japanese** words — the retired
+> `wordle_ja` (5-kana) edition, removed from the game in 2026-12. The
 > `wordle_jam` edition plays **4-mora** words (4 tiles; a tile may hold 1–2
-> kana, e.g. きょ / っぴ / ー) in 8 rounds — it is the harder Japanese
-> variant and has no LLM benchmark data yet, so replays/stats show
-> "no LLM data" for it.
+> kana, e.g. きょ / っぴ / ー) in 8 rounds. The benchmark data is kept for
+> the leaderboard/stats, so the stats table still shows a "Japanese" (5-kana)
+> row for historical games.
 >
 > **`wordle_jam` matching rules (the "simplified keyboard" design):**
-> the on-screen keyboard keeps one key per *base* kana, like the 5-kana
-> game — voiced kana are never demanded as separate taps, and there is a
+> the on-screen keyboard keeps one key per *base* kana — voiced kana are
+> never demanded as separate taps, and there is a
 > single tsu key (no separate sokuon button). Jam also adds a dedicated
 > **small-kana row** (`ゃ ゅ ょ っ`, the four smalls that occur in the jam
 > word list) — but the base keys stay, so **either input form is accepted**
@@ -92,7 +91,7 @@ language, with a 0.5×–4× speed control and a replay button.
 >
 >
 > - **が / ば / ぱ all count as は** (dakuten/handakuten folding, per row
->   group, exactly like `wordle_ja`'s keyboard),
+>   group),
 > - **the single tsu key emits a sokuon** (っ): it either merges with the
 >   next kana into one tile (って) or, when the word has no sokuon, counts
 >   as an independent full つ — the 4-mora count resolves which,
