@@ -5,7 +5,7 @@ across multiple languages, plus a leaderboard and animated replay of how
 large language models played the same words.
 
 Players pick a language and difficulty, guess a hidden target word in up to
-6 attempts (8 for Japanese 4-mora, which is harder) using standard
+6 attempts (8 for Japanese, which is harder) using standard
 color-coded letter/mora feedback (green / yellow / red), and every completed
 game is recorded. The game page is fully
 client-side — it only POSTs finished games to `/api/log-result` when a
@@ -20,7 +20,7 @@ server is running, and works fine as a static GitHub Pages site otherwise.
 | Spanish    | `wordle_es` | Latin   | 5           |
 | Estonian   | `wordle_et` | Latin   | 5           |
 | French     | `wordle_fr` | Latin   | 5           |
-| Japanese (4-mora) | `wordle_jam` | Kana | 4 morae (4 tiles, 8 rounds) |
+| Japanese   | `wordle_jam` | Kana    | 4 morae (4 tiles, 8 rounds) |
 | Lithuanian | `wordle_lt` | Latin   | 5           |
 | Latvian    | `wordle_lv` | Latin   | 5           |
 | Portuguese | `wordle_pt` | Latin   | 5           |
@@ -77,9 +77,10 @@ language, with a 0.5×–4× speed control and a replay button.
 > Note: the benchmark LLM runs used **5-kana Japanese** words — the retired
 > `wordle_ja` (5-kana) edition, removed from the game in 2026-12. The
 > `wordle_jam` edition plays **4-mora** words (4 tiles; a tile may hold 1–2
-> kana, e.g. きょ / っぴ / ー) in 8 rounds. The benchmark data is kept for
-> the leaderboard/stats, so the stats table still shows a "Japanese" (5-kana)
-> row for historical games.
+> kana, e.g. きょ / っぴ / ー) in 8 rounds. Both editions are recorded under
+> the language name "Japanese", so the stats table groups them in one row;
+> the benchmark (5-kana) is therefore not directly comparable to current
+> play.
 >
 > **`wordle_jam` matching rules (the "simplified keyboard" design):**
 > the on-screen keyboard keeps one key per *base* kana — voiced kana are
