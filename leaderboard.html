@@ -175,6 +175,11 @@ table.detail td .sw { display: inline-block; width: 9px; height: 9px; border-rad
   <div class="card"><div class="hm" id="heatmap"></div></div>
   <div class="note">Rows = models (sorted by overall win rate), columns = languages. Cell = win rate %. Grey cells have too few games. Aborted games (model never produced a final answer) count as non-wins. Click a chip or a column header for the language's details, or any cell for that model.</div>
 
+  <h2>Abort rate by language</h2>
+  <div class="card"><div class="hm" id="abort-heatmap"></div></div>
+  <div class="clegend" id="abort-legend" style="margin-top:8px"></div>
+  <div class="note">Same layout as the win table — cell = share of games where the model never produced a final answer (aborted games / all recorded games). Dark red = aborts everywhere; white = almost none. This is why many models score 0% on a language without "losing" the games.</div>
+
   <h2>Where the games go</h2>
   <div class="secnote">Every model's games, split into: never got a guess in (aborted), lost, or won (green, colored by which guess the word was solved on). Click a row for the model's full breakdown. Same filter as the table below.</div>
   <div class="search"><input id="dist-search" type="search" placeholder="Filter models…" autocomplete="off"><span class="cnt" id="dist-cnt"></span></div>
@@ -542,6 +547,14 @@ function renderRadar() {
       }
       i = j + 1;
     }
+    // closing edge: wrap around the circle when the first and last axis are both
+    // present, so the polygon is closed instead of an open "C" (e.g. Japanese → English)
+    var first = vals[0], last = vals[n - 1];
+    if (first != null && last != null && first !== last) {
+      var fp = P(0, Math.max(0, Math.min(1, first)));
+      var la = P(n - 1, Math.max(0, Math.min(1, last)));
+      out += '<path d="M ' + fp[0].toFixed(1) + ' ' + fp[1].toFixed(1) + ' L ' + la[0].toFixed(1) + ' ' + la[1].toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linecap="round"/>';
+    }
   });
   out += '</svg>';
   el.innerHTML = out;
@@ -648,6 +661,61 @@ function renderHeatmap() {
     c.style.cursor = 'pointer';
     c.addEventListener('click', function () { openModelPanel(c.getAttribute('data-k')); });
   });
+}
+
+/* ═══════════ Abort rate by language heatmap ═══════════ */
+function abortHeatColor(v) {
+  if (v == null) return 'transparent';
+  var t = Math.max(0, Math.min(1, v / 0.95));
+  var a = [245, 244, 242], b = [127, 29, 29];
+  var c = a.map(function (x, i) { return Math.round(x + (b[i] - x) * t); });
+  return 'rgb(' + c.join(',') + ')';
+}
+function abortHeatText(v) {
+  if (v == null) return 'var(--muted)';
+  return Math.max(0, Math.min(1, v / 0.95)) > 0.45 ? '#fff' : 'var(--text)';
+}
+function renderAbortHeatmap() {
+  var byLang = LLM.stats.by_lang || {};
+  var langs = LANG_ORDER.filter(function (l) { return byLang[l]; });
+  var rows = Object.keys(LLM.stats.overall || {}).map(function (k) { return { k: k, wr: LLM.stats.overall[k].win_rate }; })
+    .sort(function (a, b) { return b.wr - a.wr; });
+  var hm = document.getElementById('abort-heatmap');
+  hm.style.gridTemplateColumns = '170px repeat(' + langs.length + ', minmax(56px,1fr))';
+  var html = '<div></div>';
+  langs.forEach(function (l) { html += '<div class="colh" data-l="' + esc(l) + '" title="Details for ' + esc(langLabel(l)) + '">' + esc(langLabel(l)) + '</div>'; });
+  rows.forEach(function (r) {
+    var m = modelByKey(r.k);
+    var on = state.selected.indexOf(r.k) >= 0;
+    html += '<div class="lab" data-k="' + esc(r.k) + '" title="' + esc(r.k) + '">' + (on ? '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + seriesColor(r.k) + ';margin-right:6px"></span>' : '') + esc(display(m)) + '</div>';
+    langs.forEach(function (l) {
+      var s = byLang[l] ? byLang[l][r.k] : null;
+      if (!s) { html += '<div class="cell" style="background:transparent;color:var(--muted)">—</div>'; return; }
+      var ar = s.aborted / s.games;
+      var pct = Math.round(ar * 100);
+      html += '<div class="cell" data-k="' + esc(r.k) + '" data-l="' + esc(l) + '" style="background:' + abortHeatColor(ar) + ';color:' + abortHeatText(ar) + ';cursor:pointer" title="' + esc(display(m)) + ' · ' + esc(langLabel(l)) + ': ' + pct + '% aborted (' + s.aborted + '/' + s.games + ')">' + pct + '%</div>';
+    });
+  });
+  hm.innerHTML = html;
+  hm.querySelectorAll('.colh[data-l]').forEach(function (c) {
+    c.style.cursor = 'pointer';
+    c.addEventListener('click', function () { openLangPanel(c.getAttribute('data-l')); });
+  });
+  hm.querySelectorAll('.lab[data-k]').forEach(function (c) {
+    c.style.cursor = 'pointer';
+    c.addEventListener('click', function () { openModelPanel(c.getAttribute('data-k')); });
+  });
+  hm.querySelectorAll('.cell[data-k]').forEach(function (c) {
+    c.style.cursor = 'pointer';
+    c.addEventListener('click', function () { openModelPanel(c.getAttribute('data-k')); });
+  });
+  var lg = document.getElementById('abort-legend');
+  if (lg) {
+    var sw = [0, 0.2, 0.4, 0.6, 0.8, 0.95].map(function (v) {
+      return '<span class="sw" style="background:' + abortHeatColor(v) + '"></span>' + Math.round(v * 100) + '%';
+    }).join('');
+    lg.innerHTML = '<span style="color:var(--muted);margin-right:6px">abort rate:</span>' + sw + '<span style="color:var(--muted);margin-left:8px">(darker = more aborts)</span>';
+  }
 }
 
 /* Language chips (click → language panel). If two languages share a display name,
@@ -830,6 +898,7 @@ function renderAll() {
   renderCharts();
   renderOverall();
   renderHeatmap();
+  renderAbortHeatmap();
   renderLangChips();
   renderTiers();
   renderDist();
