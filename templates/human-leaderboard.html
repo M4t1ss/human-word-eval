@@ -132,16 +132,18 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
 
   // ---- meta ----
   document.getElementById('meta').textContent =
-    'Generated ' + DATA.generated + ' · ' + DATA.total + ' games · ' +
+    'Generated ' + DATA.generated + ' · ' + DATA.total.toLocaleString() + ' games · ' +
     (DATA.first_day ? DATA.first_day + ' → ' + DATA.last_day : 'no dates');
 
   // ---- summary ----
   var totalGames = DATA.total;
   var totalWins = 0;
+  var liveN = DATA.live_total || 0;
+  var paperN = DATA.paper_total || 0;
   DATA.langs.forEach(function (l) { totalWins += l.wins; });
   var summary = [
-    { lbl: 'Games recorded', val: totalGames, sub: 'across ' + DATA.langs.length + ' languages' },
-    { lbl: 'Overall win rate', val: pct(totalWins, totalGames), sub: totalWins + ' of ' + totalGames },
+    { lbl: 'Games recorded', val: totalGames.toLocaleString(), sub: liveN.toLocaleString() + ' live + ' + paperN.toLocaleString() + ' V\u00e0rdulis (EMNLP corpus)' },
+    { lbl: 'Overall win rate', val: pct(totalWins, totalGames), sub: totalWins.toLocaleString() + ' of ' + totalGames.toLocaleString() },
     { lbl: 'Most played', val: DATA.langs[0] ? DATA.langs[0].name : '—', sub: DATA.langs[0] ? DATA.langs[0].games + ' games' : '' },
     { lbl: 'Date range', val: DATA.last_day ? DATA.last_day.slice(5) : '—', sub: DATA.first_day ? 'since ' + DATA.first_day : 'no dates yet' }
   ];
@@ -157,7 +159,7 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
       '<div class="nm">' + l.flag + ' ' + esc(l.name) + '</div>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + share.toFixed(1) + '%"></div>' +
       '<div class="winmark" style="left:' + l.rate + '%"></div></div>' +
-      '<div class="val">' + l.games + ' games · <b>' + l.rate + '%</b> won</div>' +
+      '<div class="val">' + l.games.toLocaleString() + ' games · <b>' + l.rate + '%</b> won</div>' +
       '</div>';
   }).join('');
 
@@ -166,8 +168,8 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
     var tier = function (a) { return a[0] ? Math.round(100 * a[1] / a[0]) + '%' : '—'; };
     var html = '<tr class="langhead" data-idx="' + idx + '">' +
       '<td><span class="caret">▶</span> ' + l.flag + ' ' + esc(l.name) + '</td>' +
-      '<td>' + l.games + '</td>' +
-      '<td>' + l.wins + '</td>' +
+      '<td>' + l.games.toLocaleString() + '</td>' +
+      '<td>' + l.wins.toLocaleString() + '</td>' +
       '<td class="rate ' + rateClass(l.rate) + '">' + l.rate + '%</td>' +
       '<td>' + (l.avg != null ? l.avg : '—') + '</td>' +
       '<td>' + tier(l.high) + '</td><td>' + tier(l.medium) + '</td><td>' + tier(l.low) + '</td>' +
@@ -176,7 +178,7 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
     // words breakdown (collapsed)
     var wrows = l.words.map(function (w) {
       return '<tr><td class="word">' + esc(w.word) + '</td>' +
-        '<td>' + w.games + '</td><td>' + w.wins + '</td>' +
+        '<td>' + w.games.toLocaleString() + '</td><td>' + w.wins.toLocaleString() + '</td>' +
         '<td class="rate ' + rateClass(w.rate) + '">' + pct(w.wins, w.games) + '</td>' +
         '<td>' + (w.avg || '—') + '</td></tr>';
     }).join('');
@@ -215,9 +217,11 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
 
   document.getElementById('footnote').innerHTML =
     'Every finished game is recorded anonymously (no accounts or usernames), so this is an ' +
-    '<b>aggregate</b> leaderboard of human play across all languages. Data syncs from the live ' +
-    'collector into the repository, and this page rebuilds on each sync. ' +
-    'Compare against the <a href="leaderboard.html" style="color:var(--accent)">LLM leaderboard</a>.';
+    '<b>aggregate</b> leaderboard of human play across all languages. Two sources: <b>live</b> ' +
+    'games from the game page (synced from the collector), and the <b>V\u00e0rdulis corpus</b> ' +
+    '(\u224861k Latvian sessions) from the EMNLP paper. This page rebuilds on each sync and when ' +
+    'the corpus is re-imported. Compare against the ' +
+    '<a href="leaderboard.html" style="color:var(--accent)">LLM leaderboard</a>.';
 })();
 </script>
 </body>

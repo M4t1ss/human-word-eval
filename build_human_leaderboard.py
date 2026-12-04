@@ -10,12 +10,15 @@ Run (also run automatically by the sync workflow after every results sync):
     python3 build_human_leaderboard.py
 """
 import json
+import glob
 import os
 import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "human-results.jsonl")
+# Glob so the archived EMNLP corpus (human-results-emnlp.jsonl) is included
+# alongside the live collector file (human-results.jsonl).
+SRC_GLOB = os.path.join(HERE, "human-results*.jsonl")
 TPL = os.path.join(HERE, "templates", "human-leaderboard.html")
 OUT = os.path.join(HERE, "human-leaderboard.html")
 
@@ -51,26 +54,34 @@ def parse_ts(rec):
 def load():
     rows = []
     skipped = 0
-    with open(SRC, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                r = json.loads(line)
-            except json.JSONDecodeError:
-                skipped += 1
-                continue
-            if not isinstance(r, dict):
-                skipped += 1
-                continue
-            # sanity: must look like a game result
-            if not r.get("lang") or not isinstance(r.get("guess_count"), (int, float)):
-                skipped += 1
-                continue
-            if TEST_PAT.search(str(r.get("target_word", ""))):
-                continue  # drop smoke-test games
-            rows.append(r)
+    files = sorted(glob.glob(SRC_GLOB))
+    if not files:
+        return rows, skipped
+    for src in files:
+        is_paper = os.path.basename(src).startswith("human-results-emnlp")
+        with open(src, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except json.JSONDecodeError:
+                    skipped += 1
+                    continue
+                if not isinstance(r, dict):
+                    skipped += 1
+                    continue
+                # sanity: must look like a game result
+                if not r.get("lang") or not isinstance(r.get("guess_count"), (int, float)):
+                    skipped += 1
+                    continue
+                if TEST_PAT.search(str(r.get("target_word", ""))):
+                    continue  # drop smoke-test games
+                # tag by source file (render-time source of truth; the file's own
+                # "source":"emnlp" marker stays for provenance when read directly)
+                r["source"] = "paper" if is_paper else "live"
+                rows.append(r)
     return rows, skipped
 
 
@@ -150,6 +161,8 @@ def build_data(rows):
     all_days = sorted(parse_ts(r) for r in rows if parse_ts(r))
     return {
         "total": len(rows),
+        "live_total": sum(1 for r in rows if r.get("source") != "paper"),
+        "paper_total": sum(1 for r in rows if r.get("source") == "paper"),
         "langs": out_langs,
         "recent": recent_out,
         "first_day": all_days[0] if all_days else None,
@@ -159,8 +172,8 @@ def build_data(rows):
 
 
 def main():
-    if not os.path.exists(SRC):
-        print(f"error: {SRC} not found", file=sys.stderr)
+    if not glob.glob(SRC_GLOB):
+        print(f"error: no {SRC_GLOB} files found", file=sys.stderr)
         return 1
     rows, skipped = load()
     if not rows:
