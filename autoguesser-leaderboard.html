@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto-Guesser (Dictionary Solver) Leaderboard</title>
+<style>
+/* Same theme system as the LLM + human leaderboards (shared storage key word-game-theme) */
+:root {
+  --bg: #f8fafc; --text: #0f172a; --border: #e2e8f0;
+  --muted: #64748b; --accent: #6366f1; --accent2: #eab308;
+  --card: #ffffff;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f172a; --text: #f8fafc; --border: #334155;
+    --muted: #94a3b8; --accent: #818cf8; --accent2: #f59e0b;
+    --card: #1e293b;
+    color-scheme: dark;
+  }
+}
+body[data-theme="dark"] { --bg: #0f172a; --text: #f8fafc; --border: #334155; --muted: #94a3b8; --accent: #818cf8; --accent2: #f59e0b; --card: #1e293b; }
+body[data-theme="light"] { --bg: #f8fafc; --text: #0f172a; --border: #e2e8f0; --muted: #64748b; --accent: #6366f1; --accent2: #eab308; --card: #ffffff; }
+body { transition: background-color .3s ease, color .3s ease; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--text); padding: 18px; line-height: 1.45; }
+.wrap { max-width: 1000px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+h1 { font-size: 1.4rem; letter-spacing: .03em; text-transform: uppercase; }
+header a { color: var(--text); text-decoration: none; font-weight: 600; font-size: .9rem; border-bottom: 1px dashed var(--border); margin-left: 12px; }
+header a:hover { border-bottom-color: var(--text); }
+.meta { font-size: .78rem; color: var(--muted); margin: 10px 0 16px; }
+h2 { font-size: .9rem; margin: 26px 0 4px; text-transform: uppercase; letter-spacing: .04em; }
+.secnote { font-size: .75rem; color: var(--muted); margin: 0 0 10px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.note { font-size: .75rem; color: var(--muted); margin-top: 8px; }
+.summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 6px; }
+.stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.stat .lbl { font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.stat .val { font-size: 1.5rem; font-weight: 800; margin-top: 2px; }
+.stat .sub { font-size: .72rem; color: var(--muted); }
+@media (max-width: 700px) { .summary { grid-template-columns: repeat(2, 1fr); } }
+table.detail { width: 100%; border-collapse: collapse; font-size: .8rem; }
+table.detail th, table.detail td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+table.detail th:first-child, table.detail td:first-child { text-align: left; }
+table.detail th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: .66rem; letter-spacing: .04em; white-space: nowrap; }
+table.detail tr:hover td { background: rgba(128,128,128,.07); }
+table.detail tr.ja td { background: rgba(234,179,8,.08); }
+.rate { font-weight: 700; }
+.rate.hi { color: #16a34a; } .rate.mid { color: #d97706; } .rate.lo { color: #dc2626; }
+.chart-card { overflow-x: auto; }
+.chart-card svg { display: block; width: 100%; height: auto; min-width: 700px; }
+.chart-card svg text { font-family: 'Helvetica Neue', Arial, sans-serif; }
+.grid-line { stroke: var(--border); stroke-width: 1; }
+.axis-lab { fill: var(--muted); font-size: 11px; }
+.axis-title { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+.clegend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: .72rem; color: var(--muted); }
+.clegend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: baseline; }
+.clegend .ln { display: inline-block; width: 16px; height: 0; border-top: 2px dashed; margin-right: 4px; vertical-align: middle; }
+.tt-mut { color: var(--muted); }
+#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: .74rem; line-height: 1.4; box-shadow: 0 4px 18px rgba(0,0,0,.18); max-width: 300px; opacity: 0; transition: opacity .1s; }
+#tip .tt-title { font-weight: 700; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎲 Auto-Guesser Leaderboard</h1>
+    <span>
+      <a href="index.html">&#127918; Game</a>
+      <a href="leaderboard.html" id="link-llm">&#129302; LLM</a>
+      <a href="human-leaderboard.html">&#128100; Human</a>
+    </span>
+  </header>
+  <div class="meta" id="meta">Loading…</div>
+
+  <div class="summary" id="summary"></div>
+
+  <h2>Auto-guesser vs. LLM vs. human</h2>
+  <div class="secnote" id="mainsec"></div>
+  <div class="card chart-card" id="mainchart"></div>
+  <div class="clegend">
+    <span><span class="sw" style="background:#6366f1"></span>auto-guesser win rate (mean over seeds, whisker = std)</span>
+    <span><span class="ln" style="border-color:#eab308"></span>theoretical ceiling (unique-candidate within the guess limit)</span>
+    <span><span class="sw" style="background:#10b981"></span>best LLM</span>
+    <span><span class="sw" style="background:#f8fafc; border:1px solid var(--muted)"></span>humans (low sample → drawn small, tooltip only)</span>
+  </div>
+
+  <h2>Where wins happen</h2>
+  <div class="secnote" id="distsec"></div>
+  <div class="card chart-card" id="distchart"></div>
+  <div class="clegend"><span><span class="sw" style="background:#6366f1"></span>alphabet languages (6 guesses)</span><span><span class="sw" style="background:#eab308"></span>Japanese 4-mora (8 guesses)</span><span class="tt-mut">% of won games, summed over seeds</span></div>
+
+  <h2>Results by language</h2>
+  <div class="secnote">150 benchmark words per language (50 high / 50 medium / 50 low frequency), replayed <b>100 times</b> with different random seeds. "Win %" is the mean over seeds (std in parentheses; min–max in the tooltip); the valid list is the game's full official list plus all 150 answer words. Japanese (4-mora) uses 8 guesses; the retired 5-kana variant (6 guesses, 303k-word list) is shown for reference.</div>
+  <div class="card" style="overflow-x:auto">
+    <table class="detail" id="table"></table>
+  </div>
+
+  <div class="note" id="footnote"></div>
+</div>
+
+<script>
+(function () {
+  var DATA = {"generated": "2026-12-05T22:01:38+0900", "base_seed": 20261205, "n_seeds": 100, "total_seed_games": 150000, "strategy": "random all-distinct first guess; narrow full valid list by exact multiset feedback; random guess from narrowed list", "note": "valid list = official_words_list + benchmark answer words (merged)", "overall": {"games": 150000, "langs": 10, "win_mean": 74.5, "ident_mean": 80.9, "gap": -6.4}, "langs": [{"key": "wordle", "display": "EN", "n_words": 12953, "n_merged": 0, "n": 150, "n_seeds": 100, "n_turns": 6, "win_rate_mean": 89.99, "win_rate_std": 2.36, "win_rate_min": 83.33, "win_rate_max": 96.67, "ident_rate_mean": 94.49, "ident_rate_std": 1.84, "avg_turns_wins_mean": 4.555, "dist": {"1": 2, "2": 164, "3": 1689, "4": 4597, "5": 4569, "6": 2477}, "per_tier": {"high": 89.6, "medium": 89.8, "low": 90.6}, "best_llm": {"name": "gpt-oss-120b", "rate": 94.6, "n": 149}, "llm_overall": {"rate": 50.5, "n": 1639}, "human": {"games": 26, "rate": 88}, "reference": false}, {"key": "wordle_de", "display": "DE", "n_words": 24778, "n_merged": 0, "n": 150, "n_seeds": 100, "n_turns": 6, "win_rate_mean": 75.24, "win_rate_std": 3.03, "win_rate_min": 66.67, "win_rate_max": 82.0, "ident_rate_mean": 82.85, "ident_rate_std": 2.69, "avg_turns_wins_mean": 4.813, "dist": {"1": 0, "2": 90, "3": 996, "4": 2983, "5": 4078, "6": 3139}, "per_tier": {"high": 71.1, "medium": 74.9, "low": 79.7}, "best_llm": {"name": "gpt-oss-120b", "rate": 84.0, "n": 150}, "llm_overall": {"rate": 32.2, "n": 1650}, "human": {"games": 2, "rate": 100}, "reference": false}, {"key": "wordle_es", "display": "ES", "n_words": 23422, "n_merged": 0, "n": 150, "n_seeds": 100, "n_turns": 6, "win_rate_mean": 76.83, "win_rate_std": 3.12, "win_rate_min": 68.67, "win_rate_max": 83.33, "ident_rate_mean": 84.06, "ident_rate_std": 2.85, "avg_turns_wins_mean": 4.824, "dist": {"1": 1, "2": 102, "3": 990, "4": 3033, "5": 4098, "6": 3300}, "per_tier": {"high": 78.5, "medium": 76.2, "low": 75.8}, "best_llm": {"name": "gpt-oss-120b", "rate": 74.0, "n": 150}, "llm_overall": {"rate": 26.1, "n": 1650}, "human": {"games": 1, "rate": 100}, "reference": false}, {"key": "wordle_et", "display": "ET", "n_words": 17727, "n_merged": 0, "n": 150, "n_seeds": 100, "n_turns": 6, "win_rate_mean": 86.14, "win_rate_std": 2.51, "win_rate_min": 81.33, "win_rate_max": 94.0, "ident_rate_mean": 92.57, "ident_rate_std": 2.01, "avg_turns_wins_mean": 4.723, "dist": {"1": 0, "2": 122, "3": 1243, "4": 3832, "5": 4616, "6": 3108}, "per_tier": {"high": 83.1, "medium": 87.9, "low": 87.4}, "best_llm": {"name": "gpt-oss-120b", "rate": 64.0, "n": 150}, "llm_overall": {"rate": 16.4, "n": 1650}, "human": null, "reference": false}, {"key": "wordle_fr", "display": "FR", "n_words": 19988, "n_merged": 0, "n": 150, "n_seeds": 100, "n_turns": 6, "win_rate_mean": 80.21, "win_rate_std": 3.12, "win_rate_min": 72.0, "win_rate_max": 86.67, "ident_rate_mean": 87.01, "ident_rate_std": 2.44, "avg_turns_wins_mean": 4.769, "dist": {"1": 2, "2": 91, "3": 1135, "4": 3350, "5": 4326, "6": 3128}, "per_tier": {"high": 77.7, "medium": 79.1, "low": 83.9}, "best_llm": {"name": "gpt-oss-120b", "rate": 64.0, "n": 150}, "llm_overall": {"rate": 23.0, "n": 1650}, "human": {"games": 6, "rate": 67}, "reference": false}, {"key": "wordle_ja", "display": "JA(5ka/6g)", "n_words": 302977, "n_merged": 0, "n": 150, "n_seeds": 100, "n_turns": 6, "win_rate_mean": 14.06, "win_rate_std": 2.86, "win_rate_min": 6.67, "win_rate_max": 21.33, "ident_rate_mean": 17.84, "ident_rate_std": 2.97, "avg_turns_wins_mean": 5.335, "dist": {"1": 0, "2": 7, "3": 73, "4": 289, "5": 594, "6": 1146}, "per_tier": {"high": 10.6, "medium": 14.7, "low": 16.8}, "best_llm": null, "llm_overall": null, "human": null, "reference": true}, {"key": "wordle_jam", "display": "JA(4mo/8g)", "n_words": 36950, "n_merged": 0, "n": 150, "n_seeds": 100, "n_turns": 8, "win_rate_mean": 23.65, "win_rate_std": 3.17, "win_rate_min": 16.0, "win_rate_max": 32.67, "ident_rate_mean": 25.95, "ident_rate_std": 3.18, "avg_turns_wins_mean": 6.437, "dist": {"1": 0, "2": 28, "3": 144, "4": 256, "5": 439, "6": 707, "7": 883, "8": 1091}, "per_tier": {"high": 21.2, "medium": 24.5, "low": 25.2}, "best_llm": {"name": "gpt-oss-120b", "rate": 35.2, "n": 128}, "llm_overall": {"rate": 11.1, "n": 1458}, "human": {"games": 35, "rate": 46}, "reference": false}, {"key": "wordle_lt", "display": "LT", "n_words": 17183, "n_merged": 0, "n": 150, "n_seeds": 100, "n_turns": 6, "win_rate_mean": 79.88, "win_rate_std": 2.81, "win_rate_min": 73.33, "win_rate_max": 86.0, "ident_rate_mean": 87.22, "ident_rate_std": 2.37, "avg_turns_wins_mean": 4.81, "dist": {"1": 0, "2": 136, "3": 1037, "4": 3152, "5": 4295, "6": 3362}, "per_tier": {"high": 76.1, "medium": 77.4, "low": 86.1}, "best_llm": {"name": "gpt-oss-120b", "rate": 56.7, "n": 150}, "llm_overall": {"rate": 15.5, "n": 1650}, "human": null, "reference": false}, {"key": "wordle_lv", "display": "LV", "n_words": 22442, "n_merged": 33, "n": 150, "n_seeds": 100, "n_turns": 6, "win_rate_mean": 74.62, "win_rate_std": 3.52, "win_rate_min": 65.33, "win_rate_max": 84.0, "ident_rate_mean": 83.41, "ident_rate_std": 2.62, "avg_turns_wins_mean": 4.882, "dist": {"1": 0, "2": 93, "3": 895, "4": 2733, "5": 3993, "6": 3479}, "per_tier": {"high": 76.6, "medium": 78.0, "low": 69.3}, "best_llm": {"name": "gpt-oss-120b", "rate": 50.0, "n": 150}, "llm_overall": {"rate": 11.6, "n": 1650}, "human": {"games": 61092, "rate": 82}, "reference": false}, {"key": "wordle_pt", "display": "PT", "n_words": 15229, "n_merged": 0, "n": 150, "n_seeds": 100, "n_turns": 6, "win_rate_mean": 84.11, "win_rate_std": 2.65, "win_rate_min": 76.67, "win_rate_max": 91.33, "ident_rate_mean": 90.39, "ident_rate_std": 1.97, "avg_turns_wins_mean": 4.696, "dist": {"1": 1, "2": 118, "3": 1325, "4": 3801, "5": 4399, "6": 2973}, "per_tier": {"high": 84.7, "medium": 83.7, "low": 84.0}, "best_llm": {"name": "gpt-oss-120b", "rate": 71.3, "n": 150}, "llm_overall": {"rate": 29.4, "n": 1650}, "human": {"games": 2, "rate": 50}, "reference": false}]};
+
+  // ---- theme (shared key with the game + other boards) ----
+  function applyTheme(theme) {
+    var t = theme === 'dark' ? 'dark' : 'light';
+    document.body.dataset.theme = t;
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('word-game-theme', t); } catch (e) {}
+  }
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('word-game-theme'); } catch (e) {}
+    if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) saved = 'dark';
+    applyTheme(saved || 'light');
+  })();
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function rateClass(r) { return r >= 60 ? 'hi' : (r >= 35 ? 'mid' : 'lo'); }
+  function tip() {
+    var el = document.getElementById('tip');
+    if (!el) { el = document.createElement('div'); el.id = 'tip'; document.body.appendChild(el); }
+    return el;
+  }
+  function showTip(html, ev) {
+    var el = tip();
+    el.innerHTML = html; el.style.opacity = 1;
+    var x = ev.clientX + 14, y = ev.clientY + 14;
+    var w = el.offsetWidth, h = el.offsetHeight;
+    if (x + w > window.innerWidth - 8) x = ev.clientX - w - 14;
+    if (y + h > window.innerHeight - 8) y = ev.clientY - h - 14;
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+  }
+  function hideTip() { var el = document.getElementById('tip'); if (el) el.style.opacity = 0; }
+
+  // ---------- meta + summary ----------
+  var best = null;
+  DATA.langs.forEach(function (l) { if (l.display.indexOf('JA(5ka') === 0) return; if (!best || l.win_rate_mean > best.win_rate_mean) best = l; });
+  document.getElementById('meta').textContent =
+    'Dictionary-based solver · ' + DATA.n_seeds + ' random seeds × 150 words per language · ' +
+    DATA.total_seed_games.toLocaleString() + ' total games · generated ' + DATA.generated +
+    ' (solver code + data: wordle-bench/dict_solver.py)';
+
+  var overall = DATA.overall;
+  var sum = [
+    ['Seed games', overall.games.toLocaleString(), overall.langs + ' languages × ' + DATA.n_seeds + ' seeds'],
+    ['Best language', best.display, Math.round(best.win_rate_mean) + '% mean win rate'],
+    ['Mean ceiling', overall.ident_mean + '%', 'unique-candidate within limit (mean)'],
+    ['Below ceiling', overall.gap + ' pts', 'random-from-narrowed vs. theoretical max']
+  ];
+  document.getElementById('summary').innerHTML = sum.map(function (s) {
+    return '<div class="stat"><div class="lbl">' + s[0] + '</div><div class="val">' + s[1] + '</div><div class="sub">' + s[2] + '</div></div>';
+  }).join('');
+
+  // ---------- main chart: per-language comparison ----------
+  (function () {
+    var langs = DATA.langs.filter(function (l) { return !l.reference; });
+    var W = 960, H = 430, m = { t: 26, r: 18, b: 64, l: 46 };
+    var iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var maxV = 100;
+    var y = function (v) { return m.t + ih * (1 - v / maxV); };
+    var groupW = iw / langs.length;
+    var svg = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Auto-guesser versus LLM and human win rates by language">'];
+    // gridlines
+    for (var g = 0; g <= 5; g++) {
+      var gy = y(g * 20);
+      svg.push('<line class="grid-line" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + gy + '" y2="' + gy + '"/>');
+      svg.push('<text class="axis-lab" x="' + (m.l - 6) + '" y="' + (gy + 4) + '" text-anchor="end">' + g * 20 + '%</text>');
+    }
+    langs.forEach(function (l, i) {
+      var cx = m.l + groupW * (i + 0.5);
+      var bw = Math.min(34, groupW / 4.2);
+      // auto-guesser bar with std whisker
+      var x0 = cx - bw / 2;
+      var hgt = ih * l.win_rate_mean / maxV;
+      var el = '<rect x="' + x0 + '" y="' + y(l.win_rate_mean) + '" width="' + bw + '" height="' + hgt + '" rx="3" fill="#6366f1"/>';
+      // std whisker (mean ± 1 std)
+      el += '<line x1="' + (cx) + '" x2="' + cx + '" y1="' + y(Math.max(0, l.win_rate_mean - l.win_rate_std)) + '" y2="' + y(Math.min(100, l.win_rate_mean + l.win_rate_std)) + '" stroke="#0f172a" stroke-opacity=".55" stroke-width="1.5"/>';
+      el += '<circle cx="' + cx + '" cy="' + y(l.win_rate_mean) + '" r="2" fill="#0f172a" fill-opacity=".55"/>';
+      // ceiling marker (dashed diamond)
+      var cy = y(l.ident_rate_mean);
+      el += '<path d="M ' + cx + ' ' + (cy - 7) + ' L ' + (cx + 7) + ' ' + cy + ' L ' + cx + ' ' + (cy + 7) + ' L ' + (cx - 7) + ' ' + cy + ' Z" fill="none" stroke="#eab308" stroke-width="2"/>';
+      // best LLM dot
+      if (l.best_llm) {
+        el += '<rect x="' + (cx - 5) + '" y="' + (y(l.best_llm.rate) - 5) + '" width="10" height="10" rx="2" fill="#10b981"/>';
+      }
+      // human marker (small, hollow — tiny samples)
+      if (l.human && l.human.games > 0) {
+        el += '<circle cx="' + (cx + (groupW / 2 - 14)) + '" cy="' + y(l.human.rate) + '" r="4" fill="none" stroke="#94a3b8" stroke-width="2"/>';
+      }
+      // hover zone
+      el += '<rect x="' + (cx - groupW / 2) + '" y="' + m.t + '" width="' + groupW + '" height="' + ih + '" fill="transparent" data-i="' + i + '" class="hz"/>';
+      svg.push(el);
+      // x labels (two lines: name + word count)
+      var ly = H - m.b + 16;
+      svg.push('<text class="axis-lab" x="' + cx + '" y="' + ly + '" text-anchor="middle" font-weight="700">' + esc(l.display) + '</text>');
+      svg.push('<text class="axis-lab" x="' + cx + '" y="' + (ly + 13) + '" text-anchor="middle" opacity=".7">' + l.n_words.toLocaleString() + ' words</text>');
+    });
+    svg.push('<text class="axis-title" x="' + (m.l + iw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">LANGUAGE (valid-word list size)</text>');
+    svg.push('</svg>');
+    var host = document.getElementById('mainchart');
+    host.innerHTML = svg.join('');
+    host.querySelectorAll('.hz').forEach(function (r) {
+      r.addEventListener('mousemove', function (ev) {
+        var l = langs[+r.getAttribute('data-i')];
+        var t = '<div class="tt-title">' + esc(l.display) + '</div>' +
+          '<b>Auto-guesser:</b> ' + l.win_rate_mean.toFixed(1) + '% ± ' + l.win_rate_std.toFixed(1) +
+          ' (min ' + Math.round(l.win_rate_min) + ' – max ' + Math.round(l.win_rate_max) + ')<br>' +
+          'avg ' + l.avg_turns_wins_mean.toFixed(2) + ' guesses on wins<br>' +
+          '<b>Ceiling:</b> ' + l.ident_rate_mean.toFixed(1) + '% (±' + l.ident_rate_std.toFixed(1) + ')<br>' +
+          '<b>Best LLM:</b> ' + (l.best_llm ? esc(l.best_llm.name) + ' ' + l.best_llm.rate + '% (' + l.best_llm.n.toLocaleString() + ' games)' : '—') +
+          '<br><b>LLM overall:</b> ' + (l.llm_overall ? l.llm_overall.rate + '% (' + l.llm_overall.n.toLocaleString() + ' games)' : '—') +
+          '<br><b>Humans:</b> ' + (l.human ? l.human.games + ' games, ' + l.human.rate + '%' : 'no games yet') +
+          (l.n_merged ? '<br><span class="tt-mut">' + l.n_merged + ' answer words merged into the valid list</span>' : '');
+        showTip(t, ev);
+      });
+      r.addEventListener('mouseleave', hideTip);
+    });
+    document.getElementById('mainsec').textContent =
+      'Auto-guesser: random all-distinct-letter first guess, then narrow the full valid list with the game\'s exact feedback and guess randomly from the remainder. ' +
+      'Bars = mean win rate over ' + DATA.n_seeds + ' seeds (whisker = std). Yellow diamonds = the theoretical ceiling for this strategy family (games where the answer becomes the unique candidate within the guess limit). ' +
+      'Green squares = the best LLM in that language (its rate over all benchmark games). Hollow circles = human play so far (very small samples outside Latvian — read as a direction, not a result).';
+  })();
+
+  // ---------- guess distribution chart ----------
+  (function () {
+    var alpha = DATA.langs.filter(function (l) { return l.n_turns === 6; });
+    var ja = DATA.langs.filter(function (l) { return l.n_turns === 8; });
+    var W = 960, H = 300, m = { t: 20, r: 18, b: 40, l: 46 };
+    var iw = W - m.l - m.r, ih = H - m.t - m.b;
+    function panel(rows, x0, w, turns, color) {
+      // Each row is a stacked proportion bar: cell width = share of that language's wins,
+      // so every row spans the same inner width and nothing overflows the viewBox.
+      var innerW = w - 30;
+      var out = [];
+      var n = rows.length;
+      var top = m.t + 18;
+      var bh = Math.min(16, (ih - 34) / n - 4);
+      rows.forEach(function (r, i) {
+        var by = top + (ih - 34 - bh) * (n === 1 ? 0.5 : i / (n - 1));
+        var tot = 0; for (var k0 = 1; k0 <= turns; k0++) tot += r.dist[k0] || 0;
+        if (tot <= 0) return;
+        out.push('<text class="axis-lab" x="' + (x0 - 6) + '" y="' + (by + bh / 2 + 4) + '" text-anchor="end" font-weight="600">' + esc(r.display) + '</text>');
+        var x = x0;
+        for (var k = 1; k <= turns; k++) {
+          var v = r.dist[k] || 0;
+          var bw = v / tot * innerW;
+          if (bw > 0.5) {
+            out.push('<rect x="' + x + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="' + color + '" opacity="' + (0.4 + 0.6 * (v / Math.max(1, tot / turns))) + '"/>');
+            if (bw >= 14) out.push('<text class="axis-lab" x="' + (x + bw / 2) + '" y="' + (by + bh / 2 + 3.5) + '" text-anchor="middle" fill="#ffffff" opacity=".9">' + k + '</text>');
+          }
+          x += bw;
+        }
+      });
+      out.push('<text class="axis-title" x="' + (x0 + innerW / 2) + '" y="' + (H - 8) + '" text-anchor="middle">guess number (of ' + turns + ') — each bar = share of that language\'s wins</text>');
+      return out.join('');
+    }
+    var svg = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Distribution of winning guess number">'];
+    svg.push(panel(alpha, m.l + (iw * 0.62), iw * 0.36, 6, '#6366f1'));
+    svg.push(panel(ja, m.l, iw * 0.58, 8, '#eab308'));
+    svg.push('<text class="axis-title" x="' + (m.l + iw * 0.62 + iw * 0.18) + '" y="' + 12 + '" text-anchor="middle" opacity=".8">6-GUESS LANGUAGES</text>');
+    svg.push('<text class="axis-title" x="' + (m.l + iw * 0.29) + '" y="' + 12 + '" text-anchor="middle" opacity=".8">JAPANESE 4-MORA (8 GUESSES)</text>');
+    svg.push('</svg>');
+    document.getElementById('distchart').innerHTML = svg.join('');
+    document.getElementById('distsec').textContent =
+      'Share of won games that ended on each guess, summed over all seeds (each bar normalises by that language\'s total wins). The 6-guess languages peak at guess 4–5; Japanese 4-mora keeps spending its 8-guess budget (≈1/3 of its wins land on guess 7–8).';
+  })();
+
+  // ---------- table ----------
+  (function () {
+    var rows = DATA.langs.slice().sort(function (a, b) {
+      var ar = a.reference ? 1 : 0, br = b.reference ? 1 : 0;
+      if (ar !== br) return ar - br;
+      return b.win_rate_mean - a.win_rate_mean;
+    });
+    var h = '<tr><th>Language</th><th>Valid words</th><th>Games</th><th>Seeds</th><th>Win % (std)</th><th>Range (min–max)</th><th>Ceiling % (std)</th><th>Avg guesses (wins)</th><th>High</th><th>Medium</th><th>Low</th><th>Best LLM</th></tr>';
+    rows.forEach(function (l) {
+      var cls = l.display.indexOf('JA(5ka') === 0 ? ' class="ja"' : (l.n_turns === 8 ? ' class="ja"' : '');
+      h += '<tr' + cls + '><td>' + esc(l.display) + (l.reference ? ' <span class="tt-mut">(retired)</span>' : '') + '</td>' +
+        '<td>' + l.n_words.toLocaleString() + (l.n_merged ? ' <span class="tt-mut">(+ ' + l.n_merged + ')</span>' : '') + '</td>' +
+        '<td>' + l.n + '</td><td>' + l.n_seeds + '</td>' +
+        '<td class="rate ' + rateClass(l.win_rate_mean) + '">' + l.win_rate_mean.toFixed(1) + ' (' + l.win_rate_std.toFixed(1) + ')</td>' +
+        '<td class="tt-mut">' + Math.round(l.win_rate_min) + '–' + Math.round(l.win_rate_max) + '</td>' +
+        '<td>' + l.ident_rate_mean.toFixed(1) + ' (' + l.ident_rate_std.toFixed(1) + ')</td>' +
+        '<td>' + l.avg_turns_wins_mean.toFixed(2) + '</td>' +
+        '<td>' + l.per_tier.high.toFixed(0) + '%</td><td>' + l.per_tier.medium.toFixed(0) + '%</td><td>' + l.per_tier.low.toFixed(0) + '%</td>' +
+        '<td class="tt-mut">' + (l.best_llm ? esc(l.best_llm.name) + ' ' + l.best_llm.rate + '%' : '—') + '</td></tr>';
+    });
+    document.getElementById('table').innerHTML = h;
+  })();
+
+  document.getElementById('footnote').innerHTML =
+    'The auto-guesser is a <b>reference agent, not a competitor</b>: it knows the full valid word list and can only ever guess valid words, so it bounds what any dictionary-based strategy can achieve with ' +
+    DATA.n_seeds + '-seed averaging. Its ceiling (unique-candidate fraction) is an upper bound even for an <i>optimal</i> dictionary solver — no legal play can win a game whose answer is not yet the unique candidate when the last guess comes due. ' +
+    'Results are reproducible from <code>wordle-bench/dict_solver.py</code> (base seed ' + DATA.base_seed + '); the feedback engine was verified against each game variant\'s own validator before any game was counted.';
+})();
+</script>
+</body>
+</html>
