@@ -81,8 +81,9 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
   <div class="secnote" id="mainsec"></div>
   <div class="card chart-card" id="mainchart"></div>
   <div class="clegend">
-    <span><span class="sw" style="background:#6366f1"></span>auto-guesser win rate (mean over seeds, whisker = std)</span>
-    <span><span class="ln" style="border-color:#eab308"></span>theoretical ceiling (unique-candidate within the guess limit)</span>
+    <span><span class="sw" style="background:#6366f1"></span>auto-guesser, random-from-narrowed (mean over seeds, whisker = std)</span>
+    <span><span class="sw" style="background:#f59e0b"></span>auto-guesser, info-front (coverage probes, then commit)</span>
+    <span><span class="ln" style="border-color:#eab308"></span>ceiling: answer unique at final-guess time under info-front play</span>
     <span><span class="sw" style="background:#10b981"></span>best LLM</span>
     <span><span class="sw" style="background:#f8fafc; border:1px solid var(--muted)"></span>humans (low sample → drawn small, tooltip only)</span>
   </div>
@@ -93,7 +94,7 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
   <div class="clegend"><span><span class="sw" style="background:#6366f1"></span>alphabet languages (6 guesses)</span><span><span class="sw" style="background:#eab308"></span>Japanese 4-mora (8 guesses)</span><span class="tt-mut">% of won games, summed over seeds</span></div>
 
   <h2>Results by language</h2>
-  <div class="secnote">150 benchmark words per language (50 high / 50 medium / 50 low frequency), replayed <b>100 times</b> with different random seeds. "Win %" is the mean over seeds (std in parentheses; min–max in the tooltip); the valid list is the game's full official list plus all 150 answer words. Japanese (4-mora) uses 8 guesses; the retired 5-kana variant (6 guesses, 303k-word list) is shown for reference.</div>
+  <div class="secnote">150 benchmark words per language (50 high / 50 medium / 50 low frequency), replayed <b>100 times</b> with different random seeds. "Win %" is the mean over seeds (std in parentheses; min–max in the tooltip); the valid list is the game's full official list plus all 150 answer words. Japanese (4-mora) uses 8 guesses.</div>
   <div class="card" style="overflow-x:auto">
     <table class="detail" id="table"></table>
   </div>
@@ -141,16 +142,16 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
   var best = null;
   DATA.langs.forEach(function (l) { if (l.display.indexOf('JA(5ka') === 0) return; if (!best || l.win_rate_mean > best.win_rate_mean) best = l; });
   document.getElementById('meta').textContent =
-    'Dictionary-based solver · ' + DATA.n_seeds + ' random seeds × 150 words per language · ' +
-    DATA.total_seed_games.toLocaleString() + ' total games · generated ' + DATA.generated +
+    'Dictionary-based solver · ' + (DATA.has_info ? '2 strategies × ' : '') + DATA.n_seeds + ' seeds × 150 words per language · ' +
+    (DATA.total_seed_games * (DATA.has_info ? 2 : 1)).toLocaleString() + ' total games · generated ' + DATA.generated +
     ' (solver code + data: wordle-bench/dict_solver.py)';
 
   var overall = DATA.overall;
   var sum = [
-    ['Seed games', overall.games.toLocaleString(), overall.langs + ' languages × ' + DATA.n_seeds + ' seeds'],
+    ['Seed games', (overall.games * (DATA.has_info ? 2 : 1)).toLocaleString(), overall.langs + ' languages × ' + DATA.n_seeds + ' seeds × ' + (DATA.has_info ? '2 strategies' : '1 strategy')],
     ['Best language', best.display, Math.round(best.win_rate_mean) + '% mean win rate'],
-    ['Mean ceiling', overall.ident_mean + '%', 'unique-candidate within limit (mean)'],
-    ['Below ceiling', overall.gap + ' pts', 'random-from-narrowed vs. theoretical max']
+    ['Mean ceiling', overall.ident_mean + '%', 'answer unique by final guess (mean, random play)'],
+    (DATA.has_info ? ['Info-front mean', overall.info_win_mean + '%', 'coverage-probe strategy (mean)'] : ['Below ceiling', overall.gap + ' pts', 'random vs. theoretical max'])
   ];
   document.getElementById('summary').innerHTML = sum.map(function (s) {
     return '<div class="stat"><div class="lbl">' + s[0] + '</div><div class="val">' + s[1] + '</div><div class="sub">' + s[2] + '</div></div>';
@@ -174,15 +175,24 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
     langs.forEach(function (l, i) {
       var cx = m.l + groupW * (i + 0.5);
       var bw = Math.min(34, groupW / 4.2);
-      // auto-guesser bar with std whisker
-      var x0 = cx - bw / 2;
+      // auto-guesser: two side-by-side bars (random + info-front), std whiskers
+      var bw2 = bw / 2;
+      var x0 = cx - bw / 2 - 1;
       var hgt = ih * l.win_rate_mean / maxV;
-      var el = '<rect x="' + x0 + '" y="' + y(l.win_rate_mean) + '" width="' + bw + '" height="' + hgt + '" rx="3" fill="#6366f1"/>';
-      // std whisker (mean ± 1 std)
-      el += '<line x1="' + (cx) + '" x2="' + cx + '" y1="' + y(Math.max(0, l.win_rate_mean - l.win_rate_std)) + '" y2="' + y(Math.min(100, l.win_rate_mean + l.win_rate_std)) + '" stroke="#0f172a" stroke-opacity=".55" stroke-width="1.5"/>';
-      el += '<circle cx="' + cx + '" cy="' + y(l.win_rate_mean) + '" r="2" fill="#0f172a" fill-opacity=".55"/>';
-      // ceiling marker (dashed diamond)
-      var cy = y(l.ident_rate_mean);
+      var el = '<rect x="' + x0 + '" y="' + y(l.win_rate_mean) + '" width="' + bw2 + '" height="' + hgt + '" rx="3" fill="#6366f1"/>';
+      var c1 = x0 + bw2 / 2;
+      el += '<line x1="' + c1 + '" x2="' + c1 + '" y1="' + y(Math.max(0, l.win_rate_mean - l.win_rate_std)) + '" y2="' + y(Math.min(100, l.win_rate_mean + l.win_rate_std)) + '" stroke="#0f172a" stroke-opacity=".55" stroke-width="1.5"/>';
+      if (l.info) {
+        var x1 = cx + 1;
+        var hgt2 = ih * l.info.win_rate_mean / maxV;
+        el += '<rect x="' + x1 + '" y="' + y(l.info.win_rate_mean) + '" width="' + bw2 + '" height="' + hgt2 + '" rx="3" fill="#f59e0b"/>';
+        var c2 = x1 + bw2 / 2;
+        el += '<line x1="' + c2 + '" x2="' + c2 + '" y1="' + y(Math.max(0, l.info.win_rate_mean - l.info.win_rate_std)) + '" y2="' + y(Math.min(100, l.info.win_rate_mean + l.info.win_rate_std)) + '" stroke="#0f172a" stroke-opacity=".55" stroke-width="1.5"/>';
+      }
+      // ceiling marker (dashed diamond): fraction of games whose answer is
+      // unique at final-guess time under info-front play
+      var ceilVal = (l.info ? l.info.ident_rate_mean : l.ident_rate_mean);
+      var cy = y(ceilVal);
       el += '<path d="M ' + cx + ' ' + (cy - 7) + ' L ' + (cx + 7) + ' ' + cy + ' L ' + cx + ' ' + (cy + 7) + ' L ' + (cx - 7) + ' ' + cy + ' Z" fill="none" stroke="#eab308" stroke-width="2"/>';
       // best LLM dot
       if (l.best_llm) {
@@ -208,10 +218,12 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
       r.addEventListener('mousemove', function (ev) {
         var l = langs[+r.getAttribute('data-i')];
         var t = '<div class="tt-title">' + esc(l.display) + '</div>' +
-          '<b>Auto-guesser:</b> ' + l.win_rate_mean.toFixed(1) + '% ± ' + l.win_rate_std.toFixed(1) +
-          ' (min ' + Math.round(l.win_rate_min) + ' – max ' + Math.round(l.win_rate_max) + ')<br>' +
-          'avg ' + l.avg_turns_wins_mean.toFixed(2) + ' guesses on wins<br>' +
-          '<b>Ceiling:</b> ' + l.ident_rate_mean.toFixed(1) + '% (±' + l.ident_rate_std.toFixed(1) + ')<br>' +
+          '<b>Random-from-narrowed:</b> ' + l.win_rate_mean.toFixed(1) + '% ± ' + l.win_rate_std.toFixed(1) +
+          ' (min ' + Math.round(l.win_rate_min) + ' – max ' + Math.round(l.win_rate_max) + '), avg ' + l.avg_turns_wins_mean.toFixed(2) + ' guesses on wins<br>' +
+          (l.info ? '<b>Info-front:</b> ' + l.info.win_rate_mean.toFixed(1) + '% ± ' + l.info.win_rate_std.toFixed(1) +
+            ' (min ' + Math.round(l.info.win_rate_min) + ' – max ' + Math.round(l.info.win_rate_max) + '), avg ' + l.info.avg_turns_wins_mean.toFixed(2) + ' guesses<br>' : '') +
+          '<b>Ceiling (info play):</b> ' + (l.info ? l.info.ident_rate_mean : l.ident_rate_mean).toFixed(1) + '%' +
+          (l.info ? ' · ceiling (random play): ' + l.ident_rate_mean.toFixed(1) + '% (±' + l.ident_rate_std.toFixed(1) + ')' : '') + '<br>' +
           '<b>Best LLM:</b> ' + (l.best_llm ? esc(l.best_llm.name) + ' ' + l.best_llm.rate + '% (' + l.best_llm.n.toLocaleString() + ' games)' : '—') +
           '<br><b>LLM overall:</b> ' + (l.llm_overall ? l.llm_overall.rate + '% (' + l.llm_overall.n.toLocaleString() + ' games)' : '—') +
           '<br><b>Humans:</b> ' + (l.human ? l.human.games + ' games, ' + l.human.rate + '%' : 'no games yet') +
@@ -221,8 +233,8 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
       r.addEventListener('mouseleave', hideTip);
     });
     document.getElementById('mainsec').textContent =
-      'Auto-guesser: random all-distinct-letter first guess, then narrow the full valid list with the game\'s exact feedback and guess randomly from the remainder. ' +
-      'Bars = mean win rate over ' + DATA.n_seeds + ' seeds (whisker = std). Yellow diamonds = the theoretical ceiling for this strategy family (games where the answer becomes the unique candidate within the guess limit). ' +
+      'Two auto-guessers are shown: <b>random-from-narrowed</b> (purple) picks a random all-distinct-letter first guess, then narrows the full valid list with the game\'s exact feedback and guesses randomly from the remainder; <b>info-front</b> (orange) plays the candidate that covers the most still-relevant clue letters while the candidate set is large, then commits to candidates once it is small enough that playing them in order must win within the remaining budget. ' +
+      'Bars = mean win rate over ' + DATA.n_seeds + ' seeds (whisker = std; the info-front strategy is deterministic, so its whiskers are zero). Yellow diamonds = the ceiling under info-front play: the fraction of games whose answer is the unique candidate at final-guess time — a solver that always picked the answer out of the survivor set would win exactly those. ' +
       'Green squares = the best LLM in that language (its rate over all benchmark games). Hollow circles = human play so far (very small samples outside Latvian — read as a direction, not a result).';
   })();
 
@@ -277,16 +289,16 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
       if (ar !== br) return ar - br;
       return b.win_rate_mean - a.win_rate_mean;
     });
-    var h = '<tr><th>Language</th><th>Valid words</th><th>Games</th><th>Seeds</th><th>Win % (std)</th><th>Range (min–max)</th><th>Ceiling % (std)</th><th>Avg guesses (wins)</th><th>High</th><th>Medium</th><th>Low</th><th>Best LLM</th></tr>';
+    var h = '<tr><th>Language</th><th>Valid words</th><th>Games</th><th>Seeds</th><th>Random win % (std)</th><th>Info-front win % (std)</th><th>Ceiling % (std)</th><th>Avg guesses (R / I)</th><th>High</th><th>Medium</th><th>Low</th><th>Best LLM</th></tr>';
     rows.forEach(function (l) {
-      var cls = l.display.indexOf('JA(5ka') === 0 ? ' class="ja"' : (l.n_turns === 8 ? ' class="ja"' : '');
+      var cls = l.n_turns === 8 ? ' class="ja"' : '';
       h += '<tr' + cls + '><td>' + esc(l.display) + (l.reference ? ' <span class="tt-mut">(retired)</span>' : '') + '</td>' +
         '<td>' + l.n_words.toLocaleString() + (l.n_merged ? ' <span class="tt-mut">(+ ' + l.n_merged + ')</span>' : '') + '</td>' +
         '<td>' + l.n + '</td><td>' + l.n_seeds + '</td>' +
         '<td class="rate ' + rateClass(l.win_rate_mean) + '">' + l.win_rate_mean.toFixed(1) + ' (' + l.win_rate_std.toFixed(1) + ')</td>' +
-        '<td class="tt-mut">' + Math.round(l.win_rate_min) + '–' + Math.round(l.win_rate_max) + '</td>' +
+        (l.info ? '<td class="rate ' + rateClass(l.info.win_rate_mean) + '">' + l.info.win_rate_mean.toFixed(1) + ' (' + l.info.win_rate_std.toFixed(1) + ')</td>' : '<td class="tt-mut">—</td>') +
         '<td>' + l.ident_rate_mean.toFixed(1) + ' (' + l.ident_rate_std.toFixed(1) + ')</td>' +
-        '<td>' + l.avg_turns_wins_mean.toFixed(2) + '</td>' +
+        '<td>' + l.avg_turns_wins_mean.toFixed(2) + (l.info ? ' / ' + l.info.avg_turns_wins_mean.toFixed(2) : ' / —') + '</td>' +
         '<td>' + l.per_tier.high.toFixed(0) + '%</td><td>' + l.per_tier.medium.toFixed(0) + '%</td><td>' + l.per_tier.low.toFixed(0) + '%</td>' +
         '<td class="tt-mut">' + (l.best_llm ? esc(l.best_llm.name) + ' ' + l.best_llm.rate + '%' : '—') + '</td></tr>';
     });
@@ -294,8 +306,8 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
   })();
 
   document.getElementById('footnote').innerHTML =
-    'The auto-guesser is a <b>reference agent, not a competitor</b>: it knows the full valid word list and can only ever guess valid words, so it bounds what any dictionary-based strategy can achieve with ' +
-    DATA.n_seeds + '-seed averaging. Its ceiling (unique-candidate fraction) is an upper bound even for an <i>optimal</i> dictionary solver — no legal play can win a game whose answer is not yet the unique candidate when the last guess comes due. ' +
+    'Both auto-guessers are <b>reference agents, not competitors</b>: they know the full valid word list and can only ever guess valid words, so they bound what any dictionary-based strategy can achieve with ' +
+    DATA.n_seeds + '-seed averaging. The ceiling is measured under each strategy\'s own play: no strategy can win a game whose answer is not the unique survivor when its last guess comes due, so the gap between a strategy\'s win rate and its ceiling is exactly the cost of its final picks (an always-right picker would win exactly the ceiling games). ' +
     'Results are reproducible from <code>wordle-bench/dict_solver.py</code> (base seed ' + DATA.base_seed + '); the feedback engine was verified against each game variant\'s own validator before any game was counted.';
 })();
 </script>

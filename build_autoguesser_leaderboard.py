@@ -79,6 +79,11 @@ def main():
         return 1
     sol = json.load(open(SRC, encoding="utf-8"))
     summary = sol["summary"]
+    # optional second strategy (info-front) results, merged per language
+    info_src = os.path.join(WB, "dict_solver_results_info.json")
+    info_summary = {}
+    if os.path.exists(info_src):
+        info_summary = json.load(open(info_src, encoding="utf-8"))["summary"]
     llm_ctx = load_llm_context()
     human_ctx = load_human_context()
 
@@ -96,9 +101,13 @@ def main():
         if ref.get("overall"):
             llm_overall = {"rate": ref["overall"]["rate"], "n": ref["overall"]["n"]}
         human = human_ctx.get(lg)
-        reference = s["display"].startswith("JA(5ka")
+        # retired/reference variants (e.g. the old 5-kana Japanese) are excluded
+        if "5ka" in s["display"]:
+            continue
         # guess distribution: counts of wins per guess over all seeds
-        dist = {str(k): v for k, v in s.get("dist", {}).items()}
+        dist = {str(k): vv for k, vv in s.get("dist", {}).items()}
+        # merge the info-front strategy if we have results for this variant
+        si = info_summary.get(v)
         entry = {
             "key": v,
             "display": s["display"],
@@ -120,13 +129,23 @@ def main():
             "best_llm": best_llm,
             "llm_overall": llm_overall,
             "human": human,
-            "reference": reference,
         }
+        if si:
+            entry["info"] = {
+                "win_rate_mean": round(si["win_rate_mean"], 2),
+                "win_rate_std": round(si["win_rate_std"], 2),
+                "win_rate_min": round(si["win_rate_min"], 2),
+                "win_rate_max": round(si["win_rate_max"], 2),
+                "ident_rate_mean": round(si["ident_rate_mean"], 2),
+                "ident_rate_std": round(si["ident_rate_std"], 2),
+                "avg_turns_wins_mean": round(si["avg_turns_wins_mean"], 3),
+                "per_tier": {t: round(si["per_tier_mean"][t]["win_rate_mean"], 1)
+                              for t in ("high", "medium", "low")},
+            }
         langs.append(entry)
         tot_games += s["n"] * s["n_seeds"]
-        if not reference:
-            idents.append(s["ident_rate_mean"])
-            wins.append(s["win_rate_mean"])
+        idents.append(s["ident_rate_mean"])
+        wins.append(s["win_rate_mean"])
 
     overall = {
         "games": tot_games,
@@ -135,12 +154,17 @@ def main():
         "ident_mean": round(sum(idents) / max(1, len(idents)), 1),
         "gap": round(sum(wins) / max(1, len(wins)) - sum(idents) / max(1, len(idents)), 1),
     }
+    info_present = any(l.get("info") for l in langs)
+    if info_present:
+        iw = [l["info"]["win_rate_mean"] for l in langs if l.get("info")]
+        overall["info_win_mean"] = round(sum(iw) / max(1, len(iw)), 1)
     data = {
         "generated": sol.get("generated", ""),
         "base_seed": sol.get("base_seed"),
         "n_seeds": sol.get("n_seeds"),
         "total_seed_games": tot_games,
         "strategy": sol.get("strategy", ""),
+        "has_info": info_present,
         "note": sol.get("note", ""),
         "overall": overall,
         "langs": langs,
