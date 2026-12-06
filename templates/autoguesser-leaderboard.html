@@ -198,9 +198,10 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
       if (l.best_llm) {
         el += '<rect x="' + (cx - 5) + '" y="' + (y(l.best_llm.rate) - 5) + '" width="10" height="10" rx="2" fill="#10b981"/>';
       }
-      // human marker (small, hollow — tiny samples)
+      // human marker (small, hollow — tiny samples); centred on the language group
+      // like the bars, ceiling diamond and LLM square
       if (l.human && l.human.games > 0) {
-        el += '<circle cx="' + (cx + (groupW / 2 - 14)) + '" cy="' + y(l.human.rate) + '" r="4" fill="none" stroke="#94a3b8" stroke-width="2"/>';
+        el += '<circle cx="' + cx + '" cy="' + y(l.human.rate) + '" r="4" fill="none" stroke="#94a3b8" stroke-width="2"/>';
       }
       // hover zone
       el += '<rect x="' + (cx - groupW / 2) + '" y="' + m.t + '" width="' + groupW + '" height="' + ih + '" fill="transparent" data-i="' + i + '" class="hz"/>';
