@@ -289,12 +289,11 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
       if (ar !== br) return ar - br;
       return b.win_rate_mean - a.win_rate_mean;
     });
-    var h = '<tr><th>Language</th><th>Valid words</th><th>Games</th><th>Seeds</th><th>Random win % (std)</th><th>Info-front win % (std)</th><th>Ceiling % (std)</th><th>Avg guesses (R / I)</th><th>High</th><th>Medium</th><th>Low</th><th>Best LLM</th></tr>';
+    var h = '<tr><th>Language</th><th>Valid words</th><th>Random win % (std)</th><th>Info-front win % (std)</th><th>Ceiling % (std)</th><th>Avg guesses (R / I)</th><th>High</th><th>Medium</th><th>Low</th><th>Best LLM</th></tr>';
     rows.forEach(function (l) {
       var cls = l.n_turns === 8 ? ' class="ja"' : '';
       h += '<tr' + cls + '><td>' + esc(l.display) + (l.reference ? ' <span class="tt-mut">(retired)</span>' : '') + '</td>' +
         '<td>' + l.n_words.toLocaleString() + '</td>' +
-        '<td>' + l.n + '</td><td>' + l.n_seeds + '</td>' +
         '<td class="rate ' + rateClass(l.win_rate_mean) + '">' + l.win_rate_mean.toFixed(1) + ' (' + l.win_rate_std.toFixed(1) + ')</td>' +
         (l.info ? '<td class="rate ' + rateClass(l.info.win_rate_mean) + '">' + l.info.win_rate_mean.toFixed(1) + ' (' + l.info.win_rate_std.toFixed(1) + ')</td>' : '<td class="tt-mut">—</td>') +
         '<td>' + l.ident_rate_mean.toFixed(1) + ' (' + l.ident_rate_std.toFixed(1) + ')</td>' +
