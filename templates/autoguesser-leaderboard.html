@@ -232,7 +232,7 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
       });
       r.addEventListener('mouseleave', hideTip);
     });
-    document.getElementById('mainsec').textContent =
+    document.getElementById('mainsec').innerHTML =
       'Two auto-guessers are shown: <b>random-from-narrowed</b> (purple) picks a random all-distinct-letter first guess, then narrows the full valid list with the game\'s exact feedback and guesses randomly from the remainder; <b>info-front</b> (orange) plays the candidate that covers the most still-relevant clue letters while the candidate set is large, then commits to candidates once it is small enough that playing them in order must win within the remaining budget. ' +
       'Bars = mean win rate over ' + DATA.n_seeds + ' seeds (whisker = std; the info-front strategy is deterministic, so its whiskers are zero). Yellow diamonds = the ceiling under info-front play: the fraction of games whose answer is the unique candidate at final-guess time — a solver that always picked the answer out of the survivor set would win exactly those. ' +
       'Green squares = the best LLM in that language (its rate over all benchmark games). Hollow circles = human play so far (very small samples outside Latvian — read as a direction, not a result).';
