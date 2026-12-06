@@ -132,6 +132,10 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
     <table class="detail" id="langtable"></table>
   </div>
 
+  <h2>Play style: info-gain vs. clue-following</h2>
+  <div class="secnote">Human games are replayed through the <b>exact game engine</b> to track each player&rsquo;s live candidate set. A guess is a <b>commit</b> if it is a word still consistent with all feedback so far (the player is playing a word the clues allow); anything else is an <b>information probe</b>. <b style="color:#22c55e">Follows clues</b> = commits early <i>and</i> late; <b style="color:#38bdf8">info-gain front</b> = probes first, commits when a winner appears; <b style="color:#fb7185">flails</b> = rarely commits. <span class="tt-mut">Only live sessions record guess sequences &mdash; the &asymp;61k-game EMNLP corpus does not &mdash; so per-language samples are small (n in the table; &lt;10 = indicative only).</span></div>
+  <div class="card" style="overflow-x:auto"><table class="detail" id="playstyle"></table></div>
+
   <h2>Recently recorded games</h2>
   <div class="secnote">Latest 30 finished games (newest first).</div>
   <div class="card"><ul class="feed" id="feed"></ul></div>
@@ -300,6 +304,48 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
     t.style.top = top + 'px';
   }
   function tipHide() { document.getElementById('tip').style.opacity = '0'; }
+
+
+  function renderPlaystyle() {
+    var el = document.getElementById('playstyle');
+    var ps = DATA.playstyle;
+    if (!el) return;
+    if (!ps || !ps.by_lang) { el.innerHTML = '<tr><td colspan="8" style="color:var(--muted)">Play-style data unavailable (no recorded guess sequences).</td></tr>'; return; }
+    var LABELS = {
+      'follows clues':   { color:'#22c55e', txt:'follows clues' },
+      'info-gain front': { color:'#38bdf8', txt:'info-gain front' },
+      'flails':          { color:'#fb7185', txt:'flails' },
+      'mixed':           { color:'#f59e0b', txt:'mixed' },
+      'n/a':             { color:'#64748b', txt:'n/a' }
+    };
+    var flagOf = {};
+    DATA.langs.forEach(function (l) { flagOf[l.name] = l.flag; });
+    var names = Object.keys(ps.by_lang).sort(function (a, b) { return (ps.by_lang[b].n_sessions||0) - (ps.by_lang[a].n_sessions||0); });
+    var maxT = 0; names.forEach(function (n) { maxT = Math.max(maxT, (ps.by_lang[n].commit_by_turn||[]).length); });
+    var rows = names.map(function (n) {
+      var a = ps.by_lang[n];
+      var L = LABELS[a.label] || LABELS['n/a'];
+      var ct = a.commit_by_turn || [];
+      // mini sparkline of commit% per turn
+      var sw = 120, sh = 26, sstep = sw / Math.max(1, ct.length - 1);
+      var bars = ct.map(function (v, i) {
+        if (v == null) return '';
+        var h = Math.max(2, (v / 100) * (sh - 4));
+        return '<rect x="' + (i * sstep).toFixed(1) + '" y="' + (sh - 2 - h) + '" width="' + Math.max(2, sstep * 0.7).toFixed(1) + '" height="' + h + '" rx="1" fill="' + L.color + '" opacity="' + (0.45 + 0.55 * v / 100) + '"></rect>';
+      }).join('');
+      var spark = '<svg viewBox="0 0 ' + sw + ' ' + sh + '" style="width:110px;height:24px;display:block">' + bars + '</svg>';
+      var tiny = (a.n_sessions || 0) < 10;
+      return '<tr><td>' + (flagOf[n] || '') + ' ' + esc(n) + (tiny ? ' <span style="color:var(--muted);font-size:.65rem">(n=' + a.n_sessions + ', indicative)</span>' : '') + '</td>' +
+        '<td style="text-align:left"><span style="color:' + L.color + ';font-weight:700">' + L.txt + '</span></td>' +
+        '<td>' + a.n_sessions + '</td>' +
+        '<td>' + Math.round(a.win_rate) + '%</td>' +
+        '<td>' + (a.commit_rate != null ? a.commit_rate + '%' : '—') + '</td>' +
+        '<td>' + (a.early_commit != null ? a.early_commit + '%' : '—') + '</td>' +
+        '<td>' + (a.late_commit != null ? a.late_commit + '%' : '—') + '</td>' +
+        '<td style="text-align:left">' + spark + '</td></tr>';
+    }).join('');
+    el.innerHTML = '<tr><th>Language</th><th style="text-align:left">Strategy</th><th>Sessions</th><th>Win</th><th>Commit</th><th>Early</th><th>Late</th><th style="text-align:left">Commit by turn</th></tr>' + rows;
+  }
 
   function renderChips() {
     document.getElementById('chips').innerHTML = DATA.langs.map(function (l) {
@@ -497,6 +543,7 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
     '(\u224861k Latvian sessions) from the EMNLP paper. This page rebuilds on each sync and when ' +
     'the corpus is re-imported. Compare against the ' +
     '<a href="leaderboard.html" style="color:var(--accent)">LLM leaderboard</a>.';
+  renderPlaystyle();
 })();
 </script>
 <div id="tip"></div>

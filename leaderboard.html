@@ -186,6 +186,25 @@ table.detail td .sw { display: inline-block; width: 9px; height: 9px; border-rad
   <div class="card" id="dist"></div>
   <div class="clegend" id="dist-legend" style="margin-top:8px"></div>
 
+  <h2>Play style: info-gain vs. clue-following</h2>
+  <div class="secnote">
+    Every replayed session is tracked through the <b>exact game engine</b>: after each guess we
+    rebuild the live candidate set (the words still consistent with all feedback so far). A guess is a
+    <b>commit</b> if it belongs to that live set — i.e. the player is playing a word the clues still
+    allow — and a <b>probe</b> otherwise, i.e. spending a guess for information. The
+    <i>shape</i> of the commit rate across turns separates the strategies:
+    <b style="color:#22c55e">follows clues</b> = commits early <i>and</i> late,
+    <b style="color:#38bdf8">info-gain front</b> = probes first, commits only when a winner appears,
+    <b style="color:#fb7185">flails</b> = rarely commits at all (never really tracks the clues).
+  </div>
+  <div class="card chart-card" id="ps-chart"></div>
+  <div class="clegend" id="ps-legend" style="margin-top:8px"></div>
+  <div class="card" style="overflow-x:auto;margin-top:14px"><table class="detail" id="ps-table"></table></div>
+  <div class="note" id="ps-note"></div>
+  <div class="card" style="margin-top:14px"><div class="hm" id="ps-hm"></div></div>
+  <div class="note">Commit rate (turns ≥ 2) by model and language — does the strategy change with the alphabet?
+    Click any cell for the model's full breakdown.</div>
+
   <h2>All models</h2>
   <div class="card" style="overflow-x:auto">
     <div class="search" style="margin-bottom:8px"><input id="tbl-search" type="search" placeholder="Search models…" autocomplete="off"></div>
@@ -1135,9 +1154,131 @@ function openLangPanel(l) {
 }
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
 
+
+/* ═══════════ Play style (playstyle.json) ═══════════ */
+var PS = null;
+var PS_LABELS = {
+  'follows clues':   { color:'#22c55e', dot:'●', desc:'commits early and late — plays words the clues still allow' },
+  'info-gain front': { color:'#38bdf8', dot:'●', desc:'probes first, commits once a winner emerges' },
+  'flails':          { color:'#fb7185', dot:'●', desc:'rarely commits — never really tracks the clues' },
+  'mixed':           { color:'#f59e0b', dot:'●', desc:'neither a clear clue-follower nor a pure info-prober' },
+  'n/a':             { color:'#64748b', dot:'●', desc:'not enough data' }
+};
+function psColor(key) {
+  var PSC = ['#22c55e','#38bdf8','#f59e0b','#f472b6','#a78bfa','#fb7185','#facc15','#2dd4bf','#c084fc','#f97316','#94a3b8'];
+  var keys = Object.keys(PS.llm_by_model || {}).sort();
+  var i = keys.indexOf(key);
+  return PSC[(i < 0 ? 10 : i) % PSC.length];
+}
+function psName(key) {
+  if (PS.model_name && PS.model_name[key]) return PS.model_name[key];
+  if (!LLM) return key;
+  var m = modelByKey(key);
+  return m.name;
+}
+function renderPlaystyle() {
+  if (!PS || !LLM || !document.getElementById('ps-chart')) return;
+  var bm = PS.llm_by_model || {};
+  var keys = Object.keys(bm).sort(function (a, b) { return (bm[b].win_rate || 0) - (bm[a].win_rate || 0); });
+  var maxT = 0; keys.forEach(function (k) { maxT = Math.max(maxT, (bm[k].commit_by_turn || []).length); });
+  var turns = []; for (var t = 1; t < maxT; t++) turns.push(t + 1); // commit tracked from turn 2
+  // ---- line chart: commit rate by turn ----
+  var W = 1000, H = 380, mL = 52, mR = 18, mT = 14, mB = 40;
+  var iw = W - mL - mR, ih = H - mT - mB;
+  function X(t) { return mL + ((t - 2) / Math.max(1, maxT - 1)) * iw; }
+  function Y(v) { return mT + (1 - v / 100) * ih; }
+  var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Commit rate by turn per model">';
+  for (var g = 0; g <= 100; g += 25) {
+    out += '<line class="grid-line" x1="' + mL + '" y1="' + Y(g) + '" x2="' + (mL + iw) + '" y2="' + Y(g) + '"/>';
+    out += '<text class="axis-lab" x="' + (mL - 8) + '" y="' + (Y(g) + 4) + '" text-anchor="end">' + g + '%</text>';
+  }
+  turns.forEach(function (t) {
+    out += '<line class="grid-line" x1="' + X(t) + '" y1="' + mT + '" x2="' + X(t) + '" y2="' + (mT + ih) + '"/>';
+    out += '<text class="axis-lab" x="' + X(t) + '" y="' + (mT + ih + 16) + '" text-anchor="middle">' + t + '</text>';
+  });
+  out += '<text class="axis-title" x="' + (mL + iw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">TURN →</text>';
+  out += '<text class="axis-title" transform="rotate(-90 14 ' + (mT + ih / 2) + ')" x="14" y="' + (mT + ih / 2) + '" text-anchor="middle">COMMIT % →</text>';
+  keys.forEach(function (k) {
+    var ct = bm[k].commit_by_turn || [];
+    var pts = [];
+    ct.forEach(function (v, i) { if (v != null) pts.push(X(i + 2) + ',' + Y(v)); });
+    if (!pts.length) return;
+    out += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + psColor(k) + '" stroke-width="2" opacity="0.9"/>';
+    ct.forEach(function (v, i) {
+      if (v == null) return;
+      out += '<circle class="pt" cx="' + X(i + 2) + '" cy="' + Y(v) + '" r="3" fill="' + psColor(k) + '" data-k="' + esc(k) + '" data-tip="pscell|' + esc(k) + '|' + (i + 2) + '|' + v + '"></circle>';
+    });
+    var lv = ct[ct.length - 1];
+    if (lv != null) out += '<text x="' + (X(ct.length + 1) + 4) + '" y="' + (Y(lv) + 3) + '" font-size="10" fill="' + psColor(k) + '" font-weight="700">' + esc(psName(k)) + '</text>';
+  });
+  out += '</svg>';
+  document.getElementById('ps-chart').innerHTML = out;
+  document.querySelectorAll('#ps-chart .pt[data-k]').forEach(function (c) {
+    c.addEventListener('click', function () { openModelPanel(c.getAttribute('data-k')); });
+  });
+  // ---- legend (strategy labels) ----
+  var present = {};
+  keys.forEach(function (k) { present[bm[k].label] = (present[bm[k].label] || 0) + 1; });
+  document.getElementById('ps-legend').innerHTML = Object.keys(PS_LABELS).filter(function (l) { return present[l]; }).map(function (l) {
+    return '<span><span class="sw" style="background:' + PS_LABELS[l].color + '"></span>' + PS_LABELS[l].dot + ' <b>' + l + '</b> (' + present[l] + ') — ' + PS_LABELS[l].desc + '</span>';
+  }).join('');
+  // ---- per-model table ----
+  var rows = keys.map(function (k) {
+    var a = bm[k];
+    var L = PS_LABELS[a.label] || PS_LABELS['n/a'];
+    return '<tr data-k="' + esc(k) + '" style="cursor:pointer">' +
+      '<td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + psColor(k) + ';margin-right:7px"></span>' + esc(psName(k)) + '</td>' +
+      '<td style="text-align:left"><span style="color:' + L.color + ';font-weight:700">' + L.dot + ' ' + esc(a.label) + '</span></td>' +
+      '<td>' + Math.round(a.win_rate) + '%</td>' +
+      '<td>' + a.n_sessions.toLocaleString() + '</td>' +
+      '<td>' + (a.commit_rate != null ? a.commit_rate + '%' : '—') + '</td>' +
+      '<td>' + (a.early_commit != null ? a.early_commit + '%' : '—') + '</td>' +
+      '<td>' + (a.late_commit != null ? a.late_commit + '%' : '—') + '</td>' +
+      '<td>' + (a.first_commit != null ? a.first_commit.toFixed(1) : '—') + '</td>' +
+      '</tr>';
+  }).join('');
+  document.getElementById('ps-table').innerHTML =
+    '<tr><th>Model</th><th style="text-align:left">Strategy</th><th>Win</th><th>Sessions</th><th>Commit</th><th>Early</th><th>Late</th><th>1st commit</th></tr>' + rows;
+  document.querySelectorAll('#ps-table tr[data-k]').forEach(function (r) {
+    r.addEventListener('click', function () { openModelPanel(r.getAttribute('data-k')); });
+  });
+  // ---- heatmap: commit rate by model × language ----
+  var ml = PS.llm_by_model_lang || {};
+  var langs = LANG_ORDER.filter(function (l) { return keys.some(function (k) { return ml[k + '|' + l]; }); });
+  var hm = document.getElementById('ps-hm');
+  hm.style.gridTemplateColumns = '190px repeat(' + langs.length + ', minmax(56px,1fr))';
+  var hhtml = '<div></div>';
+  langs.forEach(function (l) { hhtml += '<div class="colh">' + esc(langLabel(l)) + '</div>'; });
+  keys.forEach(function (k) {
+    hhtml += '<div class="lab" data-k="' + esc(k) + '" style="cursor:pointer">' + esc(psName(k)) + '</div>';
+    langs.forEach(function (l) {
+      var a = ml[k + '|' + l];
+      if (!a) { hhtml += '<div class="cell" style="background:transparent;color:var(--muted)">—</div>'; return; }
+      var v = a.commit_rate;
+      var t = Math.max(0, Math.min(1, (v - 0) / 0.95));
+      var cA = [245, 244, 242], cB = [22, 163, 74];
+      var col = cA.map(function (x, i) { return Math.round(x + (cB[i] - x) * t); });
+      hhtml += '<div class="cell" data-k="' + esc(k) + '" style="background:rgb(' + col.join(',') + ');color:' + (t > 0.55 ? '#fff' : '#1e293b') + ';cursor:pointer" title="' + esc(psName(k)) + ' · ' + esc(langLabel(l)) + ': commit ' + v + '% (' + a.n_sessions + ' sessions, ' + (a.late_commit != null ? 'late ' + a.late_commit + '%' : '') + ')">' + Math.round(v) + '%</div>';
+    });
+  });
+  hm.innerHTML = hhtml;
+  hm.querySelectorAll('[data-k]').forEach(function (c) {
+    c.addEventListener('click', function () { openModelPanel(c.getAttribute('data-k')); });
+  });
+  // ---- note ----
+  var best = keys[0], prober = keys.filter(function (k) { return bm[k].label === 'info-gain front'; })[0];
+  var flail = keys.filter(function (k) { return bm[k].label === 'flails'; }).slice(-1)[0];
+  var parts = [];
+  if (best) parts.push('<b>' + esc(psName(best)) + '</b> is the strongest <b style="color:' + PS_LABELS[bm[best].label].color + '">' + bm[best].label + '</b> player (commits ' + Math.round(bm[best].commit_rate) + '% of guesses, win ' + Math.round(bm[best].win_rate) + '%).');
+  if (prober) parts.push('<b>' + esc(psName(prober)) + '</b> is a textbook <b style="color:' + PS_LABELS['info-gain front'].color + '">info-gain front</b>: early commit ' + bm[prober].early_commit + '% → late ' + bm[prober].late_commit + '%.');
+  if (flail) parts.push('<b>' + esc(psName(flail)) + '</b> ' + bm[flail].label + ' (commits ' + Math.round(bm[flail].commit_rate) + '% of guesses, win ' + Math.round(bm[flail].win_rate) + '%) — it never plays a word the clues still allow.');
+  parts.push('Across all ' + (PS.n_llm_sessions).toLocaleString() + ' replayed sessions, the more a model tracks its live candidate set, the higher its win rate.');
+  document.getElementById('ps-note').innerHTML = parts.join(' ');
+}
+
 fetch('llm.json', { cache: 'force-cache' })
   .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(function (d) { LLM = d; buildDist(); buildRejectStats(); wireSearch(); renderAll(); })
+  .then(function (d) { LLM = d; buildDist(); buildRejectStats(); wireSearch(); renderAll(); if (PS) renderPlaystyle(); })
   .catch(function (e) {
     document.getElementById('meta').innerHTML = 'Could not load llm.json (' + e.message + '). ' +
       '<button id="btn-loadfile" type="button" style="margin-left:8px">Load llm.json…</button>' +
@@ -1156,6 +1297,10 @@ fetch('llm-rejects.json', { cache: 'force-cache' })
     }
   })
   .catch(function () { REJ = null; });
-</script>
-</body>
+
+fetch('playstyle.json', { cache: 'force-cache' })
+  .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(function (d) { PS = d; renderPlaystyle(); })
+  .catch(function () { PS = null; document.getElementById('ps-note').innerHTML = 'playstyle.json could not be loaded.'; });
+</script></body>
 </html>

@@ -163,11 +163,30 @@ def build_data(rows):
     } for r in recent]
 
     all_days = sorted(parse_ts(r) for r in rows if parse_ts(r))
+
+    # Play style (info-gain vs clue-following) from analyze_playstyle.py, keyed by
+    # this board's language display names. Only live sessions carry guess sequences
+    # (the 61k EMNLP corpus does not), so per-language n is small — the page flags it.
+    playstyle = None
+    psp = os.path.join(HERE, "playstyle.json")
+    if os.path.exists(psp):
+        try:
+            ps = json.load(open(psp, encoding="utf-8"))
+            by_disp = {}
+            for code, a in (ps.get("human_by_lang") or {}).items():
+                disp = LLM_LANG_NAMES.get(code, code)
+                by_disp[disp] = a
+            if by_disp:
+                playstyle = {"generated": ps.get("generated"), "n_sessions": ps.get("n_human_sessions"), "by_lang": by_disp}
+        except Exception as e:
+            print(f"warning: could not read playstyle.json ({e}); play-style panel disabled")
+
     return {
         "total": len(rows),
         "live_total": sum(1 for r in rows if r.get("source") != "paper"),
         "paper_total": sum(1 for r in rows if r.get("source") == "paper"),
         "llm": load_llm_stats(),
+        "playstyle": playstyle,
         "langs": out_langs,
         "recent": recent_out,
         "first_day": all_days[0] if all_days else None,

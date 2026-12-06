@@ -1,0 +1,2397 @@
+{
+ "generated": "2026-12-06T15:15:05+0900",
+ "n_llm_sessions": 14647,
+ "n_human_sessions": 49,
+ "llm_by_model_lang": {
+  "Llama-3.1-8B-t1.0|wordle_de": {
+   "n_sessions": 150,
+   "win_rate": 1.3,
+   "commit_rate": 9.0,
+   "probe_rate": 91.0,
+   "early_commit": 15.1,
+   "late_commit": 1.4,
+   "fg_distinct": 0.896,
+   "shrink12": 0.061,
+   "first_commit": 1.56,
+   "commit_by_turn": [
+    20.9,
+    9.3,
+    3.4,
+    0.9,
+    2.0
+   ],
+   "label": "flails"
+  },
+  "Qwen3.5-27B-t1.0|wordle_de": {
+   "n_sessions": 150,
+   "win_rate": 19.3,
+   "commit_rate": 55.5,
+   "probe_rate": 44.5,
+   "early_commit": 51.3,
+   "late_commit": 80.5,
+   "fg_distinct": 1.0,
+   "shrink12": 0.038,
+   "first_commit": 1.38,
+   "commit_by_turn": [
+    61.3,
+    41.4,
+    46.9,
+    61.1,
+    100.0
+   ],
+   "label": "info-gain front"
+  },
+  "Qwen3.5-9B-t1.0|wordle_de": {
+   "n_sessions": 150,
+   "win_rate": 16.0,
+   "commit_rate": 24.9,
+   "probe_rate": 75.1,
+   "early_commit": 21.9,
+   "late_commit": 39.6,
+   "fg_distinct": 0.935,
+   "shrink12": 0.06,
+   "first_commit": 2.1,
+   "commit_by_turn": [
+    23.1,
+    20.7,
+    22.4,
+    36.8,
+    42.4
+   ],
+   "label": "mixed"
+  },
+  "gemini-3.1-flash-lite-t0.0|wordle_de": {
+   "n_sessions": 150,
+   "win_rate": 48.0,
+   "commit_rate": 49.8,
+   "probe_rate": 50.2,
+   "early_commit": 46.8,
+   "late_commit": 51.0,
+   "fg_distinct": 0.8,
+   "shrink12": 0.038,
+   "first_commit": 1.59,
+   "commit_by_turn": [
+    52.7,
+    40.8,
+    43.5,
+    50.0,
+    51.9
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-26B-A4B-it-t1.0|wordle_de": {
+   "n_sessions": 150,
+   "win_rate": 36.7,
+   "commit_rate": 44.1,
+   "probe_rate": 55.9,
+   "early_commit": 41.4,
+   "late_commit": 49.0,
+   "fg_distinct": 0.972,
+   "shrink12": 0.037,
+   "first_commit": 1.76,
+   "commit_by_turn": [
+    49.0,
+    33.8,
+    37.2,
+    44.7,
+    53.3
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-31B-it-t1.0|wordle_de": {
+   "n_sessions": 150,
+   "win_rate": 36.0,
+   "commit_rate": 46.3,
+   "probe_rate": 53.7,
+   "early_commit": 47.2,
+   "late_commit": 37.1,
+   "fg_distinct": 0.948,
+   "shrink12": 0.039,
+   "first_commit": 1.55,
+   "commit_by_turn": [
+    56.4,
+    38.0,
+    34.3,
+    40.3,
+    34.0
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-E2B-it-t0.0|wordle_de": {
+   "n_sessions": 150,
+   "win_rate": 0.0,
+   "commit_rate": null,
+   "probe_rate": null,
+   "early_commit": null,
+   "late_commit": null,
+   "fg_distinct": null,
+   "shrink12": null,
+   "first_commit": null,
+   "commit_by_turn": [],
+   "label": "n/a"
+  },
+  "gemma-4-E4B-it-t0.0|wordle_de": {
+   "n_sessions": 150,
+   "win_rate": 13.3,
+   "commit_rate": 18.3,
+   "probe_rate": 81.7,
+   "early_commit": 14.4,
+   "late_commit": 20.4,
+   "fg_distinct": 1.0,
+   "shrink12": 0.039,
+   "first_commit": 2.21,
+   "commit_by_turn": [
+    19.3,
+    9.5,
+    18.4,
+    20.9,
+    20.0
+   ],
+   "label": "flails"
+  },
+  "gpt-5-mini-t1.0|wordle_de": {
+   "n_sessions": 150,
+   "win_rate": 38.0,
+   "commit_rate": 36.5,
+   "probe_rate": 63.5,
+   "early_commit": 41.5,
+   "late_commit": 21.0,
+   "fg_distinct": 0.984,
+   "shrink12": 0.044,
+   "first_commit": 1.72,
+   "commit_by_turn": [
+    52.7,
+    30.4,
+    25.4,
+    24.4,
+    17.6
+   ],
+   "label": "mixed"
+  },
+  "gpt-oss-120b-t1.0|wordle_de": {
+   "n_sessions": 150,
+   "win_rate": 84.0,
+   "commit_rate": 90.8,
+   "probe_rate": 9.2,
+   "early_commit": 90.2,
+   "late_commit": 85.7,
+   "fg_distinct": 0.985,
+   "shrink12": 0.04,
+   "first_commit": 1.03,
+   "commit_by_turn": [
+    96.7,
+    83.6,
+    91.7,
+    88.7,
+    82.6
+   ],
+   "label": "follows clues"
+  },
+  "gpt-oss-20b-t1.0|wordle_de": {
+   "n_sessions": 150,
+   "win_rate": 62.0,
+   "commit_rate": 80.9,
+   "probe_rate": 19.1,
+   "early_commit": 84.0,
+   "late_commit": 60.2,
+   "fg_distinct": 0.95,
+   "shrink12": 0.038,
+   "first_commit": 1.05,
+   "commit_by_turn": [
+    95.9,
+    72.1,
+    70.3,
+    60.0,
+    60.5
+   ],
+   "label": "follows clues"
+  },
+  "Llama-3.1-8B-t1.0|wordle_lv": {
+   "n_sessions": 150,
+   "win_rate": 0.7,
+   "commit_rate": 0.9,
+   "probe_rate": 99.1,
+   "early_commit": 1.7,
+   "late_commit": 0.8,
+   "fg_distinct": 0.935,
+   "shrink12": 0.078,
+   "first_commit": 2.0,
+   "commit_by_turn": [
+    2.2,
+    1.1,
+    0.0,
+    1.5,
+    0.0
+   ],
+   "label": "flails"
+  },
+  "Qwen3.5-27B-t1.0|wordle_lv": {
+   "n_sessions": 150,
+   "win_rate": 3.3,
+   "commit_rate": 37.3,
+   "probe_rate": 62.7,
+   "early_commit": 32.6,
+   "late_commit": 13.7,
+   "fg_distinct": 1.0,
+   "shrink12": 0.082,
+   "first_commit": 1.36,
+   "commit_by_turn": [
+    40.3,
+    25.0,
+    36.8,
+    27.3,
+    0.0
+   ],
+   "label": "mixed"
+  },
+  "Qwen3.5-9B-t1.0|wordle_lv": {
+   "n_sessions": 150,
+   "win_rate": 1.3,
+   "commit_rate": 6.3,
+   "probe_rate": 93.7,
+   "early_commit": 7.2,
+   "late_commit": 1.9,
+   "fg_distinct": 0.945,
+   "shrink12": 0.066,
+   "first_commit": 1.43,
+   "commit_by_turn": [
+    10.5,
+    3.8,
+    0.0,
+    0.0,
+    3.7
+   ],
+   "label": "flails"
+  },
+  "gemini-3.1-flash-lite-t0.0|wordle_lv": {
+   "n_sessions": 150,
+   "win_rate": 18.7,
+   "commit_rate": 43.9,
+   "probe_rate": 56.1,
+   "early_commit": 41.8,
+   "late_commit": 45.0,
+   "fg_distinct": 1.0,
+   "shrink12": 0.05,
+   "first_commit": 1.63,
+   "commit_by_turn": [
+    43.4,
+    40.2,
+    36.2,
+    43.1,
+    46.9
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-26B-A4B-it-t1.0|wordle_lv": {
+   "n_sessions": 150,
+   "win_rate": 6.7,
+   "commit_rate": 17.0,
+   "probe_rate": 83.0,
+   "early_commit": 20.6,
+   "late_commit": 12.6,
+   "fg_distinct": 0.999,
+   "shrink12": 0.052,
+   "first_commit": 1.77,
+   "commit_by_turn": [
+    23.6,
+    17.7,
+    14.2,
+    13.7,
+    11.4
+   ],
+   "label": "flails"
+  },
+  "gemma-4-31B-it-t1.0|wordle_lv": {
+   "n_sessions": 150,
+   "win_rate": 8.7,
+   "commit_rate": 16.2,
+   "probe_rate": 83.8,
+   "early_commit": 18.3,
+   "late_commit": 13.2,
+   "fg_distinct": 1.0,
+   "shrink12": 0.05,
+   "first_commit": 1.73,
+   "commit_by_turn": [
+    22.1,
+    14.5,
+    11.5,
+    13.8,
+    12.7
+   ],
+   "label": "flails"
+  },
+  "gemma-4-E2B-it-t0.0|wordle_lv": {
+   "n_sessions": 150,
+   "win_rate": 0.0,
+   "commit_rate": 0.0,
+   "probe_rate": 100.0,
+   "early_commit": 0.0,
+   "late_commit": 0.0,
+   "fg_distinct": 1.0,
+   "shrink12": 0.232,
+   "first_commit": null,
+   "commit_by_turn": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "flails"
+  },
+  "gemma-4-E4B-it-t0.0|wordle_lv": {
+   "n_sessions": 150,
+   "win_rate": 1.3,
+   "commit_rate": 6.5,
+   "probe_rate": 93.5,
+   "early_commit": 7.9,
+   "late_commit": 0.6,
+   "fg_distinct": 1.0,
+   "shrink12": 0.062,
+   "first_commit": 1.25,
+   "commit_by_turn": [
+    13.5,
+    2.3,
+    2.6,
+    0.0,
+    1.1
+   ],
+   "label": "flails"
+  },
+  "gpt-5-mini-t1.0|wordle_lv": {
+   "n_sessions": 150,
+   "win_rate": 16.0,
+   "commit_rate": 19.6,
+   "probe_rate": 80.4,
+   "early_commit": 23.1,
+   "late_commit": 13.5,
+   "fg_distinct": 0.999,
+   "shrink12": 0.049,
+   "first_commit": 2.01,
+   "commit_by_turn": [
+    25.5,
+    20.8,
+    14.5,
+    15.7,
+    11.3
+   ],
+   "label": "flails"
+  },
+  "gpt-oss-120b-t1.0|wordle_lv": {
+   "n_sessions": 150,
+   "win_rate": 50.0,
+   "commit_rate": 81.4,
+   "probe_rate": 18.6,
+   "early_commit": 80.4,
+   "late_commit": 73.2,
+   "fg_distinct": 0.98,
+   "shrink12": 0.037,
+   "first_commit": 1.12,
+   "commit_by_turn": [
+    89.9,
+    70.9,
+    81.2,
+    77.2,
+    69.2
+   ],
+   "label": "follows clues"
+  },
+  "gpt-oss-20b-t1.0|wordle_lv": {
+   "n_sessions": 150,
+   "win_rate": 21.3,
+   "commit_rate": 48.7,
+   "probe_rate": 51.3,
+   "early_commit": 57.4,
+   "late_commit": 29.3,
+   "fg_distinct": 0.961,
+   "shrink12": 0.044,
+   "first_commit": 1.34,
+   "commit_by_turn": [
+    62.4,
+    52.4,
+    31.1,
+    35.4,
+    23.2
+   ],
+   "label": "follows clues"
+  },
+  "Llama-3.1-8B-t1.0|wordle_es": {
+   "n_sessions": 150,
+   "win_rate": 0.7,
+   "commit_rate": 8.2,
+   "probe_rate": 91.8,
+   "early_commit": 11.6,
+   "late_commit": 2.4,
+   "fg_distinct": 0.898,
+   "shrink12": 0.073,
+   "first_commit": 1.74,
+   "commit_by_turn": [
+    19.8,
+    3.3,
+    4.3,
+    2.8,
+    2.0
+   ],
+   "label": "flails"
+  },
+  "Qwen3.5-27B-t1.0|wordle_es": {
+   "n_sessions": 150,
+   "win_rate": 18.0,
+   "commit_rate": 28.2,
+   "probe_rate": 71.8,
+   "early_commit": 27.4,
+   "late_commit": 29.7,
+   "fg_distinct": 0.8,
+   "shrink12": 0.039,
+   "first_commit": 1.71,
+   "commit_by_turn": [
+    31.4,
+    23.5,
+    18.6,
+    30.8,
+    28.6
+   ],
+   "label": "mixed"
+  },
+  "Qwen3.5-9B-t1.0|wordle_es": {
+   "n_sessions": 150,
+   "win_rate": 12.7,
+   "commit_rate": 25.3,
+   "probe_rate": 74.7,
+   "early_commit": 22.5,
+   "late_commit": 22.3,
+   "fg_distinct": 0.88,
+   "shrink12": 0.05,
+   "first_commit": 1.92,
+   "commit_by_turn": [
+    27.5,
+    17.5,
+    17.0,
+    25.0,
+    19.6
+   ],
+   "label": "flails"
+  },
+  "gemini-3.1-flash-lite-t0.0|wordle_es": {
+   "n_sessions": 150,
+   "win_rate": 36.0,
+   "commit_rate": 37.3,
+   "probe_rate": 62.7,
+   "early_commit": 43.5,
+   "late_commit": 23.9,
+   "fg_distinct": 1.0,
+   "shrink12": 0.038,
+   "first_commit": 1.49,
+   "commit_by_turn": [
+    54.0,
+    32.9,
+    24.1,
+    21.3,
+    26.4
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-26B-A4B-it-t1.0|wordle_es": {
+   "n_sessions": 150,
+   "win_rate": 26.0,
+   "commit_rate": 35.6,
+   "probe_rate": 64.4,
+   "early_commit": 34.4,
+   "late_commit": 31.6,
+   "fg_distinct": 0.989,
+   "shrink12": 0.039,
+   "first_commit": 1.85,
+   "commit_by_turn": [
+    42.0,
+    26.8,
+    28.8,
+    33.3,
+    29.9
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-31B-it-t1.0|wordle_es": {
+   "n_sessions": 150,
+   "win_rate": 25.3,
+   "commit_rate": 38.0,
+   "probe_rate": 62.0,
+   "early_commit": 37.6,
+   "late_commit": 35.1,
+   "fg_distinct": 0.987,
+   "shrink12": 0.038,
+   "first_commit": 1.71,
+   "commit_by_turn": [
+    49.0,
+    26.2,
+    29.1,
+    36.4,
+    33.9
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-E2B-it-t0.0|wordle_es": {
+   "n_sessions": 150,
+   "win_rate": 0.0,
+   "commit_rate": null,
+   "probe_rate": null,
+   "early_commit": null,
+   "late_commit": null,
+   "fg_distinct": null,
+   "shrink12": null,
+   "first_commit": null,
+   "commit_by_turn": [],
+   "label": "n/a"
+  },
+  "gemma-4-E4B-it-t0.0|wordle_es": {
+   "n_sessions": 150,
+   "win_rate": 8.7,
+   "commit_rate": 20.7,
+   "probe_rate": 79.3,
+   "early_commit": 24.0,
+   "late_commit": 15.1,
+   "fg_distinct": 0.8,
+   "shrink12": 0.05,
+   "first_commit": 2.04,
+   "commit_by_turn": [
+    31.3,
+    16.7,
+    11.5,
+    16.2,
+    14.0
+   ],
+   "label": "flails"
+  },
+  "gpt-5-mini-t1.0|wordle_es": {
+   "n_sessions": 150,
+   "win_rate": 29.3,
+   "commit_rate": 28.8,
+   "probe_rate": 71.2,
+   "early_commit": 36.4,
+   "late_commit": 17.9,
+   "fg_distinct": 0.827,
+   "shrink12": 0.042,
+   "first_commit": 1.66,
+   "commit_by_turn": [
+    50.0,
+    22.7,
+    21.1,
+    19.9,
+    16.0
+   ],
+   "label": "mixed"
+  },
+  "gpt-oss-120b-t1.0|wordle_es": {
+   "n_sessions": 150,
+   "win_rate": 74.0,
+   "commit_rate": 90.6,
+   "probe_rate": 9.4,
+   "early_commit": 90.5,
+   "late_commit": 81.2,
+   "fg_distinct": 0.7,
+   "shrink12": 0.045,
+   "first_commit": 1.07,
+   "commit_by_turn": [
+    94.0,
+    87.1,
+    90.8,
+    76.6,
+    85.7
+   ],
+   "label": "follows clues"
+  },
+  "gpt-oss-20b-t1.0|wordle_es": {
+   "n_sessions": 150,
+   "win_rate": 56.7,
+   "commit_rate": 72.4,
+   "probe_rate": 27.6,
+   "early_commit": 76.9,
+   "late_commit": 58.7,
+   "fg_distinct": 0.96,
+   "shrink12": 0.038,
+   "first_commit": 1.1,
+   "commit_by_turn": [
+    91.3,
+    62.5,
+    57.4,
+    68.4,
+    48.9
+   ],
+   "label": "follows clues"
+  },
+  "Llama-3.1-8B-t1.0|wordle_fr": {
+   "n_sessions": 150,
+   "win_rate": 1.3,
+   "commit_rate": 7.1,
+   "probe_rate": 92.9,
+   "early_commit": 8.6,
+   "late_commit": 1.5,
+   "fg_distinct": 0.977,
+   "shrink12": 0.066,
+   "first_commit": 1.61,
+   "commit_by_turn": [
+    11.9,
+    5.3,
+    1.3,
+    1.4,
+    1.6
+   ],
+   "label": "flails"
+  },
+  "Qwen3.5-27B-t1.0|wordle_fr": {
+   "n_sessions": 150,
+   "win_rate": 13.3,
+   "commit_rate": 50.7,
+   "probe_rate": 49.3,
+   "early_commit": 47.1,
+   "late_commit": 65.2,
+   "fg_distinct": 1.0,
+   "shrink12": 0.044,
+   "first_commit": 1.41,
+   "commit_by_turn": [
+    52.8,
+    41.4,
+    50.0,
+    47.1,
+    83.3
+   ],
+   "label": "info-gain front"
+  },
+  "Qwen3.5-9B-t1.0|wordle_fr": {
+   "n_sessions": 150,
+   "win_rate": 2.7,
+   "commit_rate": 20.7,
+   "probe_rate": 79.3,
+   "early_commit": 19.8,
+   "late_commit": 10.6,
+   "fg_distinct": 1.0,
+   "shrink12": 0.037,
+   "first_commit": 1.28,
+   "commit_by_turn": [
+    28.8,
+    10.7,
+    0.0,
+    10.0,
+    11.1
+   ],
+   "label": "flails"
+  },
+  "gemini-3.1-flash-lite-t0.0|wordle_fr": {
+   "n_sessions": 150,
+   "win_rate": 32.0,
+   "commit_rate": 39.4,
+   "probe_rate": 60.6,
+   "early_commit": 47.7,
+   "late_commit": 28.4,
+   "fg_distinct": 1.0,
+   "shrink12": 0.036,
+   "first_commit": 1.61,
+   "commit_by_turn": [
+    57.3,
+    38.1,
+    21.4,
+    26.2,
+    30.7
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-26B-A4B-it-t1.0|wordle_fr": {
+   "n_sessions": 150,
+   "win_rate": 24.0,
+   "commit_rate": 39.4,
+   "probe_rate": 60.6,
+   "early_commit": 41.3,
+   "late_commit": 32.9,
+   "fg_distinct": 0.939,
+   "shrink12": 0.04,
+   "first_commit": 1.55,
+   "commit_by_turn": [
+    52.7,
+    29.9,
+    33.9,
+    23.6,
+    42.2
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-31B-it-t1.0|wordle_fr": {
+   "n_sessions": 150,
+   "win_rate": 24.7,
+   "commit_rate": 37.0,
+   "probe_rate": 63.0,
+   "early_commit": 39.3,
+   "late_commit": 29.8,
+   "fg_distinct": 0.933,
+   "shrink12": 0.041,
+   "first_commit": 1.57,
+   "commit_by_turn": [
+    49.0,
+    29.6,
+    30.7,
+    30.1,
+    29.4
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-E2B-it-t0.0|wordle_fr": {
+   "n_sessions": 150,
+   "win_rate": 2.7,
+   "commit_rate": 8.7,
+   "probe_rate": 91.3,
+   "early_commit": 13.9,
+   "late_commit": 1.8,
+   "fg_distinct": 1.0,
+   "shrink12": 0.061,
+   "first_commit": 1.69,
+   "commit_by_turn": [
+    15.5,
+    12.4,
+    0.0,
+    0.0,
+    3.5
+   ],
+   "label": "flails"
+  },
+  "gemma-4-E4B-it-t0.0|wordle_fr": {
+   "n_sessions": 150,
+   "win_rate": 11.3,
+   "commit_rate": 18.0,
+   "probe_rate": 82.0,
+   "early_commit": 23.0,
+   "late_commit": 11.9,
+   "fg_distinct": 1.0,
+   "shrink12": 0.038,
+   "first_commit": 1.85,
+   "commit_by_turn": [
+    32.7,
+    13.2,
+    4.0,
+    13.2,
+    10.6
+   ],
+   "label": "flails"
+  },
+  "gpt-5-mini-t1.0|wordle_fr": {
+   "n_sessions": 150,
+   "win_rate": 26.0,
+   "commit_rate": 26.7,
+   "probe_rate": 73.3,
+   "early_commit": 32.4,
+   "late_commit": 16.8,
+   "fg_distinct": 0.951,
+   "shrink12": 0.046,
+   "first_commit": 1.72,
+   "commit_by_turn": [
+    44.0,
+    20.8,
+    17.5,
+    18.7,
+    14.9
+   ],
+   "label": "mixed"
+  },
+  "gpt-oss-120b-t1.0|wordle_fr": {
+   "n_sessions": 150,
+   "win_rate": 64.0,
+   "commit_rate": 90.8,
+   "probe_rate": 9.2,
+   "early_commit": 93.5,
+   "late_commit": 76.1,
+   "fg_distinct": 0.827,
+   "shrink12": 0.051,
+   "first_commit": 1.03,
+   "commit_by_turn": [
+    98.0,
+    88.9,
+    86.1,
+    86.6,
+    65.6
+   ],
+   "label": "follows clues"
+  },
+  "gpt-oss-20b-t1.0|wordle_fr": {
+   "n_sessions": 150,
+   "win_rate": 50.7,
+   "commit_rate": 78.4,
+   "probe_rate": 21.6,
+   "early_commit": 82.7,
+   "late_commit": 49.3,
+   "fg_distinct": 0.913,
+   "shrink12": 0.04,
+   "first_commit": 1.07,
+   "commit_by_turn": [
+    91.3,
+    74.0,
+    68.9,
+    58.6,
+    40.0
+   ],
+   "label": "follows clues"
+  },
+  "Llama-3.1-8B-t1.0|wordle_lt": {
+   "n_sessions": 150,
+   "win_rate": 0.0,
+   "commit_rate": 5.3,
+   "probe_rate": 94.7,
+   "early_commit": 5.8,
+   "late_commit": 0.0,
+   "fg_distinct": 0.945,
+   "shrink12": 0.062,
+   "first_commit": 1.36,
+   "commit_by_turn": [
+    11.5,
+    0.0,
+    6.1,
+    0.0,
+    0.0
+   ],
+   "label": "flails"
+  },
+  "Qwen3.5-27B-t1.0|wordle_lt": {
+   "n_sessions": 150,
+   "win_rate": 4.7,
+   "commit_rate": 48.9,
+   "probe_rate": 51.1,
+   "early_commit": 44.6,
+   "late_commit": 27.1,
+   "fg_distinct": 1.0,
+   "shrink12": 0.042,
+   "first_commit": 1.24,
+   "commit_by_turn": [
+    56.0,
+    33.3,
+    37.5,
+    16.7
+   ],
+   "label": "mixed"
+  },
+  "Qwen3.5-9B-t1.0|wordle_lt": {
+   "n_sessions": 150,
+   "win_rate": 2.7,
+   "commit_rate": 25.6,
+   "probe_rate": 74.4,
+   "early_commit": 23.4,
+   "late_commit": 19.8,
+   "fg_distinct": 0.917,
+   "shrink12": 0.047,
+   "first_commit": 1.41,
+   "commit_by_turn": [
+    27.2,
+    19.6,
+    6.5,
+    6.2,
+    33.3
+   ],
+   "label": "flails"
+  },
+  "gemini-3.1-flash-lite-t0.0|wordle_lt": {
+   "n_sessions": 150,
+   "win_rate": 32.0,
+   "commit_rate": 39.0,
+   "probe_rate": 61.0,
+   "early_commit": 31.4,
+   "late_commit": 42.3,
+   "fg_distinct": 0.8,
+   "shrink12": 0.051,
+   "first_commit": 2.1,
+   "commit_by_turn": [
+    29.0,
+    33.8,
+    45.9,
+    37.8,
+    46.8
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-26B-A4B-it-t1.0|wordle_lt": {
+   "n_sessions": 150,
+   "win_rate": 12.7,
+   "commit_rate": 38.3,
+   "probe_rate": 61.7,
+   "early_commit": 37.5,
+   "late_commit": 44.8,
+   "fg_distinct": 0.926,
+   "shrink12": 0.039,
+   "first_commit": 1.52,
+   "commit_by_turn": [
+    45.7,
+    29.3,
+    30.5,
+    35.3,
+    54.2
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-31B-it-t1.0|wordle_lt": {
+   "n_sessions": 150,
+   "win_rate": 8.7,
+   "commit_rate": 33.7,
+   "probe_rate": 66.3,
+   "early_commit": 33.5,
+   "late_commit": 22.9,
+   "fg_distinct": 0.921,
+   "shrink12": 0.043,
+   "first_commit": 1.41,
+   "commit_by_turn": [
+    41.3,
+    25.8,
+    32.8,
+    28.3,
+    17.4
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-E2B-it-t0.0|wordle_lt": {
+   "n_sessions": 150,
+   "win_rate": 0.0,
+   "commit_rate": 0.0,
+   "probe_rate": 100.0,
+   "early_commit": 0.0,
+   "late_commit": 0.0,
+   "fg_distinct": 1.0,
+   "shrink12": 0.129,
+   "first_commit": null,
+   "commit_by_turn": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "flails"
+  },
+  "gemma-4-E4B-it-t0.0|wordle_lt": {
+   "n_sessions": 150,
+   "win_rate": 1.3,
+   "commit_rate": 18.1,
+   "probe_rate": 81.9,
+   "early_commit": 14.1,
+   "late_commit": 3.3,
+   "fg_distinct": 0.8,
+   "shrink12": 0.057,
+   "first_commit": 1.28,
+   "commit_by_turn": [
+    22.7,
+    5.5,
+    0.0,
+    4.8,
+    1.9
+   ],
+   "label": "flails"
+  },
+  "gpt-5-mini-t1.0|wordle_lt": {
+   "n_sessions": 150,
+   "win_rate": 16.7,
+   "commit_rate": 25.9,
+   "probe_rate": 74.1,
+   "early_commit": 26.8,
+   "late_commit": 20.0,
+   "fg_distinct": 0.988,
+   "shrink12": 0.049,
+   "first_commit": 2.11,
+   "commit_by_turn": [
+    33.1,
+    20.4,
+    27.3,
+    16.1,
+    23.8
+   ],
+   "label": "mixed"
+  },
+  "gpt-oss-120b-t1.0|wordle_lt": {
+   "n_sessions": 150,
+   "win_rate": 56.7,
+   "commit_rate": 91.4,
+   "probe_rate": 8.6,
+   "early_commit": 93.5,
+   "late_commit": 76.7,
+   "fg_distinct": 0.964,
+   "shrink12": 0.043,
+   "first_commit": 1.04,
+   "commit_by_turn": [
+    96.0,
+    91.1,
+    86.5,
+    78.3,
+    75.0
+   ],
+   "label": "follows clues"
+  },
+  "gpt-oss-20b-t1.0|wordle_lt": {
+   "n_sessions": 150,
+   "win_rate": 35.3,
+   "commit_rate": 61.4,
+   "probe_rate": 38.6,
+   "early_commit": 65.5,
+   "late_commit": 40.6,
+   "fg_distinct": 0.945,
+   "shrink12": 0.044,
+   "first_commit": 1.34,
+   "commit_by_turn": [
+    78.5,
+    52.4,
+    38.0,
+    48.6,
+    32.6
+   ],
+   "label": "follows clues"
+  },
+  "Llama-3.1-8B-t1.0|wordle": {
+   "n_sessions": 149,
+   "win_rate": 5.4,
+   "commit_rate": 10.0,
+   "probe_rate": 90.0,
+   "early_commit": 13.4,
+   "late_commit": 5.0,
+   "fg_distinct": 0.997,
+   "shrink12": 0.047,
+   "first_commit": 2.0,
+   "commit_by_turn": [
+    17.0,
+    9.9,
+    8.7,
+    3.0,
+    6.9
+   ],
+   "label": "flails"
+  },
+  "Qwen3.5-27B-t1.0|wordle": {
+   "n_sessions": 149,
+   "win_rate": 27.5,
+   "commit_rate": 61.4,
+   "probe_rate": 38.6,
+   "early_commit": 57.0,
+   "late_commit": 79.8,
+   "fg_distinct": 1.0,
+   "shrink12": 0.028,
+   "first_commit": 1.12,
+   "commit_by_turn": [
+    72.5,
+    41.6,
+    47.7,
+    76.2,
+    83.3
+   ],
+   "label": "follows clues"
+  },
+  "Qwen3.5-9B-t1.0|wordle": {
+   "n_sessions": 149,
+   "win_rate": 36.9,
+   "commit_rate": 37.8,
+   "probe_rate": 62.2,
+   "early_commit": 34.5,
+   "late_commit": 55.5,
+   "fg_distinct": 0.991,
+   "shrink12": 0.036,
+   "first_commit": 1.9,
+   "commit_by_turn": [
+    29.7,
+    39.3,
+    54.8,
+    47.8,
+    63.3
+   ],
+   "label": "info-gain front"
+  },
+  "gemini-3.1-flash-lite-t0.0|wordle": {
+   "n_sessions": 149,
+   "win_rate": 61.7,
+   "commit_rate": 47.3,
+   "probe_rate": 52.7,
+   "early_commit": 46.7,
+   "late_commit": 34.1,
+   "fg_distinct": 1.0,
+   "shrink12": 0.032,
+   "first_commit": 1.78,
+   "commit_by_turn": [
+    53.7,
+    39.7,
+    37.4,
+    36.8,
+    31.5
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-26B-A4B-it-t1.0|wordle": {
+   "n_sessions": 149,
+   "win_rate": 77.9,
+   "commit_rate": 59.2,
+   "probe_rate": 40.8,
+   "early_commit": 52.0,
+   "late_commit": 62.8,
+   "fg_distinct": 1.0,
+   "shrink12": 0.033,
+   "first_commit": 1.85,
+   "commit_by_turn": [
+    58.4,
+    45.5,
+    52.8,
+    57.5,
+    68.1
+   ],
+   "label": "info-gain front"
+  },
+  "gemma-4-31B-it-t1.0|wordle": {
+   "n_sessions": 149,
+   "win_rate": 81.2,
+   "commit_rate": 59.9,
+   "probe_rate": 40.1,
+   "early_commit": 51.0,
+   "late_commit": 74.7,
+   "fg_distinct": 1.0,
+   "shrink12": 0.03,
+   "first_commit": 1.82,
+   "commit_by_turn": [
+    59.1,
+    42.9,
+    47.1,
+    67.4,
+    82.0
+   ],
+   "label": "info-gain front"
+  },
+  "gemma-4-E2B-it-t0.0|wordle": {
+   "n_sessions": 149,
+   "win_rate": 11.4,
+   "commit_rate": 10.7,
+   "probe_rate": 89.3,
+   "early_commit": 13.8,
+   "late_commit": 4.4,
+   "fg_distinct": 1.0,
+   "shrink12": 0.045,
+   "first_commit": 1.9,
+   "commit_by_turn": [
+    21.5,
+    6.1,
+    4.9,
+    5.1,
+    3.8
+   ],
+   "label": "flails"
+  },
+  "gemma-4-E4B-it-t0.0|wordle": {
+   "n_sessions": 149,
+   "win_rate": 23.5,
+   "commit_rate": 24.8,
+   "probe_rate": 75.2,
+   "early_commit": 29.1,
+   "late_commit": 18.5,
+   "fg_distinct": 1.0,
+   "shrink12": 0.038,
+   "first_commit": 1.64,
+   "commit_by_turn": [
+    39.9,
+    18.3,
+    7.6,
+    20.2,
+    16.9
+   ],
+   "label": "mixed"
+  },
+  "gpt-5-mini-t1.0|wordle": {
+   "n_sessions": 149,
+   "win_rate": 57.0,
+   "commit_rate": 46.5,
+   "probe_rate": 53.5,
+   "early_commit": 47.9,
+   "late_commit": 37.6,
+   "fg_distinct": 0.996,
+   "shrink12": 0.037,
+   "first_commit": 1.7,
+   "commit_by_turn": [
+    59.7,
+    36.1,
+    32.3,
+    39.8,
+    35.4
+   ],
+   "label": "mixed"
+  },
+  "gpt-oss-120b-t1.0|wordle": {
+   "n_sessions": 149,
+   "win_rate": 94.6,
+   "commit_rate": 95.7,
+   "probe_rate": 4.3,
+   "early_commit": 94.2,
+   "late_commit": 99.2,
+   "fg_distinct": 1.0,
+   "shrink12": 0.035,
+   "first_commit": 1.01,
+   "commit_by_turn": [
+    98.7,
+    89.7,
+    94.5,
+    98.3,
+    100.0
+   ],
+   "label": "follows clues"
+  },
+  "gpt-oss-20b-t1.0|wordle": {
+   "n_sessions": 149,
+   "win_rate": 78.5,
+   "commit_rate": 80.2,
+   "probe_rate": 19.8,
+   "early_commit": 79.2,
+   "late_commit": 76.2,
+   "fg_distinct": 0.97,
+   "shrink12": 0.033,
+   "first_commit": 1.11,
+   "commit_by_turn": [
+    91.9,
+    66.4,
+    68.5,
+    74.3,
+    78.0
+   ],
+   "label": "follows clues"
+  },
+  "Llama-3.1-8B-t1.0|wordle_et": {
+   "n_sessions": 150,
+   "win_rate": 0.0,
+   "commit_rate": 3.3,
+   "probe_rate": 96.7,
+   "early_commit": 3.8,
+   "late_commit": 0.0,
+   "fg_distinct": 0.87,
+   "shrink12": 0.061,
+   "first_commit": 1.0,
+   "commit_by_turn": [
+    7.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "flails"
+  },
+  "Qwen3.5-27B-t1.0|wordle_et": {
+   "n_sessions": 150,
+   "win_rate": 0.0,
+   "commit_rate": null,
+   "probe_rate": null,
+   "early_commit": null,
+   "late_commit": null,
+   "fg_distinct": null,
+   "shrink12": null,
+   "first_commit": null,
+   "commit_by_turn": [],
+   "label": "n/a"
+  },
+  "Qwen3.5-9B-t1.0|wordle_et": {
+   "n_sessions": 150,
+   "win_rate": 1.3,
+   "commit_rate": 27.3,
+   "probe_rate": 72.7,
+   "early_commit": 28.1,
+   "late_commit": 37.2,
+   "fg_distinct": 0.867,
+   "shrink12": 0.057,
+   "first_commit": 1.51,
+   "commit_by_turn": [
+    25.0,
+    31.3,
+    17.9,
+    7.7,
+    66.7
+   ],
+   "label": "mixed"
+  },
+  "gemini-3.1-flash-lite-t0.0|wordle_et": {
+   "n_sessions": 150,
+   "win_rate": 24.7,
+   "commit_rate": 45.5,
+   "probe_rate": 54.5,
+   "early_commit": 48.6,
+   "late_commit": 37.8,
+   "fg_distinct": 1.0,
+   "shrink12": 0.036,
+   "first_commit": 1.18,
+   "commit_by_turn": [
+    66.0,
+    31.3,
+    33.0,
+    36.4,
+    39.3
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-26B-A4B-it-t1.0|wordle_et": {
+   "n_sessions": 150,
+   "win_rate": 16.0,
+   "commit_rate": 39.6,
+   "probe_rate": 60.4,
+   "early_commit": 42.8,
+   "late_commit": 28.4,
+   "fg_distinct": 0.831,
+   "shrink12": 0.051,
+   "first_commit": 1.39,
+   "commit_by_turn": [
+    56.8,
+    28.9,
+    17.4,
+    25.0,
+    31.8
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-31B-it-t1.0|wordle_et": {
+   "n_sessions": 150,
+   "win_rate": 11.3,
+   "commit_rate": 36.6,
+   "probe_rate": 63.4,
+   "early_commit": 39.4,
+   "late_commit": 23.6,
+   "fg_distinct": 0.832,
+   "shrink12": 0.045,
+   "first_commit": 1.52,
+   "commit_by_turn": [
+    48.1,
+    30.6,
+    18.1,
+    21.0,
+    26.2
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-E2B-it-t0.0|wordle_et": {
+   "n_sessions": 150,
+   "win_rate": 0.0,
+   "commit_rate": null,
+   "probe_rate": null,
+   "early_commit": null,
+   "late_commit": null,
+   "fg_distinct": null,
+   "shrink12": null,
+   "first_commit": null,
+   "commit_by_turn": [],
+   "label": "n/a"
+  },
+  "gemma-4-E4B-it-t0.0|wordle_et": {
+   "n_sessions": 150,
+   "win_rate": 0.0,
+   "commit_rate": null,
+   "probe_rate": null,
+   "early_commit": null,
+   "late_commit": null,
+   "fg_distinct": null,
+   "shrink12": null,
+   "first_commit": null,
+   "commit_by_turn": [],
+   "label": "n/a"
+  },
+  "gpt-5-mini-t1.0|wordle_et": {
+   "n_sessions": 150,
+   "win_rate": 28.0,
+   "commit_rate": 29.7,
+   "probe_rate": 70.3,
+   "early_commit": 35.2,
+   "late_commit": 19.1,
+   "fg_distinct": 0.919,
+   "shrink12": 0.042,
+   "first_commit": 1.84,
+   "commit_by_turn": [
+    40.7,
+    29.7,
+    21.7,
+    24.6,
+    13.7
+   ],
+   "label": "mixed"
+  },
+  "gpt-oss-120b-t1.0|wordle_et": {
+   "n_sessions": 150,
+   "win_rate": 64.0,
+   "commit_rate": 90.4,
+   "probe_rate": 9.6,
+   "early_commit": 90.3,
+   "late_commit": 74.0,
+   "fg_distinct": 0.899,
+   "shrink12": 0.035,
+   "first_commit": 1.03,
+   "commit_by_turn": [
+    96.6,
+    84.1,
+    90.5,
+    83.3,
+    64.7
+   ],
+   "label": "follows clues"
+  },
+  "gpt-oss-20b-t1.0|wordle_et": {
+   "n_sessions": 150,
+   "win_rate": 35.3,
+   "commit_rate": 62.3,
+   "probe_rate": 37.7,
+   "early_commit": 69.7,
+   "late_commit": 41.5,
+   "fg_distinct": 0.907,
+   "shrink12": 0.045,
+   "first_commit": 1.14,
+   "commit_by_turn": [
+    85.7,
+    53.7,
+    41.4,
+    46.7,
+    36.2
+   ],
+   "label": "follows clues"
+  },
+  "Llama-3.1-8B-t1.0|wordle_pt": {
+   "n_sessions": 150,
+   "win_rate": 1.3,
+   "commit_rate": 7.1,
+   "probe_rate": 92.9,
+   "early_commit": 12.3,
+   "late_commit": 0.5,
+   "fg_distinct": 0.892,
+   "shrink12": 0.061,
+   "first_commit": 1.51,
+   "commit_by_turn": [
+    17.7,
+    7.0,
+    3.3,
+    0.0,
+    0.9
+   ],
+   "label": "flails"
+  },
+  "Qwen3.5-27B-t1.0|wordle_pt": {
+   "n_sessions": 150,
+   "win_rate": 32.7,
+   "commit_rate": 44.1,
+   "probe_rate": 55.9,
+   "early_commit": 38.3,
+   "late_commit": 72.7,
+   "fg_distinct": 0.699,
+   "shrink12": 0.052,
+   "first_commit": 1.77,
+   "commit_by_turn": [
+    41.1,
+    35.5,
+    53.9,
+    63.8,
+    81.5
+   ],
+   "label": "info-gain front"
+  },
+  "Qwen3.5-9B-t1.0|wordle_pt": {
+   "n_sessions": 150,
+   "win_rate": 18.7,
+   "commit_rate": 31.1,
+   "probe_rate": 68.9,
+   "early_commit": 29.1,
+   "late_commit": 30.0,
+   "fg_distinct": 0.895,
+   "shrink12": 0.05,
+   "first_commit": 1.82,
+   "commit_by_turn": [
+    29.1,
+    29.0,
+    32.4,
+    26.7,
+    33.3
+   ],
+   "label": "mixed"
+  },
+  "gemini-3.1-flash-lite-t0.0|wordle_pt": {
+   "n_sessions": 150,
+   "win_rate": 36.0,
+   "commit_rate": 33.7,
+   "probe_rate": 66.3,
+   "early_commit": 27.4,
+   "late_commit": 32.2,
+   "fg_distinct": 0.8,
+   "shrink12": 0.05,
+   "first_commit": 2.12,
+   "commit_by_turn": [
+    38.7,
+    16.1,
+    32.6,
+    29.6,
+    34.7
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-26B-A4B-it-t1.0|wordle_pt": {
+   "n_sessions": 150,
+   "win_rate": 35.3,
+   "commit_rate": 39.1,
+   "probe_rate": 60.9,
+   "early_commit": 35.2,
+   "late_commit": 44.2,
+   "fg_distinct": 0.964,
+   "shrink12": 0.035,
+   "first_commit": 1.91,
+   "commit_by_turn": [
+    40.9,
+    29.5,
+    29.7,
+    42.1,
+    46.3
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-31B-it-t1.0|wordle_pt": {
+   "n_sessions": 150,
+   "win_rate": 36.0,
+   "commit_rate": 37.6,
+   "probe_rate": 62.4,
+   "early_commit": 34.3,
+   "late_commit": 32.6,
+   "fg_distinct": 0.947,
+   "shrink12": 0.039,
+   "first_commit": 1.72,
+   "commit_by_turn": [
+    45.6,
+    23.0,
+    31.9,
+    32.5,
+    32.7
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-E2B-it-t0.0|wordle_pt": {
+   "n_sessions": 150,
+   "win_rate": 0.0,
+   "commit_rate": null,
+   "probe_rate": null,
+   "early_commit": null,
+   "late_commit": null,
+   "fg_distinct": null,
+   "shrink12": null,
+   "first_commit": null,
+   "commit_by_turn": [],
+   "label": "n/a"
+  },
+  "gemma-4-E4B-it-t0.0|wordle_pt": {
+   "n_sessions": 150,
+   "win_rate": 9.3,
+   "commit_rate": 27.0,
+   "probe_rate": 73.0,
+   "early_commit": 33.9,
+   "late_commit": 12.6,
+   "fg_distinct": 1.0,
+   "shrink12": 0.057,
+   "first_commit": 1.49,
+   "commit_by_turn": [
+    46.0,
+    21.7,
+    13.5,
+    16.8,
+    8.3
+   ],
+   "label": "mixed"
+  },
+  "gpt-5-mini-t1.0|wordle_pt": {
+   "n_sessions": 150,
+   "win_rate": 29.3,
+   "commit_rate": 29.0,
+   "probe_rate": 71.0,
+   "early_commit": 34.5,
+   "late_commit": 21.6,
+   "fg_distinct": 0.78,
+   "shrink12": 0.049,
+   "first_commit": 1.73,
+   "commit_by_turn": [
+    42.7,
+    26.4,
+    17.0,
+    22.6,
+    20.7
+   ],
+   "label": "mixed"
+  },
+  "gpt-oss-120b-t1.0|wordle_pt": {
+   "n_sessions": 150,
+   "win_rate": 71.3,
+   "commit_rate": 94.6,
+   "probe_rate": 5.4,
+   "early_commit": 96.2,
+   "late_commit": 80.8,
+   "fg_distinct": 0.849,
+   "shrink12": 0.037,
+   "first_commit": 1.02,
+   "commit_by_turn": [
+    98.7,
+    93.8,
+    94.3,
+    87.3,
+    74.2
+   ],
+   "label": "follows clues"
+  },
+  "gpt-oss-20b-t1.0|wordle_pt": {
+   "n_sessions": 150,
+   "win_rate": 53.3,
+   "commit_rate": 76.0,
+   "probe_rate": 24.0,
+   "early_commit": 77.7,
+   "late_commit": 60.4,
+   "fg_distinct": 0.955,
+   "shrink12": 0.032,
+   "first_commit": 1.09,
+   "commit_by_turn": [
+    93.4,
+    61.9,
+    63.4,
+    56.1,
+    64.7
+   ],
+   "label": "follows clues"
+  },
+  "gemini-3.1-flash-lite-t0.0|wordle_jam": {
+   "n_sessions": 150,
+   "win_rate": 11.3,
+   "commit_rate": 48.1,
+   "probe_rate": 51.9,
+   "early_commit": 66.1,
+   "late_commit": 32.6,
+   "fg_distinct": 0.856,
+   "shrink12": 0.219,
+   "first_commit": 1.35,
+   "commit_by_turn": [
+    75.7,
+    56.5,
+    44.4,
+    46.8,
+    38.6,
+    28.9,
+    36.4
+   ],
+   "label": "follows clues"
+  },
+  "gemma-4-31B-it-t1.0|wordle_jam": {
+   "n_sessions": 150,
+   "win_rate": 12.7,
+   "commit_rate": 45.4,
+   "probe_rate": 54.6,
+   "early_commit": 50.8,
+   "late_commit": 34.4,
+   "fg_distinct": 0.938,
+   "shrink12": 0.193,
+   "first_commit": 1.75,
+   "commit_by_turn": [
+    58.5,
+    43.1,
+    45.0,
+    52.6,
+    36.1,
+    33.0,
+    35.7
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-E2B-it-t0.0|wordle_jam": {
+   "n_sessions": 150,
+   "win_rate": 0.0,
+   "commit_rate": null,
+   "probe_rate": null,
+   "early_commit": null,
+   "late_commit": null,
+   "fg_distinct": null,
+   "shrink12": null,
+   "first_commit": null,
+   "commit_by_turn": [],
+   "label": "n/a"
+  },
+  "gemma-4-E4B-it-t0.0|wordle_jam": {
+   "n_sessions": 150,
+   "win_rate": 2.0,
+   "commit_rate": 8.0,
+   "probe_rate": 92.0,
+   "early_commit": 17.1,
+   "late_commit": 2.8,
+   "fg_distinct": 1.0,
+   "shrink12": 0.328,
+   "first_commit": 2.26,
+   "commit_by_turn": [
+    15.4,
+    18.8,
+    6.8,
+    6.2,
+    1.4,
+    2.8,
+    2.8
+   ],
+   "label": "flails"
+  },
+  "gpt-5-mini-t1.0|wordle_jam": {
+   "n_sessions": 150,
+   "win_rate": 32.7,
+   "commit_rate": 96.4,
+   "probe_rate": 3.6,
+   "early_commit": 99.7,
+   "late_commit": 88.6,
+   "fg_distinct": 0.956,
+   "shrink12": 0.243,
+   "first_commit": 1.0,
+   "commit_by_turn": [
+    100.0,
+    99.3,
+    98.6,
+    97.2,
+    96.2,
+    91.7,
+    85.4
+   ],
+   "label": "follows clues"
+  },
+  "Llama-3.1-8B-t1.0|wordle_jam": {
+   "n_sessions": 150,
+   "win_rate": 0.0,
+   "commit_rate": 3.3,
+   "probe_rate": 96.7,
+   "early_commit": 5.7,
+   "late_commit": 0.0,
+   "fg_distinct": 0.94,
+   "shrink12": 0.299,
+   "first_commit": 2.18,
+   "commit_by_turn": [
+    5.6,
+    5.8,
+    5.0,
+    0.0,
+    1.9,
+    0.0,
+    0.0
+   ],
+   "label": "flails"
+  },
+  "gemma-4-26B-A4B-it-t1.0|wordle_jam": {
+   "n_sessions": 150,
+   "win_rate": 6.0,
+   "commit_rate": 34.6,
+   "probe_rate": 65.4,
+   "early_commit": 50.8,
+   "late_commit": 23.9,
+   "fg_distinct": 0.997,
+   "shrink12": 0.217,
+   "first_commit": 1.2,
+   "commit_by_turn": [
+    79.2,
+    22.3,
+    10.2,
+    23.1,
+    30.6,
+    20.7,
+    27.1
+   ],
+   "label": "mixed"
+  },
+  "Qwen3.5-9B-t1.0|wordle_jam": {
+   "n_sessions": 150,
+   "win_rate": 3.3,
+   "commit_rate": 25.3,
+   "probe_rate": 74.7,
+   "early_commit": 32.4,
+   "late_commit": 19.4,
+   "fg_distinct": 0.862,
+   "shrink12": 0.272,
+   "first_commit": 2.1,
+   "commit_by_turn": [
+    36.4,
+    28.3,
+    22.9,
+    25.0,
+    17.0,
+    25.3,
+    13.4
+   ],
+   "label": "mixed"
+  },
+  "gpt-oss-120b-t1.0|wordle_jam": {
+   "n_sessions": 128,
+   "win_rate": 35.9,
+   "commit_rate": 94.5,
+   "probe_rate": 5.5,
+   "early_commit": 95.6,
+   "late_commit": 97.7,
+   "fg_distinct": 0.935,
+   "shrink12": 0.203,
+   "first_commit": 1.01,
+   "commit_by_turn": [
+    99.2,
+    91.9,
+    91.6,
+    91.2,
+    95.2,
+    96.7,
+    98.7
+   ],
+   "label": "follows clues"
+  },
+  "gpt-oss-20b-t1.0|wordle_jam": {
+   "n_sessions": 130,
+   "win_rate": 13.8,
+   "commit_rate": 70.7,
+   "probe_rate": 29.3,
+   "early_commit": 79.3,
+   "late_commit": 60.0,
+   "fg_distinct": 0.942,
+   "shrink12": 0.191,
+   "first_commit": 1.25,
+   "commit_by_turn": [
+    83.6,
+    75.0,
+    71.1,
+    69.0,
+    68.0,
+    60.0,
+    60.0
+   ],
+   "label": "follows clues"
+  }
+ },
+ "llm_by_model": {
+  "Llama-3.1-8B-t1.0": {
+   "n_sessions": 1349,
+   "win_rate": 1.2,
+   "commit_rate": 6.6,
+   "probe_rate": 93.4,
+   "early_commit": 9.7,
+   "late_commit": 0.0,
+   "fg_distinct": 0.927,
+   "shrink12": 0.07,
+   "first_commit": 1.7,
+   "commit_by_turn": [
+    13.9,
+    5.4,
+    3.9,
+    1.3,
+    2.3,
+    0.0,
+    0.0
+   ],
+   "label": "flails"
+  },
+  "Qwen3.5-27B-t1.0": {
+   "n_sessions": 1199,
+   "win_rate": 14.8,
+   "commit_rate": 47.2,
+   "probe_rate": 52.8,
+   "early_commit": 43.2,
+   "late_commit": 56.3,
+   "fg_distinct": 0.925,
+   "shrink12": 0.043,
+   "first_commit": 1.44,
+   "commit_by_turn": [
+    51.3,
+    35.1,
+    41.8,
+    50.9,
+    61.8
+   ],
+   "label": "info-gain front"
+  },
+  "Qwen3.5-9B-t1.0": {
+   "n_sessions": 1349,
+   "win_rate": 10.6,
+   "commit_rate": 25.4,
+   "probe_rate": 74.6,
+   "early_commit": 24.9,
+   "late_commit": 19.4,
+   "fg_distinct": 0.923,
+   "shrink12": 0.058,
+   "first_commit": 1.82,
+   "commit_by_turn": [
+    26.7,
+    23.2,
+    23.0,
+    25.0,
+    26.7,
+    25.3,
+    13.4
+   ],
+   "label": "flails"
+  },
+  "gemini-3.1-flash-lite-t0.0": {
+   "n_sessions": 1349,
+   "win_rate": 33.4,
+   "commit_rate": 42.7,
+   "probe_rate": 57.3,
+   "early_commit": 44.7,
+   "late_commit": 32.6,
+   "fg_distinct": 0.917,
+   "shrink12": 0.049,
+   "first_commit": 1.64,
+   "commit_by_turn": [
+    52.6,
+    36.7,
+    35.3,
+    36.2,
+    37.2,
+    28.9,
+    36.4
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-26B-A4B-it-t1.0": {
+   "n_sessions": 1349,
+   "win_rate": 26.8,
+   "commit_rate": 38.6,
+   "probe_rate": 61.4,
+   "early_commit": 39.7,
+   "late_commit": 23.9,
+   "fg_distinct": 0.958,
+   "shrink12": 0.048,
+   "first_commit": 1.65,
+   "commit_by_turn": [
+    49.9,
+    29.5,
+    28.2,
+    32.2,
+    36.4,
+    20.7,
+    27.1
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-31B-it-t1.0": {
+   "n_sessions": 1349,
+   "win_rate": 27.1,
+   "commit_rate": 39.2,
+   "probe_rate": 60.8,
+   "early_commit": 39.3,
+   "late_commit": 34.4,
+   "fg_distinct": 0.945,
+   "shrink12": 0.048,
+   "first_commit": 1.66,
+   "commit_by_turn": [
+    47.9,
+    30.7,
+    31.9,
+    37.7,
+    33.9,
+    33.0,
+    35.7
+   ],
+   "label": "mixed"
+  },
+  "gemma-4-E2B-it-t0.0": {
+   "n_sessions": 1349,
+   "win_rate": 1.6,
+   "commit_rate": 5.0,
+   "probe_rate": 95.0,
+   "early_commit": 7.2,
+   "late_commit": 1.8,
+   "fg_distinct": 1.0,
+   "shrink12": 0.095,
+   "first_commit": 1.81,
+   "commit_by_turn": [
+    9.6,
+    4.7,
+    1.5,
+    1.6,
+    1.9
+   ],
+   "label": "flails"
+  },
+  "gemma-4-E4B-it-t0.0": {
+   "n_sessions": 1349,
+   "win_rate": 7.9,
+   "commit_rate": 17.7,
+   "probe_rate": 82.3,
+   "early_commit": 20.7,
+   "late_commit": 2.8,
+   "fg_distinct": 0.95,
+   "shrink12": 0.061,
+   "first_commit": 1.8,
+   "commit_by_turn": [
+    27.7,
+    13.7,
+    8.5,
+    12.4,
+    8.7,
+    2.8,
+    2.8
+   ],
+   "label": "flails"
+  },
+  "gpt-5-mini-t1.0": {
+   "n_sessions": 1349,
+   "win_rate": 30.3,
+   "commit_rate": 37.7,
+   "probe_rate": 62.3,
+   "early_commit": 42.0,
+   "late_commit": 88.6,
+   "fg_distinct": 0.933,
+   "shrink12": 0.054,
+   "first_commit": 1.68,
+   "commit_by_turn": [
+    49.8,
+    34.1,
+    30.8,
+    31.7,
+    28.7,
+    91.7,
+    85.4
+   ],
+   "label": "info-gain front"
+  },
+  "gpt-oss-120b-t1.0": {
+   "n_sessions": 1327,
+   "win_rate": 66.5,
+   "commit_rate": 91.1,
+   "probe_rate": 8.9,
+   "early_commit": 91.6,
+   "late_commit": 97.7,
+   "fg_distinct": 0.904,
+   "shrink12": 0.047,
+   "first_commit": 1.04,
+   "commit_by_turn": [
+    96.4,
+    86.8,
+    89.8,
+    86.0,
+    83.3,
+    96.7,
+    98.7
+   ],
+   "label": "follows clues"
+  },
+  "gpt-oss-20b-t1.0": {
+   "n_sessions": 1329,
+   "win_rate": 45.7,
+   "commit_rate": 70.0,
+   "probe_rate": 30.0,
+   "early_commit": 74.8,
+   "late_commit": 60.0,
+   "fg_distinct": 0.945,
+   "shrink12": 0.046,
+   "first_commit": 1.16,
+   "commit_by_turn": [
+    86.0,
+    63.5,
+    56.9,
+    58.0,
+    51.5,
+    60.0,
+    60.0
+   ],
+   "label": "follows clues"
+  }
+ },
+ "llm_by_lang": {
+  "wordle_de": {
+   "n_sessions": 1650,
+   "win_rate": 32.2,
+   "commit_rate": 46.1,
+   "probe_rate": 53.9,
+   "early_commit": 46.0,
+   "late_commit": 34.2,
+   "fg_distinct": 0.948,
+   "shrink12": 0.042,
+   "first_commit": 1.52,
+   "commit_by_turn": [
+    53.3,
+    38.6,
+    38.1,
+    36.7,
+    31.7
+   ],
+   "label": "mixed"
+  },
+  "wordle_lv": {
+   "n_sessions": 1650,
+   "win_rate": 11.6,
+   "commit_rate": 25.8,
+   "probe_rate": 74.2,
+   "early_commit": 27.6,
+   "late_commit": 14.4,
+   "fg_distinct": 0.985,
+   "shrink12": 0.062,
+   "first_commit": 1.5,
+   "commit_by_turn": [
+    31.3,
+    24.0,
+    19.6,
+    17.2,
+    11.6
+   ],
+   "label": "mixed"
+  },
+  "wordle_es": {
+   "n_sessions": 1650,
+   "win_rate": 26.1,
+   "commit_rate": 39.1,
+   "probe_rate": 60.9,
+   "early_commit": 41.3,
+   "late_commit": 27.1,
+   "fg_distinct": 0.884,
+   "shrink12": 0.044,
+   "first_commit": 1.55,
+   "commit_by_turn": [
+    49.8,
+    32.9,
+    30.1,
+    29.7,
+    24.5
+   ],
+   "label": "mixed"
+  },
+  "wordle_fr": {
+   "n_sessions": 1650,
+   "win_rate": 23.0,
+   "commit_rate": 39.4,
+   "probe_rate": 60.6,
+   "early_commit": 42.8,
+   "late_commit": 23.3,
+   "fg_distinct": 0.958,
+   "shrink12": 0.044,
+   "first_commit": 1.44,
+   "commit_by_turn": [
+    50.4,
+    35.1,
+    29.6,
+    25.6,
+    21.0
+   ],
+   "label": "mixed"
+  },
+  "wordle_lt": {
+   "n_sessions": 1650,
+   "win_rate": 15.5,
+   "commit_rate": 37.3,
+   "probe_rate": 62.7,
+   "early_commit": 37.0,
+   "late_commit": 23.6,
+   "fg_distinct": 0.928,
+   "shrink12": 0.052,
+   "first_commit": 1.51,
+   "commit_by_turn": [
+    42.2,
+    31.8,
+    30.5,
+    24.7,
+    22.5
+   ],
+   "label": "mixed"
+  },
+  "wordle": {
+   "n_sessions": 1639,
+   "win_rate": 50.5,
+   "commit_rate": 48.6,
+   "probe_rate": 51.4,
+   "early_commit": 47.1,
+   "late_commit": 36.3,
+   "fg_distinct": 0.996,
+   "shrink12": 0.036,
+   "first_commit": 1.57,
+   "commit_by_turn": [
+    54.9,
+    39.4,
+    38.9,
+    39.0,
+    33.6
+   ],
+   "label": "mixed"
+  },
+  "wordle_et": {
+   "n_sessions": 1650,
+   "win_rate": 16.4,
+   "commit_rate": 44.5,
+   "probe_rate": 55.5,
+   "early_commit": 48.0,
+   "late_commit": 26.8,
+   "fg_distinct": 0.892,
+   "shrink12": 0.045,
+   "first_commit": 1.32,
+   "commit_by_turn": [
+    56.8,
+    39.2,
+    32.3,
+    30.1,
+    23.4
+   ],
+   "label": "mixed"
+  },
+  "wordle_pt": {
+   "n_sessions": 1650,
+   "win_rate": 29.4,
+   "commit_rate": 42.2,
+   "probe_rate": 57.8,
+   "early_commit": 42.0,
+   "late_commit": 30.1,
+   "fg_distinct": 0.877,
+   "shrink12": 0.045,
+   "first_commit": 1.58,
+   "commit_by_turn": [
+    49.7,
+    34.4,
+    35.0,
+    32.0,
+    28.2
+   ],
+   "label": "mixed"
+  },
+  "wordle_jam": {
+   "n_sessions": 1458,
+   "win_rate": 11.4,
+   "commit_rate": 49.5,
+   "probe_rate": 50.5,
+   "early_commit": 58.0,
+   "late_commit": 39.8,
+   "fg_distinct": 0.937,
+   "shrink12": 0.234,
+   "first_commit": 1.4,
+   "commit_by_turn": [
+    64.7,
+    51.4,
+    46.3,
+    48.4,
+    44.5,
+    40.3,
+    39.4
+   ],
+   "label": "follows clues"
+  }
+ },
+ "human_by_lang": {
+  "wordle_lv": {
+   "n_sessions": 6,
+   "win_rate": 66.7,
+   "commit_rate": 57.8,
+   "probe_rate": 42.2,
+   "early_commit": 55.0,
+   "late_commit": 50.0,
+   "fg_distinct": 1.0,
+   "shrink12": 0.037,
+   "first_commit": 2.5,
+   "commit_by_turn": [
+    50.0,
+    60.0,
+    40.0,
+    25.0,
+    75.0
+   ],
+   "label": "follows clues"
+  },
+  "wordle": {
+   "n_sessions": 26,
+   "win_rate": 88.5,
+   "commit_rate": 49.3,
+   "probe_rate": 50.7,
+   "early_commit": 30.0,
+   "late_commit": 68.8,
+   "fg_distinct": 0.992,
+   "shrink12": 0.034,
+   "first_commit": 2.58,
+   "commit_by_turn": [
+    28.0,
+    32.0,
+    56.5,
+    62.5,
+    75.0
+   ],
+   "label": "info-gain front"
+  },
+  "wordle_pt": {
+   "n_sessions": 2,
+   "win_rate": 50.0,
+   "commit_rate": 37.5,
+   "probe_rate": 62.5,
+   "early_commit": 50.0,
+   "late_commit": 25.0,
+   "fg_distinct": 1.0,
+   "shrink12": 0.05,
+   "first_commit": 1.0,
+   "commit_by_turn": [
+    50.0,
+    50.0,
+    0.0,
+    50.0,
+    0.0
+   ],
+   "label": "mixed"
+  },
+  "wordle_fr": {
+   "n_sessions": 6,
+   "win_rate": 66.7,
+   "commit_rate": 61.1,
+   "probe_rate": 38.9,
+   "early_commit": 41.6,
+   "late_commit": 75.0,
+   "fg_distinct": 0.967,
+   "shrink12": 0.071,
+   "first_commit": 2.67,
+   "commit_by_turn": [
+    50.0,
+    33.3,
+    66.7,
+    50.0,
+    100.0
+   ],
+   "label": "info-gain front"
+  },
+  "wordle_de": {
+   "n_sessions": 2,
+   "win_rate": 100.0,
+   "commit_rate": 50.0,
+   "probe_rate": 50.0,
+   "early_commit": 25.0,
+   "late_commit": 75.0,
+   "fg_distinct": 0.8,
+   "shrink12": 0.034,
+   "first_commit": 3.0,
+   "commit_by_turn": [
+    0.0,
+    50.0,
+    50.0,
+    100.0
+   ],
+   "label": "info-gain front"
+  },
+  "wordle_jam": {
+   "n_sessions": 6,
+   "win_rate": 16.7,
+   "commit_rate": 34.5,
+   "probe_rate": 65.5,
+   "early_commit": 58.4,
+   "late_commit": 0.0,
+   "fg_distinct": 1.0,
+   "shrink12": 0.187,
+   "first_commit": 1.4,
+   "commit_by_turn": [
+    66.7,
+    50.0,
+    20.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "follows clues"
+  },
+  "wordle_es": {
+   "n_sessions": 1,
+   "win_rate": 100.0,
+   "commit_rate": 40.0,
+   "probe_rate": 60.0,
+   "early_commit": 0.0,
+   "late_commit": 100.0,
+   "fg_distinct": 1.0,
+   "shrink12": 0.077,
+   "first_commit": 4.0,
+   "commit_by_turn": [
+    0.0,
+    0.0,
+    0.0,
+    100.0,
+    100.0
+   ],
+   "label": "info-gain front"
+  }
+ },
+ "model_name": {
+  "Llama-3.1-8B-t1.0": "Llama-3.1-8B",
+  "Qwen3.5-27B-t1.0": "Qwen3.5-27B",
+  "Qwen3.5-9B-t1.0": "Qwen3.5-9B",
+  "gemini-3.1-flash-lite-t0.0": "gemini-3.1-flash-lite",
+  "gemma-4-26B-A4B-it-t1.0": "gemma-4-26B-A4B-it",
+  "gemma-4-31B-it-t1.0": "gemma-4-31B-it",
+  "gemma-4-E2B-it-t0.0": "gemma-4-E2B-it",
+  "gemma-4-E4B-it-t0.0": "gemma-4-E4B-it",
+  "gpt-5-mini-t1.0": "gpt-5-mini",
+  "gpt-oss-120b-t1.0": "gpt-oss-120b",
+  "gpt-oss-20b-t1.0": "gpt-oss-20b"
+ }
+}
