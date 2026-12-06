@@ -293,7 +293,7 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
     rows.forEach(function (l) {
       var cls = l.n_turns === 8 ? ' class="ja"' : '';
       h += '<tr' + cls + '><td>' + esc(l.display) + (l.reference ? ' <span class="tt-mut">(retired)</span>' : '') + '</td>' +
-        '<td>' + l.n_words.toLocaleString() + (l.n_merged ? ' <span class="tt-mut">(+ ' + l.n_merged + ')</span>' : '') + '</td>' +
+        '<td>' + l.n_words.toLocaleString() + '</td>' +
         '<td>' + l.n + '</td><td>' + l.n_seeds + '</td>' +
         '<td class="rate ' + rateClass(l.win_rate_mean) + '">' + l.win_rate_mean.toFixed(1) + ' (' + l.win_rate_std.toFixed(1) + ')</td>' +
         (l.info ? '<td class="rate ' + rateClass(l.info.win_rate_mean) + '">' + l.info.win_rate_mean.toFixed(1) + ' (' + l.info.win_rate_std.toFixed(1) + ')</td>' : '<td class="tt-mut">—</td>') +
