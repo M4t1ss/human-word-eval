@@ -23,7 +23,7 @@ Usage:
     python3 analyze_playstyle.py [--out playstyle.json]
 """
 import importlib.util
-import json, os, sys, time, math
+import json, os, sys, time, math, glob
 from collections import defaultdict
 import numpy as np
 
@@ -32,7 +32,10 @@ WB = os.path.normpath(os.path.join(HERE, "..", "wordle-bench"))
 sys.path.insert(0, WB)
 
 LLM = os.path.join(HERE, "llm.json")
-HUMAN = os.path.join(HERE, "human-results.jsonl")
+# All human results files: the live collector (human-results.jsonl) plus the
+# archived EMNLP Latvian corpus (human-results-emnlp.jsonl). Both carry full
+# guess sequences, so play style can use every recorded human game.
+HUMAN_GLOB = os.path.join(HERE, "human-results*.jsonl")
 
 
 def _load_ds():
@@ -112,8 +115,22 @@ def build_variant_tables(v, ds):
     row2word = words
     word2row = {w: i for i, w in enumerate(words)}
     n_turns = data["n_turns"]
+    # fast-path precomputes for survivor_mask (per-guess replay over 60k+ games):
+    #   unitcnt[row, cu] = occurrences of unit cu in word row (int8)
+    #   rows_by_L[L]      = word rows of width L
+    units = list(u2i.keys())
+    # pad with -1 so unit id 0 is not counted in the padding slots
+    Wfull = np.full((len(words), Lmax + 1), -1, dtype=np.int32)
+    Wfull[:, :Lmax] = W
+    unitcnt = np.zeros((len(words), len(units)), dtype=np.int8)
+    for cu, u in enumerate(units):
+        unitcnt[:, cu] = (Wfull == cu).sum(axis=1)
+    rows_by_L = {}
+    for L in np.unique(width):
+        rows_by_L[int(L)] = np.flatnonzero(width == L)
     return dict(W=W, width=width, row2word=row2word, word2row=word2row,
-                n_turns=n_turns, key=key, u2i=u2i)
+                n_turns=n_turns, key=key, u2i=u2i, unitcnt=unitcnt,
+                rows_by_L=rows_by_L)
 
 
 def survivor_mask(tbl, t_row, g_row):
@@ -121,14 +138,14 @@ def survivor_mask(tbl, t_row, g_row):
     against target t_row, i.e. { w : feedback(w, g) == f } where f = feedback(t, g).
     The target is always a member of this set (verified against a brute-force
     reference implementation)."""
-    W = tbl["W"]; width = tbl["width"]; key = tbl["key"]
+    W = tbl["W"]; key = tbl["key"]; u2i = tbl["u2i"]
     t_units = key[t_row]; g_units = key[g_row]; L = len(t_units)
     f = _ds.feedback_units(t_units, g_units)
-    rows = np.flatnonzero(width == L)
-    if len(rows) == 0:
+    rows = tbl["rows_by_L"].get(L)
+    if rows is None or len(rows) == 0:
         return np.zeros(W.shape[0], dtype=bool)
     Wc = W[rows, :L]
-    g_int = np.array([tbl["u2i"][u] for u in g_units], dtype=np.int32)
+    g_int = np.array([u2i[u] for u in g_units], dtype=np.int32)
     # condition A: exactly the green positions match the guess
     need_green = np.array([1 if c == 1 else 0 for c in f], dtype=np.int32)
     Wg = (Wc == g_int[None, :]).astype(np.int32)
@@ -136,18 +153,18 @@ def survivor_mask(tbl, t_row, g_row):
     # condition B: for every unit in the guess, min(occurrences in w, occurrences
     # in the guess) == greens + yellows the game reported for that unit
     from collections import Counter
+    unitcnt = tbl["unitcnt"][rows, :]
     condB = np.ones(len(rows), dtype=bool)
     for u, n_g in Counter(g_units).items():
-        cu = tbl["u2i"][u]
+        cu = u2i[u]
         green_u = sum(1 for i in range(L) if f[i] == 1 and g_units[i] == u)
         yellow_u = sum(1 for i in range(L) if f[i] == 2 and g_units[i] == u)
         target_u = green_u + yellow_u
-        cnt = (Wc == cu).sum(axis=1)
+        cnt = unitcnt[:, cu]
         condB &= (np.minimum(cnt, n_g) == target_u)
     mask = np.zeros(W.shape[0], dtype=bool)
     mask[rows] = condA & condB
     return mask
-
 
 
 def fb_code(tbl, t_row, g_row):
@@ -311,25 +328,29 @@ def main():
     # ---- Human (live, has guesses) ----
     hum_groups = defaultdict(list)   # lang -> [metrics]
     h_analyzed = 0
-    for line in open(HUMAN, encoding="utf-8"):
-        line = line.strip()
-        if not line:
-            continue
-        d = json.loads(line)
-        lang = d.get("lang")
-        if lang == "wordle_ja":   # retired 5-kana variant; 4-mora only
-            continue
-        guesses = d.get("guesses") or []
-        target = d.get("target_word")
-        if not guesses or not target:
-            continue
-        T = tbl(lang)
-        r = analyze_one(T, target, guesses)
-        if r is None:
-            continue
-        h_analyzed += 1
-        hum_groups[lang].append(dict(r, win=bool(d.get("won"))))
-    print(f"Human: analyzed {h_analyzed} sessions", file=sys.stderr)
+    h_skipped = 0
+    for path in sorted(glob.glob(HUMAN_GLOB)):
+        for line in open(path, encoding="utf-8"):
+            line = line.strip()
+            if not line:
+                continue
+            d = json.loads(line)
+            lang = d.get("lang")
+            if lang == "wordle_ja":   # retired 5-kana variant; 4-mora only
+                continue
+            guesses = d.get("guesses") or []
+            target = d.get("target_word")
+            if not guesses or not target:
+                h_skipped += 1
+                continue
+            T = tbl(lang)
+            r = analyze_one(T, target, guesses)
+            if r is None:
+                h_skipped += 1
+                continue
+            h_analyzed += 1
+            hum_groups[lang].append(dict(r, win=bool(d.get("won"))))
+    print(f"Human: analyzed {h_analyzed} sessions ({h_skipped} skipped/undecodable)", file=sys.stderr)
     out_human_by_lang = {lang: _agg(gs) for lang, gs in hum_groups.items()}
 
     result = dict(

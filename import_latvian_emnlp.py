@@ -67,6 +67,7 @@ def main():
                 "difficulty": tier,
                 "target_word": target,
                 "guess_count": len(guesses),
+                "guesses": [g.lower() for g in guesses],  # raw file is uppercase; game lists are lowercase
                 "won": won,
                 "source": "emnlp",  # Vārdulis corpus via the EMNLP paper
             })
