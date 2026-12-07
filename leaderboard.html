@@ -180,7 +180,7 @@ table.detail td .sw { display: inline-block; width: 9px; height: 9px; border-rad
   <div class="card" style="overflow-x:auto"><div class="hm" id="first-hm"></div></div>
 
   <h2>Consistency: wasted turns</h2>
-  <div class="secnote">A turn is <b>wasted</b> when the model <b>repeats a guess it already played</b> (the answer is identical, the turn is pure noise) or <b>guesses a word made entirely of letters already proven grey</b> (every letter is known to be absent — no new information). The third chart is softer: how often dead letters are reused in guesses that <i>also</i> contain still-live letters (a word can be a legitimate play even with some grey letters in it). All bars = share of games affected or slots used.</div>
+  <div class="secnote">One table, one row per model. <b>Repeated guesses</b> = the model replayed a word it had already tried (identical feedback, the turn is pure noise). <b>All-dead-letter guesses</b> = a word made entirely of letters already proven grey — zero new information. <b>Dead-letter reuse</b> is softer: how often known-dead letters show up in guesses that <i>also</i> contain still-live letters (a word can be a legitimate play even with some grey letters in it). <b>Wasted turns</b> = the games that contained at least one of the two (total wasted turns shown in parens — one game can waste several). Click a column header to sort, a row for the model's full breakdown.</div>
   <div id="consistency"></div>
 
   <h2>Abort rate by language</h2>
@@ -431,8 +431,9 @@ function buildConsistency() {
       for (var k in p) {
         var pl = p[k];
         if (!pl || !pl[0] || !pl[0].length) continue;
-        var e = (acc[k] = acc[k] || { games: 0, reps: 0, rep_games: 0, dead_used: 0, dead_slots: 0, all_dead: 0, by_lang: {} });
+        var e = (acc[k] = acc[k] || { games: 0, reps: 0, rep_games: 0, dead_used: 0, dead_slots: 0, all_dead: 0, waste_games: 0, by_lang: {} });
         e.games++;
+        var gameWasted = false;
         var seen = {}, dead = {};
         var dup = 0, dUsed = 0, dSlots = 0, allDead = 0;
         for (var i = 0; i < pl[0].length; i++) {
@@ -446,11 +447,14 @@ function buildConsistency() {
             if (nu > 0 && du === nu) allDead++;
           }
           if (seen[g]) dup++;
+          if (dup) gameWasted = true;
           seen[g] = 1;
           for (var c = 0; c < g.length; c++) if (cols[c] === 'grey') dead[g[c]] = 1;
         }
         e.reps += dup; if (dup) e.rep_games++;
+        if (allDead) gameWasted = true;
         e.dead_used += dUsed; e.dead_slots += dSlots; e.all_dead += allDead;
+        if (gameWasted) e.waste_games++;
         var bl = (e.by_lang[lg] = e.by_lang[lg] || { reps: 0, all_dead: 0 });
         bl.reps += dup; bl.all_dead += allDead;
       }
@@ -848,40 +852,88 @@ function renderFirstHeatmap() {
   });
 }
 
-/* ═══════════ Consistency: wasted turns ═══════════ */
-function consBars(title, sub, k, fn, fmt, color) {
-  var rows = Object.keys(CONS || {}).filter(function (x) { return LLM.stats.overall[x]; })
-    .map(function (k) { return { k: k, v: fn(k) }; })
-    .sort(function (a, b) { return b.v - a.v; });
-  var max = Math.max(0.001, rows.length ? rows[0].v : 0);
-  var h = '<div class="card" style="margin-bottom:14px">' +
-    '<div style="font-size:.8rem;font-weight:700;margin-bottom:2px">' + title + '</div>' +
-    '<div class="tt-mut" style="font-size:.7rem;margin-bottom:8px">' + sub + '</div>';
-  rows.forEach(function (r) {
-    var w = Math.min(100, (r.v / max) * 100);
-    h += '<div class="pn-bar" style="grid-template-columns:190px 1fr 150px;cursor:pointer" data-k="' + esc(r.k) + '" title="Click for ' + esc(shortName(r.k)) + '"\u2019s full breakdown">' +
-      '<span class="lab">' + esc(shortName(r.k)) + '</span>' +
-      '<div class="mini-track"><div class="mini-fill" style="width:' + w.toFixed(1) + '%;background:' + color + (w < 12 ? ';opacity:.55' : '') + '"></div></div>' +
-      '<span class="val">' + fmt(r) + '</span></div>';
-  });
-  return h + '</div>';
+/* ═══════════ Consistency: wasted turns (one sortable table) ═══════════ */
+var consSort = { col: 'waste', dir: -1 };
+function consCell(v, max, color, sub) {
+  var w = max ? Math.min(100, (v / max) * 100) : 0;
+  return '<td style="min-width:140px"><div class="mini-track" style="height:9px;margin-bottom:3px"><div class="mini-fill" style="width:' + w.toFixed(1) + '%;background:' + color + '"></div></div>' +
+    '<div style="font-size:.68rem;color:var(--muted);white-space:nowrap">' + sub + '</div></td>';
 }
 function renderConsistency() {
   var el = document.getElementById('consistency');
   if (!el || !CONS) return;
-  var html = '';
-  html += consBars('Repeated guesses', 'Share of games in which the model played the same word more than once (each repeat = one wasted turn).', null,
-    function (k) { var e = CONS[k]; return 100 * e.rep_games / e.games; },
-    function (r) { var e = CONS[r.k]; return e.reps + ' repeats · ' + e.rep_games + '/' + e.games + ' games'; }, '#f472b6');
-  html += consBars('Guesses made of only dead letters', 'Share of games with a guess whose every letter was already proven grey — zero new information.', null,
-    function (k) { var e = CONS[k]; return 100 * e.all_dead / e.games; },
-    function (r) { var e = CONS[r.k]; return e.all_dead + ' such guesses'; }, '#fb7185');
-  html += consBars('Dead-letter reuse (softer)', 'Share of letter slots (in turns 2+) filled with letters already proven grey, even in otherwise-living guesses. High = lots of filler from the known-absent pool.', null,
-    function (k) { var e = CONS[k]; return e.dead_slots ? 100 * e.dead_used / e.dead_slots : 0; },
-    function (r) { var e = CONS[r.k]; return e.dead_used + '/' + e.dead_slots + ' slots'; }, '#f59e0b');
-  el.innerHTML = html;
-  el.querySelectorAll('[data-k]').forEach(function (r) {
-    r.addEventListener('click', function () { openModelPanel(r.getAttribute('data-k')); });
+  var data = Object.keys(CONS).filter(function (k) { return LLM.stats.overall[k]; }).map(function (k) {
+    var e = CONS[k];
+    return {
+      k: k,
+      rep: 100 * e.rep_games / e.games,
+      repN: e.reps, repG: e.rep_games, repT: e.games,
+      dead: 100 * e.all_dead / e.games,
+      deadN: e.all_dead,
+      reuse: e.dead_slots ? 100 * e.dead_used / e.dead_slots : 0,
+      reuseN: e.dead_used, reuseT: e.dead_slots,
+      waste: 100 * e.waste_games / e.games,
+      wasteN: e.reps + e.all_dead,
+      wasteG: e.waste_games
+    };
+  });
+  function sortVal(d, col) {
+    if (col === 'model') return modelByKey(d.k).name;
+    if (col === 'rep') return d.rep;
+    if (col === 'dead') return d.dead;
+    if (col === 'reuse') return d.reuse;
+    if (col === 'waste') return d.waste;
+    return 0;
+  }
+  var col = consSort.col, dir = consSort.dir;
+  data.sort(function (a, b) {
+    var va = sortVal(a, col), vb = sortVal(b, col);
+    if (typeof va === 'string') return va.localeCompare(vb) * dir;
+    return (va - vb) * dir;
+  });
+  function mx(getter) { var m = 0; data.forEach(function (d) { m = Math.max(m, getter(d)); }); return Math.max(0.001, m); }
+  var mxRep = mx(function (d) { return d.rep; });
+  var mxDead = mx(function (d) { return d.dead; });
+  var mxReuse = mx(function (d) { return d.reuse; });
+  var headers = [
+    { id: 'model', label: 'Model' },
+    { id: 'rep', label: 'Repeated guesses', title: 'Share of games where the model replayed a word it had already tried (each repeat = a wasted turn)' },
+    { id: 'dead', label: 'All-dead-letter guesses', title: 'Share of games with a guess whose every letter was already proven grey — no new information' },
+    { id: 'reuse', label: 'Dead-letter reuse', title: 'Share of letter slots (turns 2+) filled with already-grey letters, even inside otherwise-living guesses (softer metric)' },
+    { id: 'waste', label: 'Wasted turns', title: 'Games with at least one wasted turn (repeated guess or all-dead-letter guess)' }
+  ];
+  var th = '<tr>';
+  headers.forEach(function (c) {
+    var arrow = c.id === col ? '<span class="arrow">' + (dir > 0 ? '\u25b2' : '\u25bc') + '</span>' : '';
+    th += '<th class="sortable" data-c="' + c.id + '"' + (c.title ? ' title="' + esc(c.title) + '"' : '') + '>' + c.label + arrow + '</th>';
+  });
+  th += '</tr>';
+  var html = th;
+  data.forEach(function (d) {
+    var m = modelByKey(d.k);
+    var on = state.selected.indexOf(d.k) >= 0;
+    html += '<tr class="' + (on ? 'sel' : '') + '" data-k="' + esc(d.k) + '">' +
+      '<td><span class="sw" style="background:' + seriesColor(d.k) + ';cursor:pointer" data-tog="' + esc(d.k) + '" title="toggle in charts"></span>' + esc(display(m)) + '</td>' +
+      consCell(d.rep, mxRep, '#f472b6', d.repN + ' repeats · ' + d.repG + '/' + d.repT + ' (' + Math.round(d.rep) + '%)') +
+      consCell(d.dead, mxDead, '#fb7185', d.deadN + ' guesses · ' + Math.round(d.dead) + '% of games') +
+      consCell(d.reuse, mxReuse, '#f59e0b', Math.round(d.reuse) + '% of slots (' + d.reuseN + '/' + d.reuseT + ')') +
+      '<td><b>' + d.wasteG + '</b>/' + d.repT + ' games <span style="color:var(--muted);font-size:.72rem">(' + d.wasteN + ' turns)</span><div style="font-size:.68rem;color:var(--muted)">' + d.waste.toFixed(0) + '% of games</div></td>' +
+      '</tr>';
+  });
+  el.innerHTML = '<div class="card" style="overflow-x:auto"><table class="detail">' + html + '</table></div>';
+  el.querySelectorAll('th.sortable').forEach(function (thEl) {
+    thEl.addEventListener('click', function () {
+      var c = thEl.getAttribute('data-c');
+      if (consSort.col === c) consSort.dir = -consSort.dir;
+      else { consSort.col = c; consSort.dir = c === 'model' ? 1 : -1; }
+      renderConsistency();
+    });
+  });
+  el.querySelectorAll('[data-tog]').forEach(function (sw) {
+    sw.addEventListener('click', function (ev) { ev.stopPropagation(); toggleSelect(sw.getAttribute('data-tog')); });
+  });
+  el.querySelectorAll('tr[data-k]').forEach(function (tr) {
+    tr.addEventListener('click', function () { openModelPanel(tr.getAttribute('data-k')); });
   });
 }
 
