@@ -175,6 +175,10 @@ table.detail td .sw { display: inline-block; width: 9px; height: 9px; border-rad
   <div class="card"><div class="hm" id="heatmap"></div></div>
   <div class="note">Rows = models (sorted by overall win rate), columns = languages. Cell = win rate %. Grey cells have too few games. Aborted games (model never produced a final answer) count as non-wins. Click a chip or a column header for the language's details, or any cell for that model.</div>
 
+  <h2>Opening moves by language</h2>
+  <div class="secnote">Each model's most popular first guess per language — the share of its games in that language that started with that word. 100% = one fixed opening word; a low % means it probes with different openers. Click a row or cell for the model's full breakdown (top-3 words per language).</div>
+  <div class="card" style="overflow-x:auto"><div class="hm" id="first-hm"></div></div>
+
   <h2>Abort rate by language</h2>
   <div class="card"><div class="hm" id="abort-heatmap"></div></div>
   <div class="clegend" id="abort-legend" style="margin-top:8px"></div>
@@ -339,6 +343,74 @@ function lossCount(k, g) {
   var s = LLM.stats.overall[k];
   if (s && ('loss_g' + g) in s) return s['loss_g' + g];
   return (DIST && DIST[k] && DIST[k].l[g - 1] != null) ? DIST[k].l[g - 1] : 0;
+}
+
+/* Opening moves: per model × language, how often each first guess was played.
+   Derived from the full game records once at load (games[k].turns[0][0] is the
+   first-guess string for every language). */
+var FIRSTG = null;
+function firstGuessOf(play) {
+  if (play && play[0] && play[0][0] && typeof play[0][0][0] === 'string' && play[0][0][0]) return play[0][0][0];
+  return null;
+}
+function buildFirstGuess() {
+  FIRSTG = null;
+  if (!LLM.games) return;
+  var acc = {}; // lang -> model -> { total, byWord }
+  for (var lg in LLM.games) {
+    acc[lg] = {};
+    for (var w in LLM.games[lg]) {
+      var p = LLM.games[lg][w].p || {};
+      for (var k in p) {
+        var fg = firstGuessOf(p[k]);
+        if (!fg) continue;
+        if (!acc[lg][k]) acc[lg][k] = { total: 0, byWord: {} };
+        acc[lg][k].total++;
+        acc[lg][k].byWord[fg] = (acc[lg][k].byWord[fg] || 0) + 1;
+      }
+    }
+  }
+  // normalize to sorted lists: lang -> model -> { total, words: [[word, count], ...] desc }
+  FIRSTG = {};
+  for (var lg2 in acc) {
+    FIRSTG[lg2] = {};
+    for (var k2 in acc[lg2]) {
+      var a = acc[lg2][k2];
+      var words = [];
+      for (var wd in a.byWord) words.push([wd, a.byWord[wd]]);
+      words.sort(function (x, y) { return y[1] - x[1] || (x[0] < y[0] ? -1 : 1); });
+      FIRSTG[lg2][k2] = { total: a.total, words: words };
+    }
+  }
+}
+function firstgShare(l, k) {
+  var e = FIRSTG && FIRSTG[l] ? FIRSTG[l][k] : null;
+  if (!e || !e.total || !e.words.length) return null;
+  return e.words[0][1] / e.total;
+}
+// top first guess across ALL languages for one model (for the main table column)
+function firstGuessAll(k) {
+  if (!FIRSTG) return null;
+  var byWord = {}, total = 0;
+  for (var lg in FIRSTG) {
+    var e = FIRSTG[lg][k];
+    if (!e) continue;
+    total += e.total;
+    for (var i = 0; i < e.words.length; i++) {
+      byWord[e.words[i][0]] = (byWord[e.words[i][0]] || 0) + e.words[i][1];
+    }
+  }
+  if (!total) return null;
+  var best = null;
+  for (var wd in byWord) {
+    if (!best || byWord[wd] > best[1]) best = [wd, byWord[wd]];
+  }
+  return best ? { word: best[0], share: best[1] / total } : null;
+}
+function firstgTableText(k) {
+  var v = firstGuessAll(k);
+  if (!v) return '—';
+  return esc(v.word) + ' <span style="color:var(--muted);font-size:.68rem">' + Math.round(v.share * 100) + '%</span>';
 }
 
 /* ---- tooltip ---- */
@@ -682,6 +754,50 @@ function renderHeatmap() {
   });
 }
 
+/* ═══════════ Opening moves heatmap: top first guess per model × language ═══════════ */
+function fgHeatColor(v) {
+  if (v == null) return 'transparent';
+  var t = Math.max(0, Math.min(1, v));
+  var a = [245, 244, 242], b = [56, 189, 248];
+  var c = a.map(function (x, i) { return Math.round(x + (b[i] - x) * t); });
+  return 'rgb(' + c.join(',') + ')';
+}
+function fgHeatText(v) {
+  if (v == null) return 'var(--muted)';
+  return v > 0.45 ? '#fff' : 'var(--text)';
+}
+function renderFirstHeatmap() {
+  var hm = document.getElementById('first-hm');
+  if (!hm || !FIRSTG) return;
+  var byLang = LLM.stats.by_lang || {};
+  var langs = LANG_ORDER.filter(function (l) { return byLang[l] || FIRSTG[l]; });
+  var rows = Object.keys(LLM.stats.overall || {}).map(function (k) { return { k: k, wr: LLM.stats.overall[k].win_rate }; })
+    .sort(function (a, b) { return b.wr - a.wr; });
+  hm.style.gridTemplateColumns = '170px repeat(' + langs.length + ', minmax(86px,1fr))';
+  var html = '<div></div>';
+  langs.forEach(function (l) { html += '<div class="colh" title="' + esc(langLabel(l)) + '">' + esc(langLabel(l)) + '</div>'; });
+  rows.forEach(function (r) {
+    var m = modelByKey(r.k);
+    var on = state.selected.indexOf(r.k) >= 0;
+    html += '<div class="lab" data-k="' + esc(r.k) + '" title="' + esc(r.k) + '">' + (on ? '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + seriesColor(r.k) + ';margin-right:6px"></span>' : '') + esc(display(m)) + '</div>';
+    langs.forEach(function (l) {
+      var e = FIRSTG[l] ? FIRSTG[l][r.k] : null;
+      if (!e || !e.words.length) { html += '<div class="cell" style="background:transparent;color:var(--muted);min-width:86px">—</div>'; return; }
+      var top = e.words[0], share = top[1] / e.total;
+      var rest = e.words.length > 1 ? ' (2nd: ' + esc(e.words[1][0]) + ' ' + Math.round(e.words[1][1] / e.total * 100) + '%)' : '';
+      html += '<div class="cell" data-k="' + esc(r.k) + '" style="background:' + fgHeatColor(share) + ';color:' + fgHeatText(share) + ';cursor:pointer;min-width:86px" title="' + esc(display(m)) + ' · ' + esc(langLabel(l)) + ': opens with \u201c' + esc(top[0]) + '\u201d in ' + top[1] + '/' + e.total + ' games' + rest + '">' + esc(top[0]) + ' <span style="opacity:.75">' + Math.round(share * 100) + '%</span></div>';
+    });
+  });
+  hm.innerHTML = html;
+  hm.querySelectorAll('.lab[data-k]').forEach(function (c) {
+    c.style.cursor = 'pointer';
+    c.addEventListener('click', function () { openModelPanel(c.getAttribute('data-k')); });
+  });
+  hm.querySelectorAll('.cell[data-k]').forEach(function (c) {
+    c.addEventListener('click', function () { openModelPanel(c.getAttribute('data-k')); });
+  });
+}
+
 /* ═══════════ Abort rate by language heatmap ═══════════ */
 function abortHeatColor(v) {
   if (v == null) return 'transparent';
@@ -839,6 +955,7 @@ var COLS = [
   { id: 'win', label: 'Win %', num: true },
   { id: 'avg', label: 'Avg guesses', num: true },
   { id: 'abort', label: 'Aborted', num: true },
+  { id: 'first', label: 'Top 1st guess', num: true, title: 'Most popular opening word across all languages — share of games that started with it' },
   { id: 'langs', label: null, num: true } // placeholder, real lang cols appended below
 ];
 function colValue(k, id, byLang) {
@@ -848,6 +965,7 @@ function colValue(k, id, byLang) {
   if (id === 'win') return s.win_rate;
   if (id === 'avg') return s.avg_guesses;
   if (id === 'abort') return s.aborted;
+  if (id === 'first') return firstGuessAll(k);
   var li = id.match(/^lang_(.+)$/);
   if (li) { var ls = byLang[li[1]] && byLang[li[1]][k]; return ls ? ls.win_rate : null; }
   return null;
@@ -886,7 +1004,8 @@ function renderDetail() {
       '<td>' + st.games + '</td>' +
       '<td><b>' + Math.round(st.win_rate * 100) + '%</b></td>' +
       '<td>' + st.avg_guesses.toFixed(2) + '</td>' +
-      '<td>' + st.aborted + '</td>';
+      '<td>' + st.aborted + '</td>' +
+      '<td>' + firstgTableText(k) + '</td>';
     langCols.forEach(function (l) {
       var ls = byLang[l][k];
       html += '<td>' + (ls ? Math.round(ls.win_rate * 100) + '%' : '—') + '</td>';
@@ -917,6 +1036,7 @@ function renderAll() {
   renderCharts();
   renderOverall();
   renderHeatmap();
+  renderFirstHeatmap();
   renderAbortHeatmap();
   renderLangChips();
   renderTiers();
@@ -938,6 +1058,7 @@ function wireFileInput() {
         LLM = JSON.parse(r.result);
         REJ = rejStillMatches() ? REJ : null;
         buildDist();
+        buildFirstGuess();
         buildRejectStats();
         closePanel();
         renderAll();
@@ -1115,6 +1236,31 @@ function openModelPanel(k) {
       '<span class="val">' + panelPct(st.win_rate) + ' · ' + st.games + 'g</span></div>';
   });
   var rs = REJSTAT ? REJSTAT[k] : null;
+  // Opening moves per language: chips = the model's top-3 first guesses
+  var fgLangs = LANG_ORDER.filter(function (l) { return FIRSTG && FIRSTG[l] && FIRSTG[l][k]; });
+  html += '<h4>Opening moves (most popular first guess)</h4>';
+  if (!fgLangs.length) {
+    html += '<div class="tt-mut" style="font-size:.72rem">No first guesses recorded.</div>';
+  } else {
+    html += '<div class="chips" style="margin:2px 0 8px">';
+    fgLangs.forEach(function (l) {
+      html += '<span class="chip on" style="cursor:default"><span class="dot on" style="background:' + seriesColor(k) + '"></span>' + esc(langLabel(l)) + '</span>';
+    });
+    html += '</div>';
+    fgLangs.forEach(function (l) {
+      var e = FIRSTG[l][k];
+      var top = e.words.slice(0, 3);
+      var rest = e.words.length - top.length;
+      var rows = top.map(function (x, i) {
+        var share = x[1] / e.total * 100;
+        return '<div class="pn-bar" style="grid-template-columns:26px 1fr 110px"><span class="lab">' + (i + 1) + '. ' + esc(x[0]) + '</span>' +
+          '<div class="mini-track"><div class="mini-fill" style="width:' + share.toFixed(1) + '%;background:' + (i === 0 ? seriesColor(k) : 'var(--border)') + (i === 0 ? '' : ';opacity:.6') + '"></div></div>' +
+          '<span class="val">' + x[1] + '/' + e.total + ' · ' + Math.round(share) + '%</span></div>';
+      }).join('');
+      if (rest > 0) rows += '<div class="tt-mut" style="font-size:.66rem;margin:0 0 4px 26px">+ ' + rest + ' other word' + (rest > 1 ? 's' : '') + '</div>';
+      html += '<div style="margin-bottom:8px">' + rows + '</div>';
+    });
+  }
   html += '<h4>Rejected attempts</h4>' +
     (rs ? rejBars(rs.by_code, rs.total) : '<div class="tt-mut" style="font-size:.72rem">No rejected attempts recorded.</div>');
   panelFill(html);
@@ -1278,7 +1424,7 @@ function renderPlaystyle() {
 
 fetch('llm.json', { cache: 'default' })
   .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(function (d) { LLM = d; buildDist(); buildRejectStats(); wireSearch(); renderAll(); if (PS) renderPlaystyle(); })
+  .then(function (d) { LLM = d; buildDist(); buildFirstGuess(); buildRejectStats(); wireSearch(); renderAll(); if (PS) renderPlaystyle(); })
   .catch(function (e) {
     document.getElementById('meta').innerHTML = 'Could not load llm.json (' + e.message + '). ' +
       '<button id="btn-loadfile" type="button" style="margin-left:8px">Load llm.json…</button>' +
