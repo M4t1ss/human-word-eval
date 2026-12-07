@@ -714,6 +714,13 @@
       position: relative;
     }
 
+    /* the game-over box can hold the comparison panel + 3 buttons on small
+       screens; let it grow and scroll instead of overflowing the viewport */
+    #overlay-box {
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
     /* The 7-column stats table needs more room on desktop; the game-over
        result overlay stays narrow. */
     #stats-box {
@@ -921,6 +928,36 @@
       transition: all 0.15s ease;
     }
     #ol-llm-btn:hover { transform: translateY(-1px); opacity: 0.9; }
+    #ol-share-btn {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    #ol-share-btn:hover { border-color: var(--text); opacity: 0.9; }
+    .cmp-panel {
+      margin-top: 18px;
+      text-align: left;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.02);
+    }
+    .cmp-sec { padding: 9px 12px; }
+    .cmp-sec + .cmp-sec { border-top: 1px solid var(--border); }
+    .cmp-hd { font-weight: 800; margin-bottom: 5px; font-size: 0.78rem; opacity: 0.75; letter-spacing: 0.01em; }
+    .cmp-body { line-height: 1.45; opacity: 0.92; }
+    .cmp-row { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+    .cmp-row > span:first-child { opacity: 0.65; }
+    .cmp-row .cmp-v { font-weight: 700; white-space: nowrap; }
+    .cmp-note { margin-top: 4px; font-size: 0.72rem; opacity: 0.5; }
     #replay-overlay {
       display: none;
       position: fixed;
@@ -1162,9 +1199,11 @@
     <div id="overlay-box">
       <h2 id="ol-title"></h2>
       <p id="ol-msg"></p>
+      <div id="ol-compare"></div>
       <div id="ol-btns">
         <button id="ol-btn">Play Again</button>
         <button id="ol-llm-btn">&#129302; See how LLMs played</button>
+        <button id="ol-share-btn">&#128278; Copy result to clipboard</button>
       </div>
     </div>
   </div>
@@ -2387,11 +2426,26 @@
         .catch(function () { _LLM_CACHE = { __missing: true }; return _LLM_CACHE; });
     }
 
-    function llmComparisonHtml(won, n) {
+    // ---- post-game comparison panel + share ------------------------------
+    var _SOLVER_CACHE = null;
+    function getSolverData() {
+      if (_SOLVER_CACHE) return Promise.resolve(_SOLVER_CACHE);
+      return fetch('solver.json', { cache: 'default' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('solver.json HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (d) { _SOLVER_CACHE = d; return d; })
+        .catch(function () { _SOLVER_CACHE = { __missing: true }; return _SOLVER_CACHE; });
+    }
+
+    // How the LLM benchmark models did on THIS word (llm.json is cached by the
+    // post-game replay, so this is a cheap cache hit).
+    function llmWordStats() {
       var d = _LLM_CACHE;
-      if (!d || d.__missing) return '';
+      if (!d || d.__missing) return null;
       var g = ((d.games || {})[state.lang] || {})[state.target.toLowerCase()];
-      if (!g || !g.p) return '';
+      if (!g || !g.p) return null;
       var p = g.p;
       var total = 0, solved = 0, faster = 0, aborted = 0, fastestGc = 99, fastestName = '';
       for (var k in p) {
@@ -2404,46 +2458,130 @@
           solved++;
           var name = ((d.models || []).find(function (m) { return m.key === k; }) || {}).name || k;
           if (gc < fastestGc) { fastestGc = gc; fastestName = name; }
-          if (won && gc > n) faster++;
+          if (gc > state.guesses.length) faster++;
         }
       }
-      if (!total) return '';
-      var line = '';
-      if (won) {
-        if (solved > 0) {
-          line = 'Faster than <b>' + faster + '</b> of ' + solved + ' LLMs that solved it';
-          if (solved === total && aborted === 0) line += ' — every single one';
-          line += ' (' + fastestName + ' needed ' + fastestGc + ')';
-        } else {
-          line = 'None of the ' + total + ' LLMs solved it — you beat them all 🏆';
-        }
-        if (aborted > 0) line += '. <b>' + aborted + '</b> LLMs never finished';
-        line += '.';
+      return total ? { total: total, solved: solved, faster: faster, aborted: aborted,
+                       fastest: fastestName, fastestGc: fastestGc } : null;
+    }
+
+    // How the auto-guesser (dictionary solver) did on THIS word, per strategy,
+    // plus human plays collected so far for this word.
+    function solverWordStats() {
+      var d = _SOLVER_CACHE;
+      if (!d || d.__missing) return null;
+      var lang = ((d.by_lang || {})[state.lang] || {});
+      var s = lang.strategies;
+      if (!s) return null;
+      function pick(bucket) {
+        if (!bucket) return null;
+        return bucket[state.target] || bucket[state.target.toLowerCase()] || null;
+      }
+      return {
+        random: pick(s.random),
+        info: pick(s.info),
+        human: pick(lang.human)
+      };
+    }
+
+    function cmpRow(label, val) {
+      return '<div class="cmp-row"><span>' + label + '</span><span class="cmp-v">' + val + '</span></div>';
+    }
+    function cmpSec(title, body) {
+      return '<div class="cmp-sec"><div class="cmp-hd">' + title + '</div><div class="cmp-body">' + body + '</div></div>';
+    }
+    function solverLine(m) {
+      if (!m) return null;
+      function gs(n) { return n + (n === 1 ? ' guess' : ' guesses'); }
+      var s = m.wr + '% solved';
+      if (m.avg) s += ' · avg ' + m.avg + (m.avg === 1 ? ' guess' : ' guesses');
+      if (m.min) s += ' · best ' + gs(m.min);
+      return s;
+    }
+
+    function buildComparisonHtml(won, n) {
+      var maxRows = getMaxRows();
+      var diff = DIFF_DISPLAY_LABELS[state.difficulty] || state.difficulty;
+      var out = '<div class="cmp-panel">';
+      // 1) your game
+      out += cmpSec('YOUR GAME',
+        cmpRow('Result', won ? ('🏆 won in ' + n + '/' + maxRows) : ('💀 lost · answer ' + state.target)) +
+        cmpRow('Difficulty', diff));
+      // 2) LLM benchmark
+      var llm = llmWordStats();
+      if (llm) {
+        var b = cmpRow('Solved', llm.solved + ' of ' + llm.total + ' models');
+        if (llm.solved > 0) b += cmpRow('Fastest', llm.fastest + ' · ' + llm.fastestGc + (llm.fastestGc === 1 ? ' guess' : ' guesses'));
+        if (won) b += cmpRow('Your ' + n + ' guesses', 'beat ' + llm.faster + ' of the ' + llm.solved + ' that won');
+        if (llm.aborted > 0) b += cmpRow('Aborted', llm.aborted + ' never finished');
+        out += cmpSec('🤖 LLM BENCHMARK · THIS WORD', b);
       } else {
-        if (solved > 0) {
-          line = '<b>' + solved + '</b> of ' + total + ' LLMs solved it (fastest: ' + fastestName + ' in ' + fastestGc + ')';
-        } else {
-          line = 'The LLMs struggled too — none of the ' + total + ' solved it';
-        }
-        if (aborted > 0) line += '. <b>' + aborted + '</b> LLMs never finished';
-        line += '.';
+        out += cmpSec('🤖 LLM BENCHMARK · THIS WORD', '<span class="cmp-note">no LLM data for this word (the benchmark used a different word set)</span>');
       }
-      return '<br><small style="opacity:.85">🤖 ' + line + '</small>';
+      // 3) auto-guesser
+      var sv = solverWordStats();
+      if (sv && (sv.random || sv.info)) {
+        var b2 = '';
+        var lr = solverLine(sv.random);
+        if (lr) b2 += cmpRow('Random opener', lr);
+        var li = solverLine(sv.info);
+        if (li) b2 += cmpRow('Info-front', li);
+        if (sv.human && sv.human.n) {
+          b2 += cmpRow('Humans so far', sv.human.wins + '/' + sv.human.n + ' won' + (sv.human.avg ? ' · avg ' + sv.human.avg + (sv.human.avg === 1 ? ' guess' : ' guesses') : ''));
+        }
+        b2 += '<div class="cmp-note">auto-guesser = dictionary solver over the full valid list, averaged over ' + ((_SOLVER_CACHE && _SOLVER_CACHE.n_seeds) || 100) + ' seeds</div>';
+        out += cmpSec('🎲 AUTO-GUESSER · THIS WORD', b2);
+      }
+      out += '</div>';
+      return out;
+    }
+
+    function buildShareText(won, n) {
+      var info = GAME_DATA[state.lang];
+      var maxRows = getMaxRows();
+      var parts = [won ? info.name + ' ' + n + '/' + maxRows + ' 🏆' : info.name + ' X/' + maxRows + ' 💀'];
+      for (var r = 0; r < n; r++) {
+        var line = '';
+        for (var c = 0; c < getWordLength(); c++) {
+          var t = document.getElementById('tile-' + r + '-' + c);
+          if (!t) { line += '□'; continue; }
+          if (t.classList.contains('green')) line += '▓';
+          else if (t.classList.contains('yellow')) line += '▒';
+          else line += '□';
+        }
+        parts.push(line);
+      }
+      parts.push('🎯 answer: ' + state.target);
+      var llm = llmWordStats();
+      if (llm) {
+        parts.push('🤖 ' + llm.solved + '/' + llm.total + ' LLMs solved' +
+          (llm.solved ? ' (best: ' + llm.fastest + ' in ' + llm.fastestGc + ')' : ''));
+      }
+      var sv = solverWordStats();
+      if (sv) {
+        var line = sv.info || sv.random;
+        if (line) parts.push('🎲 auto-guesser: ' + line.wr + '% solved' + (line.avg ? ', avg ' + line.avg : ''));
+      }
+      return parts.join('\n');
     }
 
     function showOverlay(won) {
       if (won) {
         olTitle.textContent = '\uD83C\uDF89 Brilliant!';
         var gt = state.guesses.length === 1 ? 'guess' : 'guesses';
-        olMsg.innerHTML = 'You got it in <b>' + state.guesses.length + '</b> ' + gt + '!<br><small>Difficulty: ' + (DIFF_DISPLAY_LABELS[state.difficulty] || state.difficulty) + '</small>';
+        olMsg.innerHTML = 'You got it in <b>' + state.guesses.length + '</b> ' + gt + '!';
       } else {
         olTitle.textContent = '\uD83D\uDE14 Better luck next time';
-        olMsg.innerHTML = 'The word was: <b>' + state.target + '</b><br><small>Difficulty: ' + (DIFF_DISPLAY_LABELS[state.difficulty] || state.difficulty) + '</small>';
+        olMsg.innerHTML = 'The word was: <b>' + state.target + '</b>';
       }
-      // Append the LLM comparison once the data is in (cached after the first game).
-      getLLMData().then(function () {
-        var extra = llmComparisonHtml(won, state.guesses.length);
-        if (extra && overlayEl.classList.contains('show')) olMsg.innerHTML += extra;
+      // Build the comparison panel once both data sources are in
+      // (llm.json is cached by the replay; solver.json is small).
+      var cmpEl = document.getElementById('ol-compare');
+      if (cmpEl) cmpEl.innerHTML = '';
+      Promise.all([getLLMData(), getSolverData()]).then(function () {
+        if (cmpEl && overlayEl.classList.contains('show')) {
+          cmpEl.innerHTML = buildComparisonHtml(won, state.guesses.length);
+        }
       });
       olBtn.textContent = 'Play Again';
       olBtn.onclick = function () {
@@ -2700,6 +2838,31 @@
         LLMReplay.show(state.lang, state.target);
       }
     };
+
+    // Copy the result to the clipboard (squares + answer + LLM/auto-guesser bits)
+    var olShareBtn = document.getElementById('ol-share-btn');
+    function copyShare() {
+      var text = buildShareText(state.won, state.guesses.length);
+      var done = function (ok) { showToast(ok ? 'Copied to clipboard ✓' : 'Could not copy — select the text manually'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+    function fallbackCopy(text, cb) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      cb(ok);
+    }
+    olShareBtn.onclick = copyShare;
 
     init();
   </script>
