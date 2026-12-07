@@ -1276,7 +1276,7 @@ function renderPlaystyle() {
   document.getElementById('ps-note').innerHTML = parts.join(' ');
 }
 
-fetch('llm.json', { cache: 'force-cache' })
+fetch('llm.json', { cache: 'default' })
   .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
   .then(function (d) { LLM = d; buildDist(); buildRejectStats(); wireSearch(); renderAll(); if (PS) renderPlaystyle(); })
   .catch(function (e) {
@@ -1285,7 +1285,7 @@ fetch('llm.json', { cache: 'force-cache' })
       '<input type="file" id="file-in" accept=".json,application/json" class="hidden">';
     wireFileInput();
   });
-fetch('llm-rejects.json', { cache: 'force-cache' })
+fetch('llm-rejects.json', { cache: 'default' })
   .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
   .then(function (d) {
     REJ = d;
@@ -1298,7 +1298,7 @@ fetch('llm-rejects.json', { cache: 'force-cache' })
   })
   .catch(function () { REJ = null; });
 
-fetch('playstyle.json', { cache: 'force-cache' })
+fetch('playstyle.json', { cache: 'default' })
   .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
   .then(function (d) { PS = d; renderPlaystyle(); })
   .catch(function () { PS = null; document.getElementById('ps-note').innerHTML = 'playstyle.json could not be loaded.'; });

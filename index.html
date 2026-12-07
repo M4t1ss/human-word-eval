@@ -2376,7 +2376,7 @@
     var _LLM_CACHE = null;
     function getLLMData() {
       if (_LLM_CACHE) return Promise.resolve(_LLM_CACHE);
-      return fetch('llm.json', { cache: 'force-cache' })
+      return fetch('llm.json', { cache: 'default' })
         .then(function (r) {
           if (!r.ok) throw new Error('llm.json HTTP ' + r.status);
           return r.json();

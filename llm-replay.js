@@ -21,7 +21,7 @@
 
   function loadLLM() {
     if (LLM) return Promise.resolve(LLM);
-    return fetch('llm.json', { cache: 'force-cache' })
+    return fetch('llm.json', { cache: 'default' })
       .then(function (r) {
         if (!r.ok) throw new Error('llm.json HTTP ' + r.status);
         return r.json();
@@ -31,7 +31,7 @@
 
   function loadREJ() {
     if (REJ !== null) return Promise.resolve(REJ);
-    return fetch('llm-rejects.json', { cache: 'force-cache' })
+    return fetch('llm-rejects.json', { cache: 'default' })
       .then(function (r) {
         if (!r.ok) throw new Error('llm-rejects.json HTTP ' + r.status);
         return r.json();
