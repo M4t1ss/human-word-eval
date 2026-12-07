@@ -603,6 +603,11 @@
       margin-bottom: 4px;
     }
 
+    .key-spacer {
+      flex: 1;
+      min-width: 0;
+      height: clamp(34px, 8vw, 42px);
+    }
     .key {
       display: flex;
       align-items: center;
@@ -1481,6 +1486,7 @@
     }
 
     function keyAllowed(key, allowed, lang) {
+      if (key === null) return true; // grid hole: keep it, makeRow renders a spacer
       if (key === 'Enter' || key === '\u232B' || key === '⌫') return true;
       return allowed.has(key.toLowerCase());
     }
@@ -1913,24 +1919,24 @@
         if (lang === 'wordle_jam') {
           keyboardEl.classList.remove('hidden');
           var kataRows = [
-            ['ア', 'イ', 'ウ', 'エ', 'オ', 'カ', 'キ', 'ク', 'ケ', 'コ'],
-            ['サ', 'シ', 'ス', 'セ', 'ソ', 'タ', 'チ', 'ツ', 'テ', 'ト'],
-            ['ナ', 'ニ', 'ヌ', 'ネ', 'ノ', 'ハ', 'ヒ', 'フ', 'ヘ', 'ホ'],
-            ['マ', 'ミ', 'ム', 'メ', 'モ', 'ヤ', 'ユ', 'ヨ', 'ワ', 'ン'],
-            ['ラ', 'リ', 'ル', 'レ', 'ロ', 'ー']
+            ['\u30A2', '\u30AB', '\u30B5', '\u30BF', '\u30CA', '\u30CF', '\u30DE', '\u30E4', '\u30E9', '\u30EF'],
+            ['\u30A4', '\u30AD', '\u30B7', '\u30C1', '\u30CB', '\u30D2', '\u30DF', null, '\u30EA', null],
+            ['\u30A6', '\u30AF', '\u30B9', '\u30C4', '\u30CC', '\u30D5', '\u30E0', '\u30E6', '\u30EB', null],
+            ['\u30A8', '\u30B1', '\u30BB', '\u30C6', '\u30CD', '\u30D8', '\u30E1', null, '\u30EC', null],
+            ['\u30AA', '\u30B3', '\u30BD', '\u30C8', '\u30CE', '\u30DB', '\u30E2', '\u30E8', '\u30ED', '\u30F2'],
+            ['\u30F3', '\u30FC', '\u3083', '\u3085', '\u3087', '\u3063', null, null, null, null]
           ];
-          if (lang === 'wordle_jam') {
-            // Jam only: the smalls ride on the LAST kana row (one row,
-            // like the other rows) - oritsu yoon ゃ ゅ ょ and sokuon
-            // っ after ろ ー. The base keys stay: either input form
-            // is accepted; an explicit small binds deterministically in
-            // the tiler.
-            kataRows[kataRows.length - 1].push('ゃ', 'ゅ', 'ょ', 'っ');
-          }
+          // Goj\u016bon chart, vowel rows top-to-bottom (a i u e o); each
+          // column is one consonant family (a ka sa ta na ha ma - ra wa).
+          // The (yi) / (ye) cells and the ya/yu/yo-row trailing cells are
+          // natural goj\u016bon holes, rendered as empty spacers so columns
+          // stay aligned. The small keys (ya-yu-yo + sokuon \u3063) ride the
+          // last row with \u30F3 \u30FC, as before; the base keys stay.
           kataRows.push(['Enter', '⌫']);
           var allowed = getAllowedLetters(lang);
           var rows = kataRows.map(function (row) {
             return row.map(function (k) {
+              if (k === null) return null; // grid hole -> spacer in makeRow
               if (k === 'Enter' || k === '⌫') return k;
               return kata2hira(k);
             });
@@ -1958,6 +1964,12 @@
       div.className = 'kb-row';
       for (var i = 0; i < keys.length; i++) {
         var k = keys[i];
+        if (k === null) { // gojūon grid hole (yi/ye/wa-gap): keep column alignment
+          var sp = document.createElement('span');
+          sp.className = 'key-spacer';
+          div.appendChild(sp);
+          continue;
+        }
         var btn = document.createElement('button');
         var isWide = (k === 'Enter' || k === '⌫');
         btn.className = 'key' + (isWide ? ' wide' : '');
