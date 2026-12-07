@@ -835,7 +835,7 @@ function renderFirstHeatmap() {
       if (!e || !e.words.length) { html += '<div class="cell" style="background:transparent;color:var(--muted);min-width:86px">—</div>'; return; }
       var top = e.words[0], share = top[1] / e.total;
       var rest = e.words.length > 1 ? ' (2nd: ' + esc(e.words[1][0]) + ' ' + Math.round(e.words[1][1] / e.total * 100) + '%)' : '';
-      html += '<div class="cell" data-k="' + esc(r.k) + '" style="background:' + fgHeatColor(share) + ';color:' + fgHeatText(share) + ';cursor:pointer;min-width:86px" title="' + esc(display(m)) + ' · ' + esc(langLabel(l)) + ': opens with \u201c' + esc(top[0]) + '\u201d in ' + top[1] + '/' + e.total + ' games' + rest + '">' + esc(top[0]) + ' <span style="opacity:.75">' + Math.round(share * 100) + '%</span></div>';
+      html += '<div class="cell" data-k="' + esc(r.k) + '" style="background:' + fgHeatColor(share) + ';color:' + fgHeatText(share) + ';cursor:pointer;min-width:86px" title="' + esc(display(m)) + ' · ' + esc(langLabel(l)) + ': opens with \u201c' + esc(top[0]) + '\u201d in ' + top[1] + '/' + e.total + ' games' + rest + '"><span>' + esc(top[0]) + ' <b style="opacity:.75">' + Math.round(share * 100) + '%</b></span></div>';
     });
   });
   hm.innerHTML = html;
