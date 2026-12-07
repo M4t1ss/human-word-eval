@@ -1014,12 +1014,18 @@
       padding: 10px;
       background: var(--tile-empty);
     }
+    /* Card headers reserve their worst-case height (result text + rejected
+       badge on two lines), so the mini-boards start at the same y across all
+       cards in a row — rejected words don't offset the grid. */
     .llm-card-name {
       font-size: 0.8rem; font-weight: 700;
+      line-height: 1.2; min-height: 1.2em;
+      white-space: nowrap;
       display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
     }
+    .llm-card-name > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .llm-card-name .params { font-weight: 500; font-size: 0.68rem; opacity: 0.6; }
-    .llm-card-result { font-size: 0.72rem; font-weight: 700; margin: 2px 0 6px; }
+    .llm-card-result { font-size: 0.72rem; font-weight: 700; margin: 2px 0 6px; line-height: 1.35; min-height: 2.8em; overflow-wrap: break-word; }
     .llm-card-result.win { color: var(--green); }
     .llm-card-result.loss { color: var(--grey); }
     .llm-card-result.aborted { color: var(--yellow); }
@@ -1100,6 +1106,7 @@
     .mboard { position: relative; }
     .rej-badge {
       display: inline-flex; align-items: center; gap: 3px;
+      white-space: nowrap; /* the badge wraps as a unit; the result line's min-height reserves the room */
       background: rgba(239, 68, 68, 0.14); color: #ef4444;
       font-size: 0.62rem; font-weight: 700;
       padding: 1px 6px; border-radius: 6px;
