@@ -296,7 +296,12 @@
     clearTimers();
     var games = (LLM.games || {})[lang] || {};
     var g = games[target.toLowerCase()];
+    var gameName = null;
+    try { gameName = (typeof GAME_DATA !== 'undefined' && GAME_DATA[lang] && GAME_DATA[lang].name) || null; } catch (e) {}
+    if (!gameName) gameName = lang;
     el.title.textContent = 'How the LLMs played ' + target;
+    var statsH3 = el.overlay.querySelector('#replay-stats h3');
+    if (statsH3) statsH3.textContent = 'LLM averages — ' + gameName;
 
     el.boards.innerHTML = '';
     el.playsByModel = {};
