@@ -89,3 +89,7 @@
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"かくにん","guess_count":7,"won":true,"guesses":["ください","さぽーと","まんぞく","やまぐち","ねんまっ","つかれた","かくにん"],"timestamp":"2026-12-07T03:15:19.177Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"these","guess_count":6,"won":true,"guesses":["skate","taste","minds","torse","tease","these"],"timestamp":"2026-12-07T03:23:57.737Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"こうせい","guess_count":8,"won":false,"guesses":["むらさき","さつえい","たましい","あかない","おもろい","ていねい","ひゃくめい","もんだい"],"timestamp":"2026-12-07T03:29:25.794Z"}
+{"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"nuevo","guess_count":5,"won":true,"guesses":["adobe","sento","enido","pleno","nuevo"],"timestamp":"2026-12-07T04:51:13.535Z"}
+{"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"あくせす","guess_count":8,"won":false,"guesses":["やまごや","さぽーと","かんがえ","つかれた","さむすぎ","すきーと","ふたなり","にちぼっ"],"timestamp":"2026-12-07T05:03:50.467Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"there","guess_count":4,"won":true,"guesses":["chick","other","three","there"],"timestamp":"2026-12-07T06:02:10.213Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"human","guess_count":5,"won":true,"guesses":["stink","proxy","chums","humor","human"],"timestamp":"2026-12-07T06:44:40.717Z"}
