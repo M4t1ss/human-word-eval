@@ -2551,10 +2551,10 @@
         var line = '';
         for (var c = 0; c < getWordLength(); c++) {
           var t = document.getElementById('tile-' + r + '-' + c);
-          if (!t) { line += '□'; continue; }
-          if (t.classList.contains('green')) line += '▓';
-          else if (t.classList.contains('yellow')) line += '▒';
-          else line += '□';
+          if (!t) { line += '\u2B1C'; continue; }
+          if (t.classList.contains('green')) line += '\uD83D\uDFE9';
+          else if (t.classList.contains('yellow')) line += '\uD83D\uDFE8';
+          else line += '\u2B1C';
         }
         parts.push(line);
       }
