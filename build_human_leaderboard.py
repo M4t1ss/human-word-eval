@@ -13,6 +13,7 @@ import json
 import glob
 import os
 import re
+import importlib.util
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,6 +22,79 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC_GLOB = os.path.join(HERE, "human-results*.jsonl")
 TPL = os.path.join(HERE, "templates", "human-leaderboard.html")
 OUT = os.path.join(HERE, "human-leaderboard.html")
+WB = os.path.abspath(os.path.join(HERE, "..", "wordle-bench"))
+
+
+def _ds():
+    """wordle-bench dict_solver: the exact game engine (units + feedback)."""
+    spec = importlib.util.spec_from_file_location("ds", os.path.join(WB, "dict_solver.py"))
+    ds = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ds)
+    return ds
+
+
+def compute_consistency(rows):
+    """Per raw-language consistency (wasted turns), replaying each game through
+    the exact engine (dict_solver.feedback_units) so green/yellow/grey match
+    what the player actually saw. Returns {raw_lang_code: stats}."""
+    ds = _ds()
+    tbl = {}
+    out = {}
+    for r in rows:
+        lang = r.get("lang")
+        target = r.get("target_word")
+        guesses = r.get("guesses") or []
+        if not lang or not target or not guesses:
+            continue
+        key = tbl.get(lang)
+        if key is None:
+            try:
+                data = ds.load_variant(lang)
+                key = {w: data["key"][i] for i, w in enumerate(data["words"])}
+            except Exception:
+                key = {}
+            tbl[lang] = key
+        if not key or target not in key:
+            continue
+        t_units = key[target]
+        e = out.setdefault(lang, {"games": 0, "reps": 0, "rep_games": 0, "all_dead": 0,
+                                  "dead_used": 0, "dead_slots": 0, "waste_games": 0})
+        e["games"] += 1
+        seen = {}
+        dead = set()
+        dup = 0
+        dused = 0
+        dslots = 0
+        alld = 0
+        game_waste = False
+        for g in guesses:
+            if g not in key:
+                continue
+            g_units = key[g]
+            L = min(len(t_units), len(g_units))
+            if g in seen:
+                dup += 1
+            seen[g] = 1
+            if dup:
+                game_waste = True
+            fb = ds.feedback_units(t_units, g_units)
+            dead_now = {g_units[i] for i in range(L) if fb[i] == 0}
+            if L:
+                dused = sum(1 for i in range(L) if g_units[i] in dead)
+                dslots += L
+                if dused == L:
+                    alld += 1
+                    game_waste = True
+            e["dead_used"] += dused
+            e["dead_slots"] += dslots
+            dead |= dead_now
+        e["reps"] += dup
+        if dup:
+            e["rep_games"] += 1
+        e["all_dead"] += alld
+        if game_waste:
+            e["waste_games"] += 1
+    return out
 
 # Flags keyed by language code (subset used by the game).
 FLAGS = {
@@ -124,6 +198,27 @@ def agg_langs(rows):
 
 def build_data(rows):
     langs = agg_langs(rows)
+    cons = compute_consistency(rows)  # per raw lang code
+    # roll up first-guess words (per display name) + consistency into the groups
+    fg = {}       # disp -> Counter word -> count
+    cons_agg = {}  # disp -> summed stats
+    disp_of = {}
+    for r in rows:
+        disp = display_name(r)
+        disp_of[r.get("lang")] = disp
+        g = (r.get("guesses") or [])
+        if g:
+            fg.setdefault(disp, {})
+            w0 = g[0]
+            fg[disp][w0] = fg[disp].get(w0, 0) + 1
+    for code, e in cons.items():
+        disp = disp_of.get(code)
+        if disp is None:
+            continue
+        a = cons_agg.setdefault(disp, {k: 0 for k in ("games", "reps", "rep_games", "all_dead",
+                                                       "dead_used", "dead_slots", "waste_games")})
+        for k in a:
+            a[k] += e.get(k, 0)
     # serialize for JS
     out_langs = []
     for d in langs.values():
@@ -135,6 +230,31 @@ def build_data(rows):
                 "avg": round(w["guess_sum"] / w["games"], 1) if w["games"] else 0,
             })
         words.sort(key=lambda x: (-x["games"], x["rate"], x["word"]))
+        # consistency for this display name
+        a = cons_agg.get(d["name"])
+        if a and a["games"]:
+            cons_out = {
+                "games": a["games"],
+                "reps": a["reps"],
+                "rep_games": a["rep_games"],
+                "all_dead": a["all_dead"],
+                "dead_used": a["dead_used"],
+                "dead_slots": a["dead_slots"],
+                "waste_games": a["waste_games"],
+                "rep_pct": round(100.0 * a["rep_games"] / a["games"]),
+                "dead_pct": round(100.0 * a["all_dead"] / a["games"]),
+                "reuse_pct": round(100.0 * a["dead_used"] / a["dead_slots"]) if a["dead_slots"] else 0,
+                "waste_pct": round(100.0 * a["waste_games"] / a["games"]),
+            }
+        else:
+            cons_out = None
+        # top first guesses (top 3 by count)
+        fgl = fg.get(d["name"])
+        top_fg = []
+        if fgl:
+            tot = sum(fgl.values())
+            ranked = sorted(fgl.items(), key=lambda x: (-x[1], x[0]))
+            top_fg = [[wd, c] for wd, c in ranked[:3]]
         out_langs.append({
             "name": d["name"], "flag": d["flag"], "games": d["games"], "wins": d["wins"],
             "rate": round(100.0 * d["wins"] / d["games"]) if d["games"] else 0,
@@ -142,6 +262,7 @@ def build_data(rows):
             "high": d["high"], "medium": d["medium"], "low": d["low"],
             "first": d["first"], "last": d["last"], "words": words,
             "dist": {str(i): d["dist"][i] for i in d["dist"]},
+            "cons": cons_out, "top_fg": top_fg,
         })
     out_langs.sort(key=lambda x: (-x["games"], x["name"]))
 

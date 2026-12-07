@@ -132,6 +132,10 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
     <table class="detail" id="langtable"></table>
   </div>
 
+  <h2>Opening moves &amp; consistency</h2>
+  <div class="secnote">Per language: the most popular <b>opening word</b> humans pick, and how consistent the play is. <b>Repeated guesses</b> = replaying a word already tried; <b>all-dead-letter guesses</b> = a word made entirely of letters already proven grey (zero new information); <b>dead-letter reuse</b> = how often known-dead letters show up in later guesses (softer). <b>Wasted turns</b> = games that contained a repeat or an all-dead guess. Games are replayed through the exact engine so the feedback matches what the player saw. Compared to the LLMs (🏆 LLM leaderboard), humans are remarkably tidy — the waste is mostly the big Latvian corpus, and even there it is under 2%.</div>
+  <div class="card" style="overflow-x:auto"><table class="detail" id="constable"></table></div>
+
   <h2>Play style: info-gain vs. clue-following</h2>
   <div class="secnote">Human games are replayed through the <b>exact game engine</b> to track each player&rsquo;s live candidate set. A guess is a <b>commit</b> if it is a word still consistent with all feedback so far (the player is playing a word the clues allow); anything else is an <b>information probe</b>. <b style="color:#22c55e">Follows clues</b> = commits early <i>and</i> late; <b style="color:#38bdf8">info-gain front</b> = probes first, commits when a winner appears; <b style="color:#fb7185">flails</b> = rarely commits. All recorded human sessions are used, including the &asymp;61k-game Latvian V&aacute;rdulis corpus (EMNLP); other languages have only live-collected games, so small samples (n&lt;10, flagged in the table) are indicative only.</div>
   <div class="card" style="overflow-x:auto"><table class="detail" id="playstyle"></table></div>
@@ -275,6 +279,42 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
         '<span class="res ' + (g.won ? 'win' : 'loss') + '">' + (g.won ? '✓' : '✗') + ' ' + g.guesses + (g.won ? '' : ' tries') + '</span></li>';
     }).join('');
   }
+
+  // ---- opening moves & consistency table ----
+  (function () {
+    var el = document.getElementById('constable');
+    if (!el) return;
+    var has = DATA.langs.filter(function (l) { return l.cons; });
+    if (!has.length) { el.innerHTML = '<tr><td style="color:var(--muted)">No games with guess sequences yet.</td></tr>'; return; }
+    function mx(g) { var m = 0; has.forEach(function (l) { m = Math.max(m, l.cons[g]); }); return Math.max(0.001, m); }
+    var mxRep = mx('rep_pct'), mxDead = mx('dead_pct'), mxReuse = mx('reuse_pct');
+    function cell(v, mx, color, sub) {
+      var w = Math.min(100, (v / mx) * 100);
+      return '<td style="min-width:130px"><div class="bar-track" style="height:9px;margin-bottom:3px"><div class="bar-fill" style="width:' + w.toFixed(1) + '%;background:' + color + '"></div></div>' +
+        '<div style="font-size:.68rem;color:var(--muted);white-space:nowrap">' + sub + '</div></td>';
+    }
+    var rows = has.slice().sort(function (a, b) { return b.cons.waste_pct - a.cons.waste_pct || b.games - a.games; });
+    var th = '<tr><th>Language</th><th>Top opening word</th>' +
+      '<th title="Share of games where a word was replayed">Repeated guesses</th>' +
+      '<th title="Share of games with a guess made of only already-grey letters">All-dead-letter guesses</th>' +
+      '<th title="Share of later-guess slots reusing already-grey letters (softer)">Dead-letter reuse</th>' +
+      '<th title="Games with at least one wasted turn">Wasted turns</th></tr>';
+    var body = rows.map(function (l) {
+      var c = l.cons;
+      var fg = (l.top_fg && l.top_fg.length)
+        ? l.top_fg.map(function (x) { return esc(x[0]) + ' <span style="color:var(--muted);font-size:.7rem">' + x[1] + '×</span>'; }).join('<br>')
+        : '—';
+      return '<tr>' +
+        '<td>' + l.flag + ' ' + esc(l.name) + '</td>' +
+        '<td style="white-space:normal;max-width:160px">' + fg + '</td>' +
+        cell(c.rep_pct, mxRep, '#f472b6', c.rep_pct + '% · ' + c.reps + '×') +
+        cell(c.dead_pct, mxDead, '#fb7185', c.dead_pct + '% · ' + c.all_dead + '×') +
+        cell(c.reuse_pct, mxReuse, '#f59e0b', c.reuse_pct + '% of slots') +
+        '<td><b>' + c.waste_pct + '%</b> <span style="color:var(--muted);font-size:.72rem">(' + c.waste_games + ' of ' + c.games + ')</span></td>' +
+        '</tr>';
+    }).join('');
+    el.innerHTML = th + body;
+  })();
 
   // ═══════════ Charts (same SVG style as the LLM leaderboard) ═══════════
   var LANG_COLORS = {
