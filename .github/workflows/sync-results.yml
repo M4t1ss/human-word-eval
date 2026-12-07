@@ -33,16 +33,18 @@ jobs:
           # (result_info.is_truncated + cursor); before Dec 2026 the bucket
           # held <20 objects so the single un-paginated call happened to
           # work. Paginate properly or new results silently stop syncing.
-          python3 - "$API" "$AUTH" <<'PY' > all-keys.txt
-          import json, os, sys, urllib.request, urllib.parse
-          api, auth = sys.argv[1], sys.argv[2]
+          python3 - "$API" "$CF_API_TOKEN" <<'PY' > all-keys.txt
+          import json, subprocess, sys, urllib.parse
+          api, token = sys.argv[1], sys.argv[2]
           cur = None
           while True:
               url = api + "/objects?prefix=" + urllib.parse.quote("results/")
               if cur:
                   url += "&cursor=" + urllib.parse.quote(cur)
-              req = urllib.request.Request(url, headers={"Authorization": auth, "Cache-Control": "no-cache"})
-              d = json.load(urllib.request.urlopen(req))
+              out = subprocess.run(
+                  ["curl", "-sf", "-H", "Authorization: Bearer " + token, "-H", "Cache-Control: no-cache", url],
+                  capture_output=True, check=True).stdout
+              d = json.loads(out)
               for o in d.get("result", []):
                   print(o["key"])
               ri = d.get("result_info") or {}
