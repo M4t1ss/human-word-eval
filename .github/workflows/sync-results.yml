@@ -2,8 +2,8 @@ name: Sync human results from R2
 
 on:
   schedule:
-    # every 3 hours
-    - cron: '0 */3 * * *'
+    # hourly (public repo: ~2 min/month of free Actions quota used)
+    - cron: '0 * * * *'
   workflow_dispatch: {}
 
 permissions:
