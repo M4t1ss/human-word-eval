@@ -179,6 +179,10 @@ table.detail td .sw { display: inline-block; width: 9px; height: 9px; border-rad
   <div class="secnote">Each model's most popular first guess per language — the share of its games in that language that started with that word. 100% = one fixed opening word; a low % means it probes with different openers. Click a row or cell for the model's full breakdown (top-3 words per language).</div>
   <div class="card" style="overflow-x:auto"><div class="hm" id="first-hm"></div></div>
 
+  <h2>Consistency: wasted turns</h2>
+  <div class="secnote">A turn is <b>wasted</b> when the model <b>repeats a guess it already played</b> (the answer is identical, the turn is pure noise) or <b>guesses a word made entirely of letters already proven grey</b> (every letter is known to be absent — no new information). The third chart is softer: how often dead letters are reused in guesses that <i>also</i> contain still-live letters (a word can be a legitimate play even with some grey letters in it). All bars = share of games affected or slots used.</div>
+  <div id="consistency"></div>
+
   <h2>Abort rate by language</h2>
   <div class="card"><div class="hm" id="abort-heatmap"></div></div>
   <div class="clegend" id="abort-legend" style="margin-top:8px"></div>
@@ -411,6 +415,52 @@ function firstgTableText(k) {
   var v = firstGuessAll(k);
   if (!v) return '—';
   return esc(v.word) + ' <span style="color:var(--muted);font-size:.68rem">' + Math.round(v.share * 100) + '%</span>';
+}
+
+/* Consistency: wasted turns = repeated guesses (same word again) + guesses made
+   entirely from letters already proven grey (zero new information). Also tracks
+   how often dead letters are reused in guesses that still contain live letters. */
+var CONS = null;
+function buildConsistency() {
+  CONS = null;
+  if (!LLM.games) return;
+  var acc = {};
+  for (var lg in LLM.games) {
+    for (var w in LLM.games[lg]) {
+      var p = LLM.games[lg][w].p || {};
+      for (var k in p) {
+        var pl = p[k];
+        if (!pl || !pl[0] || !pl[0].length) continue;
+        var e = (acc[k] = acc[k] || { games: 0, reps: 0, rep_games: 0, dead_used: 0, dead_slots: 0, all_dead: 0, by_lang: {} });
+        e.games++;
+        var seen = {}, dead = {};
+        var dup = 0, dUsed = 0, dSlots = 0, allDead = 0;
+        for (var i = 0; i < pl[0].length; i++) {
+          var g = pl[0][i][0], cols = pl[0][i][1] || [];
+          var uniq = {}, nu = 0, du = 0;
+          for (var a = 0; a < g.length; a++) {
+            if (!uniq[g[a]]) { uniq[g[a]] = 1; nu++; if (dead[g[a]]) du++; }
+          }
+          if (i > 0) {
+            dUsed += du; dSlots += nu;
+            if (nu > 0 && du === nu) allDead++;
+          }
+          if (seen[g]) dup++;
+          seen[g] = 1;
+          for (var c = 0; c < g.length; c++) if (cols[c] === 'grey') dead[g[c]] = 1;
+        }
+        e.reps += dup; if (dup) e.rep_games++;
+        e.dead_used += dUsed; e.dead_slots += dSlots; e.all_dead += allDead;
+        var bl = (e.by_lang[lg] = e.by_lang[lg] || { reps: 0, all_dead: 0 });
+        bl.reps += dup; bl.all_dead += allDead;
+      }
+    }
+  }
+  CONS = acc;
+}
+function wastedTurns(k) {
+  var e = CONS ? CONS[k] : null;
+  return e ? e.reps + e.all_dead : 0;
 }
 
 /* ---- tooltip ---- */
@@ -798,6 +848,43 @@ function renderFirstHeatmap() {
   });
 }
 
+/* ═══════════ Consistency: wasted turns ═══════════ */
+function consBars(title, sub, k, fn, fmt, color) {
+  var rows = Object.keys(CONS || {}).filter(function (x) { return LLM.stats.overall[x]; })
+    .map(function (k) { return { k: k, v: fn(k) }; })
+    .sort(function (a, b) { return b.v - a.v; });
+  var max = Math.max(0.001, rows.length ? rows[0].v : 0);
+  var h = '<div class="card" style="margin-bottom:14px">' +
+    '<div style="font-size:.8rem;font-weight:700;margin-bottom:2px">' + title + '</div>' +
+    '<div class="tt-mut" style="font-size:.7rem;margin-bottom:8px">' + sub + '</div>';
+  rows.forEach(function (r) {
+    var w = Math.min(100, (r.v / max) * 100);
+    h += '<div class="pn-bar" style="grid-template-columns:190px 1fr 150px;cursor:pointer" data-k="' + esc(r.k) + '" title="Click for ' + esc(shortName(r.k)) + '"\u2019s full breakdown">' +
+      '<span class="lab">' + esc(shortName(r.k)) + '</span>' +
+      '<div class="mini-track"><div class="mini-fill" style="width:' + w.toFixed(1) + '%;background:' + color + (w < 12 ? ';opacity:.55' : '') + '"></div></div>' +
+      '<span class="val">' + fmt(r) + '</span></div>';
+  });
+  return h + '</div>';
+}
+function renderConsistency() {
+  var el = document.getElementById('consistency');
+  if (!el || !CONS) return;
+  var html = '';
+  html += consBars('Repeated guesses', 'Share of games in which the model played the same word more than once (each repeat = one wasted turn).', null,
+    function (k) { var e = CONS[k]; return 100 * e.rep_games / e.games; },
+    function (r) { var e = CONS[r.k]; return e.reps + ' repeats · ' + e.rep_games + '/' + e.games + ' games'; }, '#f472b6');
+  html += consBars('Guesses made of only dead letters', 'Share of games with a guess whose every letter was already proven grey — zero new information.', null,
+    function (k) { var e = CONS[k]; return 100 * e.all_dead / e.games; },
+    function (r) { var e = CONS[r.k]; return e.all_dead + ' such guesses'; }, '#fb7185');
+  html += consBars('Dead-letter reuse (softer)', 'Share of letter slots (in turns 2+) filled with letters already proven grey, even in otherwise-living guesses. High = lots of filler from the known-absent pool.', null,
+    function (k) { var e = CONS[k]; return e.dead_slots ? 100 * e.dead_used / e.dead_slots : 0; },
+    function (r) { var e = CONS[r.k]; return e.dead_used + '/' + e.dead_slots + ' slots'; }, '#f59e0b');
+  el.innerHTML = html;
+  el.querySelectorAll('[data-k]').forEach(function (r) {
+    r.addEventListener('click', function () { openModelPanel(r.getAttribute('data-k')); });
+  });
+}
+
 /* ═══════════ Abort rate by language heatmap ═══════════ */
 function abortHeatColor(v) {
   if (v == null) return 'transparent';
@@ -956,6 +1043,7 @@ var COLS = [
   { id: 'avg', label: 'Avg guesses', num: true },
   { id: 'abort', label: 'Aborted', num: true },
   { id: 'first', label: 'Top 1st guess', num: true, title: 'Most popular opening word across all languages — share of games that started with it' },
+  { id: 'waste', label: 'Wasted', num: true, title: 'Wasted turns = repeated guesses + guesses made only from letters already proven grey (no new info)' },
   { id: 'langs', label: null, num: true } // placeholder, real lang cols appended below
 ];
 function colValue(k, id, byLang) {
@@ -966,6 +1054,7 @@ function colValue(k, id, byLang) {
   if (id === 'avg') return s.avg_guesses;
   if (id === 'abort') return s.aborted;
   if (id === 'first') return firstGuessAll(k);
+  if (id === 'waste') { var e = CONS && CONS[k]; return e ? (e.reps + e.all_dead) / e.games : null; }
   var li = id.match(/^lang_(.+)$/);
   if (li) { var ls = byLang[li[1]] && byLang[li[1]][k]; return ls ? ls.win_rate : null; }
   return null;
@@ -1005,7 +1094,8 @@ function renderDetail() {
       '<td><b>' + Math.round(st.win_rate * 100) + '%</b></td>' +
       '<td>' + st.avg_guesses.toFixed(2) + '</td>' +
       '<td>' + st.aborted + '</td>' +
-      '<td>' + firstgTableText(k) + '</td>';
+      '<td>' + firstgTableText(k) + '</td>' +
+      '<td>' + (function () { var e = CONS && CONS[k]; if (!e) return '—'; var w = e.reps + e.all_dead; return w ? w + ' <span style="color:var(--muted);font-size:.68rem">(' + (100 * w / e.games).toFixed(1) + '%)</span>' : '0'; })() + '</td>';
     langCols.forEach(function (l) {
       var ls = byLang[l][k];
       html += '<td>' + (ls ? Math.round(ls.win_rate * 100) + '%' : '—') + '</td>';
@@ -1037,6 +1127,7 @@ function renderAll() {
   renderOverall();
   renderHeatmap();
   renderFirstHeatmap();
+  renderConsistency();
   renderAbortHeatmap();
   renderLangChips();
   renderTiers();
@@ -1059,6 +1150,7 @@ function wireFileInput() {
         REJ = rejStillMatches() ? REJ : null;
         buildDist();
         buildFirstGuess();
+        buildConsistency();
         buildRejectStats();
         closePanel();
         renderAll();
@@ -1236,6 +1328,21 @@ function openModelPanel(k) {
       '<span class="val">' + panelPct(st.win_rate) + ' · ' + st.games + 'g</span></div>';
   });
   var rs = REJSTAT ? REJSTAT[k] : null;
+  // Consistency / wasted turns
+  var ce = CONS ? CONS[k] : null;
+  if (ce) {
+    html += '<h4>Consistency (wasted turns)</h4>' +
+      '<div class="pn-bar" style="grid-template-columns:150px 1fr 130px"><span class="lab">repeated guesses</span>' +
+        '<div class="mini-track"><div class="mini-fill" style="width:' + (100 * ce.rep_games / ce.games).toFixed(1) + '%;background:#f472b6"></div></div>' +
+        '<span class="val">' + ce.reps + ' × · ' + ce.rep_games + '/' + ce.games + 'g</span></div>' +
+      '<div class="pn-bar" style="grid-template-columns:150px 1fr 130px"><span class="lab">all-dead-letter guess</span>' +
+        '<div class="mini-track"><div class="mini-fill" style="width:' + (100 * ce.all_dead / ce.games).toFixed(1) + '%;background:#fb7185"></div></div>' +
+        '<span class="val">' + ce.all_dead + ' × · ' + (100 * ce.all_dead / ce.games).toFixed(0) + '% of games</span></div>' +
+      '<div class="pn-bar" style="grid-template-columns:150px 1fr 130px"><span class="lab">dead letters reused</span>' +
+        '<div class="mini-track"><div class="mini-fill" style="width:' + (ce.dead_slots ? (100 * ce.dead_used / ce.dead_slots).toFixed(1) : 0) + '%;background:#f59e0b"></div></div>' +
+        '<span class="val">' + ce.dead_used + '/' + ce.dead_slots + ' slots</span></div>' +
+      '<div class="tt-mut" style="font-size:.66rem;margin:2px 0 4px">wasted turns = ' + (ce.reps + ce.all_dead) + ' (repeats + all-dead guesses) out of ' + ce.games + ' games</div>';
+  }
   // Opening moves per language: chips = the model's top-3 first guesses
   var fgLangs = LANG_ORDER.filter(function (l) { return FIRSTG && FIRSTG[l] && FIRSTG[l][k]; });
   html += '<h4>Opening moves (most popular first guess)</h4>';
@@ -1424,7 +1531,7 @@ function renderPlaystyle() {
 
 fetch('llm.json', { cache: 'default' })
   .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(function (d) { LLM = d; buildDist(); buildFirstGuess(); buildRejectStats(); wireSearch(); renderAll(); if (PS) renderPlaystyle(); })
+  .then(function (d) { LLM = d; buildDist(); buildFirstGuess(); buildConsistency(); buildRejectStats(); wireSearch(); renderAll(); if (PS) renderPlaystyle(); })
   .catch(function (e) {
     document.getElementById('meta').innerHTML = 'Could not load llm.json (' + e.message + '). ' +
       '<button id="btn-loadfile" type="button" style="margin-left:8px">Load llm.json…</button>' +
