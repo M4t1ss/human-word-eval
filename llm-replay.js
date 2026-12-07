@@ -42,6 +42,24 @@
 
   var REJ_REASONS = ['not a valid word', 'wrong length', 'unparseable'];
 
+  // Per-language board dimensions, matching the game board: wordle_jam is
+  // 4 MORA tiles wide (a tile may hold 2 kana: って / きょ) and gets 8
+  // rows; every other language is the classic 5x6.
+  function boardDims(lang) {
+    if (lang === 'wordle_jam') return { cols: 4, rows: 8 };
+    return { cols: 5, rows: 6 };
+  }
+
+  // Tile a guess string into board tiles. wordle_jam guesses are 4-6 raw
+  // kana but exactly 4 MORA tiles (sokuon/yoon glue), so reuse the game
+  // page's own tiler; other languages are one tile per character.
+  function tileGuess(lang, guess) {
+    if (lang === 'wordle_jam' && typeof window.jaToMoraTiles === 'function') {
+      return window.jaToMoraTiles(guess);
+    }
+    return Array.from(guess);
+  }
+
   function resultLabel(play) {
     if (!play) return { text: '—', cls: 'na' };
     var r = play[1];
@@ -94,15 +112,17 @@
   var timers = [];
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
-  function makeBoard(turns) {
+  function makeBoard(turns, lang) {
+    var dims = boardDims(lang);
     var board = document.createElement('div');
     board.className = 'mboard';
     var rows = [];
-    for (var r = 0; r < 6; r++) {
+    for (var r = 0; r < dims.rows; r++) {
       var row = document.createElement('div');
       row.className = 'mrow';
+      row.style.gridTemplateColumns = 'repeat(' + dims.cols + ', 1fr)';
       var tiles = [];
-      for (var c = 0; c < 5; c++) {
+      for (var c = 0; c < dims.cols; c++) {
         var t = document.createElement('div');
         t.className = 'mtile';
         row.appendChild(t);
@@ -111,15 +131,16 @@
       board.appendChild(row);
       rows.push(tiles);
     }
-    for (var g = 0; g < turns.length; g++) {
-      var gl = Array.from(turns[g][0]);
-      for (var c2 = 0; c2 < 5; c2++) {
+    for (var g = 0; g < Math.min(turns.length, dims.rows); g++) {
+      var gl = tileGuess(lang, turns[g][0]);
+      for (var c2 = 0; c2 < dims.cols; c2++) {
         var t2 = rows[g][c2];
         t2.textContent = c2 < gl.length ? gl[c2] : '';
+        if (t2.textContent.length > 1) t2.setAttribute('data-tile-len', '2');
         t2.classList.add('filled');
       }
     }
-    return { el: board, rows: rows, turns: turns };
+    return { el: board, rows: rows, turns: turns, cols: dims.cols };
   }
 
   // Reveal row `rowIndex` using the stored colors for that turn.
@@ -127,8 +148,9 @@
     var turn = b.turns[rowIndex];
     if (!turn) return;
     var colors = turn[1];
-    var gl = Array.from(turn[0]);
-    for (var c = 0; c < 5; c++) {
+    var gl = tileGuess(el.lang, turn[0]);
+    var cols = b.cols;
+    for (var c = 0; c < cols; c++) {
       (function (col) {
         timers.push(setTimeout(function () {
           var tile = b.rows[rowIndex][col];
@@ -136,10 +158,10 @@
           timers.push(setTimeout(function () {
             tile.classList.remove('flip');
             if (col < gl.length && colors[col]) tile.classList.add(colors[col]);
-            if (col === 4) {
+            if (col === cols - 1) {
               var isWin = turn[0].toLowerCase() === (el.target || '').toLowerCase();
               if (isWin) {
-                for (var d = 0; d < 5; d++) {
+                for (var d = 0; d < cols; d++) {
                   (function (idx) {
                     timers.push(setTimeout(function () { b.rows[rowIndex][idx].classList.add('dance'); }, idx * 90));
                   })(d);
@@ -179,15 +201,20 @@
     timers.push(setTimeout(function () {
       toast.classList.add('show');
       if (tiles && guess) {
-        var gl = Array.from(guess);
-        for (var i = 0; i < 5; i++) tiles[i].textContent = i < gl.length ? gl[i] : '';
+        // Rejected guesses can be malformed (wrong length), so the tiler may
+        // return more tiles than the row has — clip to the row's width.
+        var gl = tileGuess(el.lang, guess);
+        for (var i = 0; i < tiles.length; i++) {
+          tiles[i].textContent = i < gl.length ? gl[i] : '';
+          if (tiles[i].textContent.length > 1) tiles[i].setAttribute('data-tile-len', '2');
+        }
       }
       if (tiles) {
-        for (var j = 0; j < 5; j++) tiles[j].classList.add('shake');
+        for (var j = 0; j < tiles.length; j++) tiles[j].classList.add('shake');
       }
       timers.push(setTimeout(function () {
         if (tiles) {
-          for (var k = 0; k < 5; k++) {
+          for (var k = 0; k < tiles.length; k++) {
             tiles[k].classList.remove('shake');
             tiles[k].textContent = '';
           }
@@ -203,13 +230,14 @@
     var speed = 1 / parseFloat((el.overlay.querySelector('#replay-speed') || {}).dataset.speed || '1');
     var cards = Array.prototype.slice.call(el.boards.querySelectorAll('.llm-card'));
     var seq = [];
+    var cols = boardDims(el.lang).cols;
     cards.forEach(function (card) {
       var key = card.dataset.model;
       var playRec = el.playsByModel[key];
       var old = card.querySelector('.mboard');
       if (old) old.remove();
       var turns = (playRec && playRec[0]) ? playRec[0] : [];
-      var b = makeBoard(turns);
+      var b = makeBoard(turns, el.lang);
       card.appendChild(b.el);
       // rejected attempts grouped by the valid-turn count at the moment of rejection
       var rejByTurn = {};
@@ -218,7 +246,7 @@
       });
       seq.push({ card: card, board: b, rows: b.turns.length, rejByTurn: rejByTurn });
     });
-    var rowTime = 5 * 190 * speed + 90 * speed; // time to reveal one row + gap
+    var rowTime = cols * 190 * speed + 90 * speed; // time to reveal one row + gap
     var rejTime = 1050 * speed; // time per rejected attempt
     var groupGap = 600 * speed; // pause between waves
     var GROUP_SIZE = currentGroupSize(); // 3 on desktop, 2 (or 1) when the grid is narrower
