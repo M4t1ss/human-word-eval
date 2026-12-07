@@ -1919,13 +1919,18 @@
         if (lang === 'wordle_jam') {
           keyboardEl.classList.remove('hidden');
           var kataRows = [
-            ['\u30A2', '\u30AB', '\u30B5', '\u30BF', '\u30CA', '\u30CF', '\u30DE', '\u30E4', '\u30E9', '\u30EF'],
-            ['\u30A4', '\u30AD', '\u30B7', '\u30C1', '\u30CB', '\u30D2', '\u30DF', null, '\u30EA', null],
-            ['\u30A6', '\u30AF', '\u30B9', '\u30C4', '\u30CC', '\u30D5', '\u30E0', '\u30E6', '\u30EB', null],
-            ['\u30A8', '\u30B1', '\u30BB', '\u30C6', '\u30CD', '\u30D8', '\u30E1', null, '\u30EC', null],
-            ['\u30AA', '\u30B3', '\u30BD', '\u30C8', '\u30CE', '\u30DB', '\u30E2', '\u30E8', '\u30ED', '\u30F2'],
-            ['\u30F3', '\u30FC', '\u3083', '\u3085', '\u3087', '\u3063', null, null, null, null]
+            ['\u30A2', '\u30AB', '\u30B5', '\u30BF', '\u30CA', '\u30CF', '\u30DE', '\u30E4', '\u30E9', '\u3083'],
+            ['\u30A4', '\u30AD', '\u30B7', '\u30C1', '\u30CB', '\u30D2', '\u30DF', '\u30F3', '\u30EA', '\u30EF'],
+            ['\u30A6', '\u30AF', '\u30B9', '\u30C4', '\u30CC', '\u30D5', '\u30E0', '\u30E6', '\u30EB', '\u3085'],
+            ['\u30A8', '\u30B1', '\u30BB', '\u30C6', '\u30CD', '\u30D8', '\u30E1', '\u30FC', '\u30EC', '\u3063'],
+            ['\u30AA', '\u30B3', '\u30BD', '\u30C8', '\u30CE', '\u30DB', '\u30E2', '\u30E8', '\u30ED', '\u3087'],
           ];
+
+          // Gojūon chart, vowel rows (a i u e o) × consonant columns
+          // (a ka sa ta na ha ma ya ra + smalls/wa). The gojūon holes are
+          // filled by the small keys and ん ー わ so the grid is a solid
+          // 5×10. Sokuon keeps its exact codepoint U+3063. を is not in
+          // any target word, so it is not a key.
           // Goj\u016bon chart, vowel rows top-to-bottom (a i u e o); each
           // column is one consonant family (a ka sa ta na ha ma - ra wa).
           // The (yi) / (ye) cells and the ya/yu/yo-row trailing cells are
