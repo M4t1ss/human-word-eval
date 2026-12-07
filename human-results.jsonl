@@ -93,3 +93,4 @@
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"あくせす","guess_count":8,"won":false,"guesses":["やまごや","さぽーと","かんがえ","つかれた","さむすぎ","すきーと","ふたなり","にちぼっ"],"timestamp":"2026-12-07T05:03:50.467Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"there","guess_count":4,"won":true,"guesses":["chick","other","three","there"],"timestamp":"2026-12-07T06:02:10.213Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"human","guess_count":5,"won":true,"guesses":["stink","proxy","chums","humor","human"],"timestamp":"2026-12-07T06:44:40.717Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"thing","guess_count":4,"won":true,"guesses":["other","crans","mixed","thing"],"timestamp":"2026-12-07T07:08:28.884Z"}
