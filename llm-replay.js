@@ -225,6 +225,24 @@
     }, 40));
   }
 
+  // Defensive normalizer for a model's reject list. llm-rejects.json values
+  // should be arrays of [guessOrNull, reasonCode, turnIdx]; a manual data
+  // merge once produced doubly-nested {model: [...]} dicts. Coerce any bad
+  // shape to [] and drop malformed entries so one bad record can never kill
+  // the whole replay.
+  function normalizeRejs(raw) {
+    var v = raw;
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      var first = v[Object.keys(v)[0]];
+      v = Array.isArray(first) ? first : [];
+    }
+    if (!Array.isArray(v)) v = [];
+    return v.filter(function (e) {
+      return Array.isArray(e) && e.length >= 3 &&
+             typeof e[2] === 'number';
+    });
+  }
+
   function play() {
     clearTimers();
     var speed = 1 / parseFloat((el.overlay.querySelector('#replay-speed') || {}).dataset.speed || '1');
@@ -241,7 +259,7 @@
       card.appendChild(b.el);
       // rejected attempts grouped by the valid-turn count at the moment of rejection
       var rejByTurn = {};
-      (el.rejByModel[key] || []).forEach(function (r) {
+      normalizeRejs(el.rejByModel[key]).forEach(function (r) {
         (rejByTurn[r[2]] = rejByTurn[r[2]] || []).push(r);
       });
       seq.push({ card: card, board: b, rows: b.turns.length, rejByTurn: rejByTurn });
@@ -326,7 +344,7 @@
         card.dataset.model = m.key;
         var lab = resultLabel(p);
         var params = m.params ? ' <span class="params">' + m.params + '</span>' : '';
-        var rejs = el.rejByModel[m.key] || [];
+        var rejs = normalizeRejs(el.rejByModel[m.key]);
         var badge = rejs.length ? ' <span class="rej-badge" title="Rejected attempts — wrong length / not a valid word / unparseable. Watch them shake out during playback.">\u26a0 ' + rejs.length + ' rejected</span>' : '';
         card.innerHTML = '<div class="llm-card-name"><span>' + m.name + params + '</span></div>' +
           '<div class="llm-card-result ' + lab.cls + '">' + lab.text + badge + '</div>';
