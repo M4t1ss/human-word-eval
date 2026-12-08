@@ -98,3 +98,5 @@
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"ぐるーぷ","guess_count":8,"won":false,"guesses":["せつめい","もらえる","あかはね","なるほと","けしこむ","たてやく","まわれる","ふるさけ"],"timestamp":"2026-12-08T07:03:39.260Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"hotel","guess_count":4,"won":true,"guesses":["rides","chomp","bunty","hotel"],"timestamp":"2026-12-08T07:06:28.262Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"again","guess_count":5,"won":true,"guesses":["hotel","bungs","awing","agrin","again"],"timestamp":"2026-12-08T07:11:32.708Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"today","guess_count":5,"won":true,"guesses":["house","anvil","moral","topaz","today"],"timestamp":"2026-12-08T08:01:10.310Z"}
+{"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"beide","guess_count":2,"won":true,"guesses":["meins","beide"],"timestamp":"2026-12-08T08:03:45.306Z"}
