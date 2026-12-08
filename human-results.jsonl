@@ -95,3 +95,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"human","guess_count":5,"won":true,"guesses":["stink","proxy","chums","humor","human"],"timestamp":"2026-12-07T06:44:40.717Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"thing","guess_count":4,"won":true,"guesses":["other","crans","mixed","thing"],"timestamp":"2026-12-07T07:08:28.884Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"せつめい","guess_count":8,"won":false,"guesses":["きやくさん","もらえる","つかれた","へんとう","あまさけ","しおとめ","はなくそ","にちほっ"],"timestamp":"2026-12-08T06:55:41.456Z"}
+{"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"ぐるーぷ","guess_count":8,"won":false,"guesses":["せつめい","もらえる","あかはね","なるほと","けしこむ","たてやく","まわれる","ふるさけ"],"timestamp":"2026-12-08T07:03:39.260Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"hotel","guess_count":4,"won":true,"guesses":["rides","chomp","bunty","hotel"],"timestamp":"2026-12-08T07:06:28.262Z"}
