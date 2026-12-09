@@ -264,7 +264,7 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
             // one solid shade per guess position (light -> dark), so adjacent
             // cells stay distinguishable; labels are solid white for contrast
             out.push('<rect x="' + x + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="' + colors[k - 1] + '"/>');
-            if (bw >= 14) out.push('<text class="axis-lab" x="' + (x + bw / 2) + '" y="' + (by + bh / 2 + 3.5) + '" text-anchor="middle" fill="#ffffff">' + k + '</text>');
+            if (bw >= 14) out.push('<text class="axis-lab" x="' + (x + bw / 2) + '" y="' + (by + bh / 2 + 3.5) + '" text-anchor="middle" style="fill:#ffffff">' + k + '</text>');
           }
           x += bw;
         }
