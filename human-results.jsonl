@@ -103,3 +103,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"would","guess_count":6,"won":true,"guesses":["quest","hinge","drool","loads","blood","would"],"timestamp":"2026-12-08T08:19:46.319Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"かくにん","guess_count":6,"won":true,"guesses":["がつこう","がんばって","わたくし","がくじん","がくいん","がくにん"],"timestamp":"2026-12-09T02:29:04.231Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"unser","guess_count":6,"won":true,"guesses":["meins","stern","ernst","wähle","naser","unser"],"timestamp":"2026-12-09T02:36:24.506Z"}
+{"lang":"wordle_lt","lang_name":"Lithuanian","difficulty":"high","target_word":"dienų","guess_count":6,"won":false,"guesses":["skola","migla","nervu","eglės","žirgu","vieną"],"timestamp":"2026-12-09T02:45:38.672Z"}
+{"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"かくにん","guess_count":3,"won":true,"guesses":["かんとう","もくてき","かくにん"],"timestamp":"2026-12-09T02:47:30.762Z"}
