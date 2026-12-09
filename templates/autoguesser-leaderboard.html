@@ -91,10 +91,10 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
   <h2>Where wins happen</h2>
   <div class="secnote" id="distsec"></div>
   <div class="card chart-card" id="distchart"></div>
-  <div class="clegend"><span><span class="sw" style="background:#6366f1"></span>alphabet languages (6 guesses)</span><span><span class="sw" style="background:#eab308"></span>Japanese 4-mora (8 guesses)</span><span class="tt-mut">% of won games, summed over seeds</span></div>
+  <div class="clegend"><span><span class="sw" style="background:#6366f1"></span>alphabet languages (6 guesses)</span><span><span class="sw" style="background:#eab308"></span>Japanese (8 guesses)</span><span class="tt-mut">% of won games, summed over seeds</span></div>
 
   <h2>Results by language</h2>
-  <div class="secnote">150 benchmark words per language (50 high / 50 medium / 50 low frequency), replayed <b>100 times</b> with different random seeds. "Win %" is the mean over seeds (std in parentheses; min–max in the tooltip); the valid list is the game's full official list plus all 150 answer words. Japanese (4-mora) uses 8 guesses.</div>
+  <div class="secnote">150 benchmark words per language (50 high / 50 medium / 50 low frequency), replayed <b>100 times</b> with different random seeds. "Win %" is the mean over seeds (std in parentheses; min–max in the tooltip); the valid list is the game's full official list plus all 150 answer words. Japanese uses 8 guesses.</div>
   <div class="card" style="overflow-x:auto">
     <table class="detail" id="table"></table>
   </div>
@@ -221,15 +221,13 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
         var t = '<div class="tt-title">' + esc(l.display) + '</div>' +
           '<b>Random-from-narrowed:</b> ' + l.win_rate_mean.toFixed(1) + '% ± ' + l.win_rate_std.toFixed(1) +
           ' (min ' + Math.round(l.win_rate_min) + ' – max ' + Math.round(l.win_rate_max) + '), avg ' + l.avg_turns_wins_mean.toFixed(2) + ' guesses on wins<br>' +
-          (l.info ? '<b>Info-front:</b> ' + l.info.win_rate_mean.toFixed(1) + '% ± ' + l.info.win_rate_std.toFixed(1) +
-            ' (min ' + Math.round(l.info.win_rate_min) + ' – max ' + Math.round(l.info.win_rate_max) + '), avg ' + l.info.avg_turns_wins_mean.toFixed(2) + ' guesses<br>' : '') +
+          (l.info ? '<b>Info-front:</b> ' + l.info.win_rate_mean.toFixed(1) + '% (deterministic strategy — identical on every seed), avg ' + l.info.avg_turns_wins_mean.toFixed(2) + ' guesses<br>' : '') +
           '<b>Ceiling (info play):</b> ' + (l.info ? l.info.ident_rate_mean : l.ident_rate_mean).toFixed(1) + '%' +
           (l.info ? ' · ceiling (random play): ' + l.ident_rate_mean.toFixed(1) + '% (±' + l.ident_rate_std.toFixed(1) + ')' : '') + '<br>' +
           '<b>Best LLM:</b> ' + (l.best_llm ? esc(l.best_llm.name) + ' ' + l.best_llm.rate + '% (' + l.best_llm.n.toLocaleString() + ' games)' : '—') +
           '<br><b>LLM overall:</b> ' + (l.llm_overall ? l.llm_overall.rate + '% (' + l.llm_overall.n.toLocaleString() + ' games)' : '—') +
-          '<br><b>Humans:</b> ' + (l.human ? l.human.games + ' games, ' + l.human.rate + '%' : 'no games yet') +
-          (l.n_merged ? '<br><span class="tt-mut">' + l.n_merged + ' answer words merged into the valid list</span>' : '');
-        showTip(t, ev);
+          '<br><b>Humans:</b> ' + (l.human ? l.human.games + ' games, ' + l.human.rate + '%' : 'no games yet');
+      showTip(t, ev);
       });
       r.addEventListener('mouseleave', hideTip);
     });
@@ -245,7 +243,7 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
     var ja = DATA.langs.filter(function (l) { return l.n_turns === 8; });
     var W = 960, H = 300, m = { t: 20, r: 18, b: 40, l: 46 };
     var iw = W - m.l - m.r, ih = H - m.t - m.b;
-    function panel(rows, x0, w, turns, color) {
+    function panel(rows, x0, w, turns, colors) {
       // Each row is a stacked proportion bar: cell width = share of that language's wins,
       // so every row spans the same inner width and nothing overflows the viewBox.
       var innerW = w - 30;
@@ -263,8 +261,10 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
           var v = r.dist[k] || 0;
           var bw = v / tot * innerW;
           if (bw > 0.5) {
-            out.push('<rect x="' + x + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="' + color + '" opacity="' + (0.4 + 0.6 * (v / Math.max(1, tot / turns))) + '"/>');
-            if (bw >= 14) out.push('<text class="axis-lab" x="' + (x + bw / 2) + '" y="' + (by + bh / 2 + 3.5) + '" text-anchor="middle" fill="#ffffff" opacity=".9">' + k + '</text>');
+            // one solid shade per guess position (light -> dark), so adjacent
+            // cells stay distinguishable; labels are solid white for contrast
+            out.push('<rect x="' + x + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="' + colors[k - 1] + '"/>');
+            if (bw >= 14) out.push('<text class="axis-lab" x="' + (x + bw / 2) + '" y="' + (by + bh / 2 + 3.5) + '" text-anchor="middle" fill="#ffffff">' + k + '</text>');
           }
           x += bw;
         }
@@ -272,15 +272,18 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
       out.push('<text class="axis-title" x="' + (x0 + innerW / 2) + '" y="' + (H - 8) + '" text-anchor="middle">guess number (of ' + turns + ') — each bar = share of that language\'s wins</text>');
       return out.join('');
     }
+    // per-position scales, light -> dark, so neighbouring cells never blend
+    var alpha6 = ['#c7d2fe', '#a5b4fc', '#818cf8', '#6366f1', '#4f46e5', '#3730a3'];
+    var ja8 = ['#fef08a', '#fde047', '#facc15', '#eab308', '#ca8a04', '#a16207', '#854d0e', '#713f12'];
     var svg = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Distribution of winning guess number">'];
-    svg.push(panel(alpha, m.l + (iw * 0.62), iw * 0.36, 6, '#6366f1'));
-    svg.push(panel(ja, m.l, iw * 0.58, 8, '#eab308'));
+    svg.push(panel(alpha, m.l + (iw * 0.62), iw * 0.36, 6, alpha6));
+    svg.push(panel(ja, m.l, iw * 0.58, 8, ja8));
     svg.push('<text class="axis-title" x="' + (m.l + iw * 0.62 + iw * 0.18) + '" y="' + 12 + '" text-anchor="middle" opacity=".8">6-GUESS LANGUAGES</text>');
-    svg.push('<text class="axis-title" x="' + (m.l + iw * 0.29) + '" y="' + 12 + '" text-anchor="middle" opacity=".8">JAPANESE 4-MORA (8 GUESSES)</text>');
+    svg.push('<text class="axis-title" x="' + (m.l + iw * 0.29) + '" y="' + 12 + '" text-anchor="middle" opacity=".8">JAPANESE (8 GUESSES)</text>');
     svg.push('</svg>');
     document.getElementById('distchart').innerHTML = svg.join('');
     document.getElementById('distsec').textContent =
-      'Share of won games that ended on each guess, summed over all seeds (each bar normalises by that language\'s total wins). The 6-guess languages peak at guess 4–5; Japanese 4-mora keeps spending its 8-guess budget (≈1/3 of its wins land on guess 7–8).';
+      'Share of won games that ended on each guess, summed over all seeds (each bar normalises by that language\'s total wins). The 6-guess languages peak at guess 4–5; Japanese keeps spending its 8-guess budget (≈1/3 of its wins land on guess 7–8).';
   })();
 
   // ---------- table ----------
@@ -290,13 +293,13 @@ table.detail tr.ja td { background: rgba(234,179,8,.08); }
       if (ar !== br) return ar - br;
       return b.win_rate_mean - a.win_rate_mean;
     });
-    var h = '<tr><th>Language</th><th>Valid words</th><th>Random win % (std)</th><th>Info-front win % (std)</th><th>Ceiling % (std)</th><th>Avg guesses (R / I)</th><th>High</th><th>Medium</th><th>Low</th><th>Best LLM</th></tr>';
+    var h = '<tr><th>Language</th><th>Valid words</th><th>Random win % (std)</th><th>Info-front win %</th><th>Ceiling % (std)</th><th>Avg guesses (R / I)</th><th>High</th><th>Medium</th><th>Low</th><th>Best LLM</th></tr>';
     rows.forEach(function (l) {
       var cls = l.n_turns === 8 ? ' class="ja"' : '';
       h += '<tr' + cls + '><td>' + esc(l.display) + (l.reference ? ' <span class="tt-mut">(retired)</span>' : '') + '</td>' +
         '<td>' + l.n_words.toLocaleString() + '</td>' +
         '<td class="rate ' + rateClass(l.win_rate_mean) + '">' + l.win_rate_mean.toFixed(1) + ' (' + l.win_rate_std.toFixed(1) + ')</td>' +
-        (l.info ? '<td class="rate ' + rateClass(l.info.win_rate_mean) + '">' + l.info.win_rate_mean.toFixed(1) + ' (' + l.info.win_rate_std.toFixed(1) + ')</td>' : '<td class="tt-mut">—</td>') +
+        (l.info ? '<td class="rate ' + rateClass(l.info.win_rate_mean) + '">' + l.info.win_rate_mean.toFixed(1) + '</td>' : '<td class="tt-mut">—</td>') +
         '<td>' + l.ident_rate_mean.toFixed(1) + ' (' + l.ident_rate_std.toFixed(1) + ')</td>' +
         '<td>' + l.avg_turns_wins_mean.toFixed(2) + (l.info ? ' / ' + l.info.avg_turns_wins_mean.toFixed(2) : ' / —') + '</td>' +
         '<td>' + l.per_tier.high.toFixed(0) + '%</td><td>' + l.per_tier.medium.toFixed(0) + '%</td><td>' + l.per_tier.low.toFixed(0) + '%</td>' +
