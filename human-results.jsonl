@@ -102,3 +102,4 @@
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"beide","guess_count":2,"won":true,"guesses":["meins","beide"],"timestamp":"2026-12-08T08:03:45.306Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"would","guess_count":6,"won":true,"guesses":["quest","hinge","drool","loads","blood","would"],"timestamp":"2026-12-08T08:19:46.319Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"かくにん","guess_count":6,"won":true,"guesses":["がつこう","がんばって","わたくし","がくじん","がくいん","がくにん"],"timestamp":"2026-12-09T02:29:04.231Z"}
+{"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"unser","guess_count":6,"won":true,"guesses":["meins","stern","ernst","wähle","naser","unser"],"timestamp":"2026-12-09T02:36:24.506Z"}
