@@ -175,6 +175,11 @@ table.detail td .sw { display: inline-block; width: 9px; height: 9px; border-rad
   <div class="card"><div class="hm" id="heatmap"></div></div>
   <div class="note">Rows = models (sorted by overall win rate), columns = languages. Cell = win rate %. Grey cells have too few games. Aborted games (model never produced a final answer) count as non-wins. Click a chip or a column header for the language's details, or any cell for that model.</div>
 
+  <h2>Abort rate by language</h2>
+  <div class="card"><div class="hm" id="abort-heatmap"></div></div>
+  <div class="clegend" id="abort-legend" style="margin-top:8px"></div>
+  <div class="note">Same layout as the win table — cell = share of games where the model never produced a final answer (aborted games / all recorded games). Dark red = aborts everywhere; white = almost none. This is why many models score 0% on a language without "losing" the games.</div>
+
   <h2>Opening moves by language</h2>
   <div class="secnote">Each model's most popular first guess per language — the share of its games in that language that started with that word. 100% = one fixed opening word; a low % means it probes with different openers. Click a row or cell for the model's full breakdown (top-3 words per language).</div>
   <div class="card" style="overflow-x:auto"><div class="hm" id="first-hm"></div></div>
@@ -182,11 +187,6 @@ table.detail td .sw { display: inline-block; width: 9px; height: 9px; border-rad
   <h2>Consistency: wasted turns</h2>
   <div class="secnote">One table, one row per model. <b>Repeated guesses</b> = the model replayed a word it had already tried (identical feedback, the turn is pure noise). <b>All-dead-letter guesses</b> = a word made entirely of letters already proven grey — zero new information. <b>Dead-letter reuse</b> is softer: how often known-dead letters show up in guesses that <i>also</i> contain still-live letters (a word can be a legitimate play even with some grey letters in it). <b>Wasted turns</b> = the games that contained at least one of the two (total wasted turns shown in parens — one game can waste several). Click a column header to sort, a row for the model's full breakdown.</div>
   <div id="consistency"></div>
-
-  <h2>Abort rate by language</h2>
-  <div class="card"><div class="hm" id="abort-heatmap"></div></div>
-  <div class="clegend" id="abort-legend" style="margin-top:8px"></div>
-  <div class="note">Same layout as the win table — cell = share of games where the model never produced a final answer (aborted games / all recorded games). Dark red = aborts everywhere; white = almost none. This is why many models score 0% on a language without "losing" the games.</div>
 
   <h2>Where the games go</h2>
   <div class="secnote">Every model's games, split into: never got a guess in (aborted), lost, or won (green, colored by which guess the word was solved on). Click a row for the model's full breakdown. Same filter as the table below.</div>
@@ -771,6 +771,7 @@ function heatText(v) {
 
 var LANG_ORDER = ['wordle', 'wordle_de', 'wordle_es', 'wordle_fr', 'wordle_pt', 'wordle_et', 'wordle_lv', 'wordle_lt', 'wordle_jam'];
 var LANG_NAMES = { wordle: 'English', wordle_de: 'German', wordle_es: 'Spanish', wordle_fr: 'French', wordle_pt: 'Portuguese', wordle_et: 'Estonian', wordle_lv: 'Latvian', wordle_lt: 'Lithuanian', wordle_jam: 'Japanese' };
+var LANG_COLORS = { wordle: '#3b82f6', wordle_de: '#ef4444', wordle_es: '#f97316', wordle_fr: '#06b6d4', wordle_pt: '#ec4899', wordle_et: '#8b5cf6', wordle_lv: '#14b8a6', wordle_lt: '#eab308', wordle_jam: '#22c55e' };
 function langLabel(l) { return LANG_NAMES[l] || l; }
 
 function renderHeatmap() {
@@ -1410,14 +1411,16 @@ function openModelPanel(k) {
       var e = FIRSTG[l][k];
       var top = e.words.slice(0, 3);
       var rest = e.words.length - top.length;
+      var LCOL = LANG_COLORS[l] || seriesColor(k);
       var rows = top.map(function (x, i) {
         var share = x[1] / e.total * 100;
-        return '<div class="pn-bar" style="grid-template-columns:26px 1fr 110px"><span class="lab">' + (i + 1) + '. ' + esc(x[0]) + '</span>' +
-          '<div class="mini-track"><div class="mini-fill" style="width:' + share.toFixed(1) + '%;background:' + (i === 0 ? seriesColor(k) : 'var(--border)') + (i === 0 ? '' : ';opacity:.6') + '"></div></div>' +
+        return '<div class="pn-bar" style="grid-template-columns:1fr 120px;align-items:center">' +
+          '<div style="min-width:0"><div style="font-size:.7rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + esc(x[0]) + '">' + (i + 1) + '. ' + esc(x[0]) + '</div>' +
+          '<div class="mini-track" style="margin-top:2px"><div class="mini-fill" style="width:' + share.toFixed(1) + '%;background:' + LCOL + (i > 0 ? ';opacity:' + (0.7 - 0.15 * i).toFixed(2) : '') + '"></div></div></div>' +
           '<span class="val">' + x[1] + '/' + e.total + ' · ' + Math.round(share) + '%</span></div>';
       }).join('');
-      if (rest > 0) rows += '<div class="tt-mut" style="font-size:.66rem;margin:0 0 4px 26px">+ ' + rest + ' other word' + (rest > 1 ? 's' : '') + '</div>';
-      html += '<div style="margin-bottom:8px">' + rows + '</div>';
+      if (rest > 0) rows += '<div class="tt-mut" style="font-size:.66rem;margin:2px 0 4px">+ ' + rest + ' other word' + (rest > 1 ? 's' : '') + '</div>';
+      html += '<div style="margin-bottom:8px"><div style="font-size:.7rem;font-weight:700;margin-bottom:3px;opacity:.85">' + esc(langLabel(l)) + '</div>' + rows + '</div>';
     });
   }
   html += '<h4>Rejected attempts</h4>' +
@@ -1486,9 +1489,9 @@ function renderPlaystyle() {
   var bm = PS.llm_by_model || {};
   var keys = Object.keys(bm).sort(function (a, b) { return (bm[b].win_rate || 0) - (bm[a].win_rate || 0); });
   var maxT = 0; keys.forEach(function (k) { maxT = Math.max(maxT, (bm[k].commit_by_turn || []).length); });
-  var turns = []; for (var t = 1; t < maxT; t++) turns.push(t + 1); // commit tracked from turn 2
+  var turns = []; for (var t = 2; t <= maxT + 1; t++) turns.push(t); // commit tracked from turn 2 through the last turn
   // ---- line chart: commit rate by turn ----
-  var W = 1000, H = 380, mL = 52, mR = 18, mT = 14, mB = 40;
+  var W = 1000, H = 380, mL = 52, mR = 118, mT = 14, mB = 40;
   var iw = W - mL - mR, ih = H - mT - mB;
   function X(t) { return mL + ((t - 2) / Math.max(1, maxT - 1)) * iw; }
   function Y(v) { return mT + (1 - v / 100) * ih; }
@@ -1514,7 +1517,7 @@ function renderPlaystyle() {
       out += '<circle class="pt" cx="' + X(i + 2) + '" cy="' + Y(v) + '" r="3" fill="' + psColor(k) + '" data-k="' + esc(k) + '" data-tip="pscell|' + esc(k) + '|' + (i + 2) + '|' + v + '"></circle>';
     });
     var lv = ct[ct.length - 1];
-    if (lv != null) out += '<text x="' + (X(ct.length + 1) + 4) + '" y="' + (Y(lv) + 3) + '" font-size="10" fill="' + psColor(k) + '" font-weight="700">' + esc(psName(k)) + '</text>';
+    if (lv != null) out += '<text x="' + (mL + iw + 6) + '" y="' + (Y(lv) + 3) + '" font-size="10" fill="' + psColor(k) + '" font-weight="700">' + esc(shortName(k)) + '</text>';
   });
   out += '</svg>';
   document.getElementById('ps-chart').innerHTML = out;
@@ -1543,7 +1546,7 @@ function renderPlaystyle() {
       '</tr>';
   }).join('');
   document.getElementById('ps-table').innerHTML =
-    '<tr><th>Model</th><th style="text-align:left">Strategy</th><th>Win</th><th>Sessions</th><th>Commit</th><th>Early</th><th>Late</th><th>1st commit</th></tr>' + rows;
+    '<tr><th>Model</th><th style="text-align:left">Strategy</th><th>Win</th><th>Sessions</th><th>Commit</th><th>Early</th><th>Late</th><th title="Average turn number on which a model first plays a word from its own live candidate set (a \u2018commit\u2019) — lower = it locks onto a candidate sooner. Turn 2 = as early as it can.">1st commit</th></tr>' + rows;
   document.querySelectorAll('#ps-table tr[data-k]').forEach(function (r) {
     r.addEventListener('click', function () { openModelPanel(r.getAttribute('data-k')); });
   });
@@ -1558,7 +1561,7 @@ function renderPlaystyle() {
     hhtml += '<div class="lab" data-k="' + esc(k) + '" style="cursor:pointer">' + esc(psName(k)) + '</div>';
     langs.forEach(function (l) {
       var a = ml[k + '|' + l];
-      if (!a) { hhtml += '<div class="cell" style="background:transparent;color:var(--muted)">—</div>'; return; }
+      if (!a || a.commit_rate == null) { hhtml += '<div class="cell" style="background:transparent;color:var(--muted)" title="' + esc(psName(k)) + ' · ' + esc(langLabel(l)) + ': n/a (no guesses to track on turn ≥ 2 — every session aborted before a second guess)">—</div>'; return; }
       var v = a.commit_rate;
       var t = Math.max(0, Math.min(1, (v - 0) / 0.95));
       var cA = [245, 244, 242], cB = [22, 163, 74];
@@ -1577,7 +1580,7 @@ function renderPlaystyle() {
   if (best) parts.push('<b>' + esc(psName(best)) + '</b> is the strongest <b style="color:' + PS_LABELS[bm[best].label].color + '">' + bm[best].label + '</b> player (commits ' + Math.round(bm[best].commit_rate) + '% of guesses, win ' + Math.round(bm[best].win_rate) + '%).');
   if (prober) parts.push('<b>' + esc(psName(prober)) + '</b> is a textbook <b style="color:' + PS_LABELS['info-gain front'].color + '">info-gain front</b>: early commit ' + bm[prober].early_commit + '% → late ' + bm[prober].late_commit + '%.');
   if (flail) parts.push('<b>' + esc(psName(flail)) + '</b> ' + bm[flail].label + ' (commits ' + Math.round(bm[flail].commit_rate) + '% of guesses, win ' + Math.round(bm[flail].win_rate) + '%) — it never plays a word the clues still allow.');
-  parts.push('Across all ' + (PS.n_llm_sessions).toLocaleString() + ' replayed sessions, the more a model tracks its live candidate set, the higher its win rate.');
+  parts.push('Across all ' + (PS.n_llm_sessions).toLocaleString() + ' replayed sessions (of ' + (LLM.n_games || PS.n_llm_sessions).toLocaleString() + ' recorded — sessions that aborted before a second guess can\u2019t be scored for commit rate), the more a model tracks its live candidate set, the higher its win rate.');
   document.getElementById('ps-note').innerHTML = parts.join(' ');
 }
 
