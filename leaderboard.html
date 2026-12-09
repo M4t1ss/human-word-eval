@@ -542,7 +542,7 @@ function renderScatter() {
   Object.keys(s).forEach(function (k) {
     var v = s[k];
     var cx = X(v.win_rate), cy = Y(v.avg_guesses);
-    var r = 6 + 9 * Math.sqrt(v.games / 1349);
+    var r = 6 + 9 * Math.sqrt(v.games / 1350);
     var sel = state.selected.indexOf(k) >= 0;
     var fill = sel ? seriesColor(k) : 'var(--muted)';
     out += '<circle class="pt' + (sel ? '' : ' pt-dim') + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '"' +
