@@ -450,20 +450,25 @@ table.detail tr.langhead.open .caret { transform: rotate(90deg); }
     // human dots — √-scaled radius so the high-volume Latvian corpus stays proportional
     (function () {
       var selL = DATA.langs.filter(function (l) { return state.selected.indexOf(l.name) >= 0; });
-      var gmin = Math.min.apply(null, selL.map(function (l) { return l.games; }).concat([1]));
-      var gmax = Math.max.apply(null, selL.map(function (l) { return l.games; }).concat([1]));
+      var byDesc = selL.slice().sort(function (a, b) { return b.games - a.games; });
+      // The dominant language (e.g. the 61k-game Latvian corpus, ~1700× the
+      // next biggest) would, on the raw √-scale, push every other bubble down to
+      // its minimum radius. So when one language is a true outlier (>10× the
+      // next-biggest), compute the √-range from the OTHER selected languages —
+      // the same look as if you toggled the dominant one off — and place the
+      // dominant just a bit above the top of that range.
+      var isOutlier = byDesc.length > 1 && byDesc[0].games > byDesc[1].games * 10;
+      var dom = isOutlier ? byDesc[0] : null;
+      var rangeLangs = dom ? byDesc.slice(1) : byDesc;
+      var gmin = Math.min.apply(null, rangeLangs.map(function (l) { return l.games; }).concat([1]));
+      var gmax = Math.max.apply(null, rangeLangs.map(function (l) { return l.games; }).concat([1]));
       var sqmin = Math.sqrt(gmin), sqmax = Math.sqrt(gmax);
       function baseR(games) { return gmax === gmin ? 15 : 4 + (Math.sqrt(games) - sqmin) / (sqmax - sqmin) * 22; }
-      // Cap the dominant (high-volume) language so it doesn't swallow the chart:
-      // its bubble = 1.3 × the next-biggest language's bubble, not the full √-scale.
-      var byDesc = selL.slice().sort(function (a, b) { return b.games - a.games; });
-      var capR = null;
-      if (byDesc.length > 1 && byDesc[0].games > byDesc[1].games) {
-        capR = { name: byDesc[0].name, r: 1.3 * baseR(byDesc[1].games) };
-      }
+      var rTop = rangeLangs.reduce(function (m, l) { return Math.max(m, baseR(l.games)); }, 0);
+      var domR = rTop + 2; // dominant: just a bit bigger than the next-closest
       DATA.langs.forEach(function (l) {
         if (state.selected.indexOf(l.name) < 0) return;
-        var r = capR && l.name === capR.name ? capR.r : baseR(l.games);
+        var r = (dom && l.name === dom.name) ? domR : baseR(l.games);
         out += '<circle class="pt" data-tip="lang|' + esc(l.name) + '|' + l.rate + '|' + (l.avg != null ? l.avg : '—') + '|' + l.games + '|' + l.flag + '" cx="' + X(l.rate) + '" cy="' + Y(l.avg != null ? l.avg : 0) + '" r="' + r.toFixed(1) + '" fill="' + langColor(l.name) + '" opacity="0.85" stroke="var(--card)" stroke-width="1.5"></circle>';
       });
     })();
