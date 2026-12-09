@@ -1580,7 +1580,7 @@ function renderPlaystyle() {
   if (best) parts.push('<b>' + esc(psName(best)) + '</b> is the strongest <b style="color:' + PS_LABELS[bm[best].label].color + '">' + bm[best].label + '</b> player (commits ' + Math.round(bm[best].commit_rate) + '% of guesses, win ' + Math.round(bm[best].win_rate) + '%).');
   if (prober) parts.push('<b>' + esc(psName(prober)) + '</b> is a textbook <b style="color:' + PS_LABELS['info-gain front'].color + '">info-gain front</b>: early commit ' + bm[prober].early_commit + '% → late ' + bm[prober].late_commit + '%.');
   if (flail) parts.push('<b>' + esc(psName(flail)) + '</b> ' + bm[flail].label + ' (commits ' + Math.round(bm[flail].commit_rate) + '% of guesses, win ' + Math.round(bm[flail].win_rate) + '%) — it never plays a word the clues still allow.');
-  parts.push('Across all ' + (PS.n_llm_sessions).toLocaleString() + ' replayed sessions (of ' + (LLM.n_games || PS.n_llm_sessions).toLocaleString() + ' recorded — sessions that aborted before a second guess can\u2019t be scored for commit rate), the more a model tracks its live candidate set, the higher its win rate.');
+  parts.push('Across all ' + PS.n_llm_sessions.toLocaleString() + (PS.n_llm_sessions === (LLM.n_games||PS.n_llm_sessions) ? '' : ' of ' + (LLM.n_games).toLocaleString()) + ' replayed sessions, the more a model tracks its live candidate set, the higher its win rate.');
   document.getElementById('ps-note').innerHTML = parts.join(' ');
 }
 
