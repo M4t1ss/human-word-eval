@@ -1427,6 +1427,49 @@ function openModelPanel(k) {
     (rs ? rejBars(rs.by_code, rs.total) : '<div class="tt-mut" style="font-size:.72rem">No rejected attempts recorded.</div>');
   panelFill(html);
 }
+function langStats(l, k) {
+  var per = (LLM.games[l] || {});
+  var games = 0, wins = 0, turns = 0, aborts = 0;
+  var w = [], lo = [];
+  var maxG = 0;
+  for (var key in per) {
+    var p = per[key].p && per[key].p[k];
+    if (!p) continue;
+    maxG = Math.max(maxG, p[2] || 0);
+    if (p[1] === 'win') { wins++; if (p[2] >= 1) w[p[2] - 1] = (w[p[2] - 1] || 0) + 1; }
+    else if (p[1] === 'loss') { lo[p[2] - 1] = (lo[p[2] - 1] || 0) + 1; }
+    games++; turns += p[2] || 0;
+    if (p[1] === 'aborted') aborts++;
+  }
+  var tiers = { high: { g: 0, w: 0, t: 0, a: 0 }, medium: { g: 0, w: 0, t: 0, a: 0 }, low: { g: 0, w: 0, t: 0, a: 0 } };
+  for (var key2 in per) {
+    var e = per[key2];
+    var p2 = e.p && e.p[k];
+    if (!p2 || !tiers[e.t]) continue;
+    tiers[e.t].g++; tiers[e.t].t += p2[2] || 0;
+    if (p2[1] === 'win') tiers[e.t].w++;
+    if (p2[1] === 'aborted') tiers[e.t].a++;
+  }
+  return { games: games, wins: wins, turns: turns, aborts: aborts, win: w, loss: lo, maxG: maxG, tiers: tiers };
+}
+function langOutcomeBar(l, k, st) {
+  var total = st.games || 1;
+  var ng = Math.max(1, st.maxG);
+  var html = '<div class="pn-bar"><span class="lab">aborted</span>' +
+    '<div class="mini-track"><div class="mini-fill" style="width:' + (st.aborts / total * 100).toFixed(2) + '%;background:rgba(128,128,128,.45)"></div></div>' +
+    '<span class="val">' + st.aborts.toLocaleString() + ' (' + panelPct(st.aborts / total) + ')</span></div>';
+  for (var g = 1; g <= ng; g++) {
+    var wn = st.win[g - 1] || 0, ln = st.loss[g - 1] || 0;
+    var wp = wn / total * 100, lp = ln / total * 100;
+    html += '<div class="pn-bar"><span class="lab">guess ' + g + '</span>' +
+      '<div class="mini-track">' +
+      '<div class="mini-fill" style="width:' + wp.toFixed(2) + '%;background:' + winColor(g) + '"></div>' +
+      '<div class="mini-fill" style="left:' + wp.toFixed(2) + '%;width:' + lp.toFixed(2) + '%;background:rgba(248,113,113,.5)"></div>' +
+      '</div>' +
+      '<span class="val">' + wn.toLocaleString() + 'w · ' + ln.toLocaleString() + 'l</span></div>';
+  }
+  return html;
+}
 function openLangPanel(l) {
   var byLang = LLM.stats.by_lang || {};
   var per = byLang[l] || {};
@@ -1435,30 +1478,130 @@ function openLangPanel(l) {
   if (!keys.length) return;
   panelState.kind = 'lang';
   panelState.key = l;
-  var totalGames = 0, wrNum = 0;
-  keys.forEach(function (k) { totalGames += per[k].games; wrNum += per[k].win_rate * per[k].games; });
+  var totalGames = 0, wrNum = 0, avgTurns = 0, totalAborts = 0;
+  keys.forEach(function (k) { totalGames += per[k].games; wrNum += per[k].win_rate * per[k].games; avgTurns += per[k].avg_guesses * per[k].games; totalAborts += (per[k].aborted || 0); });
   var wr = totalGames ? wrNum / totalGames : 0;
-  var best = keys[0];
+  var avgG = totalGames ? avgTurns / totalGames : 0;
+  var best = keys[0], worst = keys[keys.length - 1];
   var html = '<button class="pn-x" aria-label="Close details">✕</button>' +
     '<div class="pn-title">' + esc(langLabel(l)) + '</div>' +
-    '<div class="pn-sub">' + esc(l) + '</div>' +
+    '<div class="pn-sub">' + esc(l) + ' · ' + totalGames.toLocaleString() + ' games across ' + keys.length + ' models</div>' +
     '<div class="pn-grid">' +
-    '<div class="pn-stat"><div class="v">' + totalGames.toLocaleString() + '</div><div class="l">games</div></div>' +
-    '<div class="pn-stat"><div class="v">' + panelPct(wr) + '</div><div class="l">win rate (avg)</div></div>' +
+    '<div class="pn-stat"><div class="v">' + panelPct(wr) + '</div><div class="l">win rate</div></div>' +
+    '<div class="pn-stat"><div class="v">' + avgG.toFixed(2) + '</div><div class="l">avg guesses</div></div>' +
+    '<div class="pn-stat"><div class="v">' + totalAborts.toLocaleString() + '</div><div class="l">aborted (' + panelPct(totalAborts / (totalGames || 1)) + ')</div></div>' +
     '<div class="pn-stat"><div class="v">' + Math.round(per[best].win_rate * 100) + '%</div><div class="l">best: ' + esc(modelByKey(best).name) + '</div></div>' +
     '</div>';
-  var lr = LANGREJ ? LANGREJ[l] : null;
-  if (lr && lr.total) {
-    html += '<div class="tt-mut" style="font-size:.72rem;margin-top:8px">' + lr.total.toLocaleString() + ' rejected attempts in this language</div>';
+  // play style for this language (from playstyle.json)
+  if (PS && PS.llm_by_lang && PS.llm_by_lang[l]) {
+    var d = PS.llm_by_lang[l];
+    var lbl = PS_LABELS[d.label] || PS_LABELS['n/a'];
+    html += '<div style="margin-top:8px;font-size:.78rem">Play style: <b style="color:' + lbl.color + '">' + lbl.dot + ' ' + esc(d.label) + '</b>' +
+      (d.commit_rate != null ? ' · commits ' + d.commit_rate + '% of guesses' : '') + '</div>' +
+      '<div class="tt-mut" style="font-size:.68rem;margin-top:2px">' + esc(lbl.desc) + '</div>';
   }
-  html += '<h4>Models (best first)</h4>';
+  // opening moves: the language's most popular first guesses, any model (same basis as the main section)
+  if (FIRSTG && FIRSTG[l]) {
+    var agg = {};
+    keys.forEach(function (k) {
+      var fe = FIRSTG[l][k];
+      if (!fe) return;
+      (fe.words || []).forEach(function (x) { agg[x[0]] = (agg[x[0]] || 0) + x[1]; });
+    });
+    var words = Object.keys(agg).map(function (w) { return [w, agg[w]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var tot = words.reduce(function (s, x) { return s + x[1]; }, 0);
+    if (words.length) {
+      var LCOL = LANG_COLORS[l] || '#64748b';
+      var top = words.slice(0, 5);
+      var rest = words.length - top.length;
+      var rows = top.map(function (x, i) {
+        var share = tot ? x[1] / tot * 100 : 0;
+        return '<div class="pn-bar" style="grid-template-columns:1fr 120px;align-items:center">' +
+          '<div style="min-width:0"><div style="font-size:.7rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + esc(x[0]) + '">' + (i + 1) + '. ' + esc(x[0]) + '</div>' +
+          '<div class="mini-track" style="margin-top:2px"><div class="mini-fill" style="width:' + share.toFixed(1) + '%;background:' + LCOL + (i > 0 ? ';opacity:' + (0.75 - 0.12 * i).toFixed(2) : '') + '"></div></div></div>' +
+          '<span class="val">' + x[1].toLocaleString() + '/' + tot.toLocaleString() + ' · ' + Math.round(share) + '%</span></div>';
+      }).join('');
+      if (rest > 0) rows += '<div class="tt-mut" style="font-size:.66rem;margin:2px 0 4px">+ ' + rest + ' other words</div>';
+      html += '<h4>Opening moves (all models)</h4>' + rows;
+    }
+  }
+  html += '<h4>Models (best first) — click a model for its full breakdown</h4>';
+  var maxAvg = 0; keys.forEach(function (k) { maxAvg = Math.max(maxAvg, per[k].avg_guesses || 0); });
   keys.forEach(function (k) {
     var st = per[k];
-    html += '<div class="pn-bar"><span class="lab"><button class="pn-link" data-k="' + esc(k) + '">' + esc(shortName(k)) + '</button></span>' +
-      '<div class="mini-track"><div class="mini-fill" style="width:' + Math.min(100, st.win_rate * 100).toFixed(1) + '%;background:' + seriesColor(k) + '"></div></div>' +
-      '<span class="val">' + panelPct(st.win_rate) + ' · ' + st.games + 'g</span></div>';
+    var cs = langStats(l, k);
+    var an = cs.aborts, total = cs.games || 1;
+    var anw = an / total * 100, rest = 100 - anw, gw = rest / Math.max(1, cs.maxG);
+    var segs = '';
+    for (var g = 1; g <= cs.maxG; g++) {
+      var wn = cs.win[g - 1] || 0, ln = cs.loss[g - 1] || 0;
+      segs += '<div class="mini-fill" style="left:' + (anw + (g - 1) * gw).toFixed(2) + '%;width:' + (wn / total * 100).toFixed(2) + '%;background:' + winColor(g) + '"></div>' +
+              '<div class="mini-fill" style="left:' + (anw + (g - 1) * gw + wn / total * 100).toFixed(2) + '%;width:' + (ln / total * 100).toFixed(2) + '%;background:rgba(248,113,113,.45)"></div>';
+    }
+    html += '<div class="pn-bar" style="grid-template-columns:118px 1fr 158px;cursor:pointer" data-k="' + esc(k) + '" title="' + esc(modelByKey(k).name) + ' · click for full breakdown">' +
+      '<span class="lab"><button class="pn-link" data-k="' + esc(k) + '">' + esc(shortName(k)) + '</button></span>' +
+      '<div class="mini-track"><div class="mini-fill" style="width:' + anw.toFixed(2) + '%;background:rgba(128,128,128,.45)"></div>' + segs + '</div>' +
+      '<span class="val">' + panelPct(st.win_rate) + ' · ' + st.avg_guesses.toFixed(1) + 'g</span></div>';
   });
+  // per-model detail: click a model bar to expand outcome-by-guess + tier breakdown
+  html += '<div id="langmodel-detail"></div>';
+  var lr = LANGREJ ? LANGREJ[l] : null;
+  if (lr && lr.total) {
+    html += '<h4>Rejected attempts (all models)</h4>' + rejBars(lr.by_code, lr.total);
+  }
   panelFill(html);
+  // wire up per-model expand
+  var det = document.getElementById('langmodel-detail');
+  var current = null;
+  var bars = panelEl.querySelectorAll('[data-k].pn-bar');
+  bars.forEach(function (bar) {
+    bar.addEventListener('click', function (e) {
+      if (e.target.closest('.pn-link')) return; // the link click handles navigation
+      var k = bar.getAttribute('data-k');
+      if (current === k) { current = null; if (det) det.innerHTML = ''; return; }
+      current = k;
+      if (!det) return;
+      var st = per[k], cs = langStats(l, k);
+      var h = '<div style="margin:6px 0 10px;padding:10px;border:1px solid var(--border);border-radius:8px">' +
+        '<div style="font-size:.78rem;font-weight:700;margin-bottom:6px">' + esc(modelByKey(k).name) + ' in ' + esc(langLabel(l)) + ' <span class="tt-mut" style="font-weight:400">(' + cs.games + ' games)</span></div>' +
+        '<div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:6px 0 4px">Outcome by guess</div>' + langOutcomeBar(l, k, cs) +
+        '<div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:8px 0 4px">By word frequency</div>';
+      ['high', 'medium', 'low'].forEach(function (t) {
+        var ts = cs.tiers[t];
+        var cap = t.charAt(0).toUpperCase() + t.slice(1);
+        if (!ts.g) { h += '<div class="pn-bar"><span class="lab">' + cap + '</span><div class="mini-track"></div><span class="val">—</span></div>'; return; }
+        var wr2 = ts.w / ts.g;
+        h += '<div class="pn-bar"><span class="lab">' + cap + '</span>' +
+          '<div class="mini-track"><div class="mini-fill" style="width:' + Math.min(100, wr2 * 100).toFixed(1) + '%;background:var(--accent)"></div></div>' +
+          '<span class="val">' + panelPct(wr2) + ' · ' + ts.g + 'g</span></div>';
+      });
+      var ce = CONS ? CONS[k] : null;
+      if (ce && ce.by_lang && ce.by_lang[l]) {
+        var bl = ce.by_lang[l];
+        h += '<div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:8px 0 4px">Consistency in this language</div>' +
+          '<div class="pn-bar" style="grid-template-columns:150px 1fr 130px"><span class="lab">repeated guesses</span>' +
+            '<div class="mini-track"><div class="mini-fill" style="width:' + (100 * bl.reps / Math.max(1, bl.reps)).toFixed(1) + '%;background:#f472b6"></div></div>' +
+            '<span class="val">' + bl.reps + ' ×</span></div>' +
+          '<div class="pn-bar" style="grid-template-columns:150px 1fr 130px"><span class="lab">all-dead-letter guess</span>' +
+            '<div class="mini-track"><div class="mini-fill" style="width:100%;background:#fb7185;opacity:' + Math.min(1, bl.all_dead / 20).toFixed(2) + '"></div></div>' +
+            '<span class="val">' + bl.all_dead + ' ×</span></div>';
+      }
+      if (FIRSTG && FIRSTG[l] && FIRSTG[l][k]) {
+        var e = FIRSTG[l][k];
+        var top3 = e.words.slice(0, 3);
+        var LCOL = LANG_COLORS[l] || '#64748b';
+        h += '<div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:8px 0 4px">Top opening moves</div>';
+        top3.forEach(function (x, i) {
+          var share = x[1] / e.total * 100;
+          h += '<div class="pn-bar" style="grid-template-columns:1fr 100px;align-items:center">' +
+            '<div style="font-size:.7rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + esc(x[0]) + '">' + (i + 1) + '. ' + esc(x[0]) + '</div>' +
+            '<span class="val">' + x[1] + '/' + e.total + ' · ' + Math.round(share) + '%</span></div>';
+        });
+      }
+      h += '</div>';
+      det.innerHTML = h;
+    });
+  });
 }
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
 
