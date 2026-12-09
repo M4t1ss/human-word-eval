@@ -204,11 +204,13 @@ language, with a 0.5×–4× speed control and a replay button.
 
 ### llm.json / llm-rejects.json — the shared data files
 
-Both features read static files generated from the wordle-bench /
-benchmark result tree by `build_llm_data.py` (the `build_human_leaderboard.py`
-and `analyze_playstyle.py` scripts additionally pull the exact game engine
-from the sibling `../wordle-bench` repo, on its `feat/scoring-metrics`
-branch):
+Both features read static files generated from the benchmark result tree in
+[wordle-bench](https://github.com/M4t1ss/wordle-bench) — the repo where the
+benchmark itself lives (game engine, multilingual word variants, dictionary
+solver) — by `build_llm_data.py`. The `build_human_leaderboard.py` and
+`analyze_playstyle.py` scripts additionally pull the exact game engine from
+the sibling `../wordle-bench` checkout, on its `feat/scoring-metrics`
+branch:
 
 ```bash
 python3 build_llm_data.py --results-root /path/to/data/results --out llm.json
