@@ -106,3 +106,4 @@
 {"lang":"wordle_lt","lang_name":"Lithuanian","difficulty":"high","target_word":"dienų","guess_count":6,"won":false,"guesses":["skola","migla","nervu","eglės","žirgu","vieną"],"timestamp":"2026-12-09T02:45:38.672Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"かくにん","guess_count":3,"won":true,"guesses":["かんとう","もくてき","かくにん"],"timestamp":"2026-12-09T02:47:30.762Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"these","guess_count":4,"won":true,"guesses":["store","munch","there","these"],"timestamp":"2026-12-09T02:49:50.792Z"}
+{"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"ぐるーぷ","guess_count":8,"won":false,"guesses":["にんしん","かたかな","うくいす","ひのまる","えちせん","きくらけ","おとすれ","さいひん"],"timestamp":"2026-12-09T12:30:12.314Z"}
