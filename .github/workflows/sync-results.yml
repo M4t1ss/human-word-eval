@@ -4,9 +4,10 @@ on:
   schedule:
     # hourly (public repo: ~2 min/month of free Actions quota used)
     - cron: '0 * * * *'
-      # Weekly: also refresh playstyle.json (full engine replay, ~3.5 min —
+      # Daily: also refresh playstyle.json (full engine replay, ~3.5 min —
       # too heavy for the hourly run; build_human_leaderboard.py picks it up).
-      - cron: '30 0 * * 1'
+      # Free runner minutes on public repos; ~1 hour/month total.
+      - cron: '30 0 * * *'
   workflow_dispatch: {}
 
 permissions:
@@ -76,8 +77,8 @@ jobs:
       - name: Rebuild human leaderboard
         run: |
           # Play style needs the full engine replay (analyze_playstyle.py,
-          # ~3.5 min); refresh it on the weekly maintenance run, not hourly.
-          if [ "${{ github.event.schedule }}" = "30 0 * * 1" ]; then
+          # ~3.5 min); refresh it on the daily maintenance run, not hourly.
+          if [ "${{ github.event.schedule }}" = "30 0 * * *" ]; then
             python3 analyze_playstyle.py --out playstyle.json
           fi
           python3 build_human_leaderboard.py
