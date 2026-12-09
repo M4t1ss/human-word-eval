@@ -27,7 +27,10 @@ jobs:
           # build_human_leaderboard.py + analyze_playstyle.py load the exact
           # game engine from the SIBLING repo (../wordle-bench). It isn't in
           # this checkout, so clone it to the sibling path the scripts expect.
-          git clone --depth 1 https://github.com/M4t1ss/wordle-bench.git ../wordle-bench
+          # NOTE: dict_solver.py + the variant data live on feat/scoring-metrics,
+          # NOT on wordle-bench main (main predates them) — clone that branch,
+          # matching the ref the local poller builds against.
+          git clone --depth 1 --branch feat/scoring-metrics https://github.com/M4t1ss/wordle-bench.git ../wordle-bench
           pip install numpy
 
       - name: Sync new results from R2
