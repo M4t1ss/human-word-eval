@@ -209,9 +209,14 @@ table.detail td .sw { display: inline-block; width: 9px; height: 9px; border-rad
   <div class="clegend" id="ps-legend" style="margin-top:8px"></div>
   <div class="card" style="overflow-x:auto;margin-top:14px"><table class="detail" id="ps-table"></table></div>
   <div class="note" id="ps-note"></div>
-  <div class="card" style="margin-top:14px"><div class="hm" id="ps-hm"></div></div>
-  <div class="note">Commit rate (turns ≥ 2) by model and language — does the strategy change with the alphabet?
-    Click any cell for the model's full breakdown.</div>
+  <div class="card" style="margin-top:14px"><div class="hm" id="ps-hm"></div>
+    <div id="ps-hm-legend" style="display:flex;align-items:center;gap:8px;margin:8px 2px 0;font-size:.68rem;color:var(--muted);flex-wrap:wrap">
+      <span>rarely commits (flails)</span>
+      <span id="ps-hm-ramp" style="display:inline-block;width:160px;height:10px;border-radius:3px;border:1px solid var(--border);background:linear-gradient(to right,#991b1b 0%,#fca5a5 20%,#faf9f3 40%,#86efac 70%,#14532d 100%)"></span>
+      <span>tracks the clues</span>
+    </div>
+  </div>
+  <div class="note">Commit rate (turns ≥ 2) by model and language — does the strategy change with the alphabet? Red = rarely commits (flails), green = tracks the live candidate set (follows clues); the scale is centered on the ~40% median so the middle band separates. Click any cell for the model's full breakdown.</div>
 
   <h2>All models</h2>
   <div class="card" style="overflow-x:auto">
@@ -1695,6 +1700,23 @@ function renderPlaystyle() {
   });
   // ---- heatmap: commit rate by model × language ----
   var ml = PS.llm_by_model_lang || {};
+  // Diverging color scale centered on the ~40% median: red = rarely commits
+  // (flails) -> cream = middle -> green = tracks the candidate set (follows
+  // clues). The old linear white->green ramp put 10/20/30/35% all in the same
+  // mid-green, so the dense middle band was unreadable.
+  function commitColor(v) {
+    var mid = 40;
+    function lerp(a, b, t) { return a.map(function (x, i) { return Math.round(x + (b[i] - x) * t); }); }
+    var cream = [250, 249, 243];
+    if (v >= mid) {
+      var t = Math.min(1, (v - mid) / (100 - mid));
+      var c = t < 0.5 ? lerp(cream, [134, 239, 172], t / 0.5) : lerp([134, 239, 172], [20, 83, 45], (t - 0.5) / 0.5);
+      return { rgb: c, white: t > 0.62 };
+    }
+    var t2 = Math.min(1, (mid - v) / mid);
+    var c2 = t2 < 0.5 ? lerp(cream, [252, 165, 165], t2 / 0.5) : lerp([252, 165, 165], [153, 27, 27], (t2 - 0.5) / 0.5);
+    return { rgb: c2, white: t2 > 0.62 };
+  }
   var langs = LANG_ORDER.filter(function (l) { return keys.some(function (k) { return ml[k + '|' + l]; }); });
   var hm = document.getElementById('ps-hm');
   hm.style.gridTemplateColumns = '190px repeat(' + langs.length + ', minmax(56px,1fr))';
@@ -1706,10 +1728,8 @@ function renderPlaystyle() {
       var a = ml[k + '|' + l];
       if (!a || a.commit_rate == null) { hhtml += '<div class="cell" style="background:transparent;color:var(--muted)" title="' + esc(psName(k)) + ' · ' + esc(langLabel(l)) + ': n/a (no guesses to track on turn ≥ 2 — every session aborted before a second guess)">—</div>'; return; }
       var v = a.commit_rate;
-      var t = Math.max(0, Math.min(1, (v - 0) / 0.95));
-      var cA = [245, 244, 242], cB = [22, 163, 74];
-      var col = cA.map(function (x, i) { return Math.round(x + (cB[i] - x) * t); });
-      hhtml += '<div class="cell" data-k="' + esc(k) + '" style="background:rgb(' + col.join(',') + ');color:' + (t > 0.55 ? '#fff' : '#1e293b') + ';cursor:pointer" title="' + esc(psName(k)) + ' · ' + esc(langLabel(l)) + ': commit ' + v + '% (' + a.n_sessions + ' sessions, ' + (a.late_commit != null ? 'late ' + a.late_commit + '%' : '') + ')">' + Math.round(v) + '%</div>';
+      var cc = commitColor(v);
+      hhtml += '<div class="cell" data-k="' + esc(k) + '" style="background:rgb(' + cc.rgb.join(',') + ');color:' + (cc.white ? '#fff' : '#1e293b') + ';cursor:pointer" title="' + esc(psName(k)) + ' · ' + esc(langLabel(l)) + ': commit ' + v + '% (' + a.n_sessions + ' sessions, ' + (a.late_commit != null ? 'late ' + a.late_commit + '%' : '') + ')">' + Math.round(v) + '%</div>';
     });
   });
   hm.innerHTML = hhtml;
