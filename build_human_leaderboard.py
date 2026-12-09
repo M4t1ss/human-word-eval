@@ -102,7 +102,12 @@ FLAGS = {
     "wordle_pt": "🇵🇹", "wordle_et": "🇪🇪", "wordle_lv": "🇱🇻", "wordle_lt": "🇱🇹",
     "wordle_ja": "🇯🇵", "wordle_jam": "🇯🇵",
 }
-# The 5-kana (wordle_ja) edition was retired; both editions are "Japanese".
+# Retired variants excluded from every leaderboard section. wordle_ja is the
+# old 5-kana Japanese edition; only the 4-mora (wordle_jam) game is live now,
+# and it is the only Japanese variant the LLM board / play-style / auto-guesser
+# evaluate, so the human board must drop the 5-kana games to stay comparable.
+RETIRED_LANGS = {"wordle_ja"}
+# The 4-mora Japanese edition collapses to the plain "Japanese" label.
 JAPANESE_NAMES = {"Japanese", "Japanese (4-mora)", "Japanese (5-kana)"}
 
 # Obvious smoke-test games to keep out of the leaderboard (case-insensitive).
@@ -110,7 +115,7 @@ TEST_PAT = re.compile(r"ROXY|TEST|POPLANO|ZZZZZ", re.I)
 
 
 def display_name(rec):
-    """Collapse the retired Japanese editions into a single 'Japanese' label."""
+    """Map the 4-mora Japanese edition to the plain 'Japanese' label."""
     name = rec.get("lang_name") or rec.get("lang") or "?"
     if name in JAPANESE_NAMES:
         return "Japanese"
@@ -150,6 +155,8 @@ def load():
                 if not r.get("lang") or not isinstance(r.get("guess_count"), (int, float)):
                     skipped += 1
                     continue
+                if r.get("lang") in RETIRED_LANGS:
+                    continue  # retired variants (e.g. 5-kana Japanese) — not evaluated
                 if TEST_PAT.search(str(r.get("target_word", ""))):
                     continue  # drop smoke-test games
                 # tag by source file (render-time source of truth; the file's own
