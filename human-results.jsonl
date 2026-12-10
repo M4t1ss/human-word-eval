@@ -196,3 +196,7 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"again","guess_count":5,"won":true,"guesses":["fight","apple","worms","agile","again"],"timestamp":"2026-12-10T16:02:29.501Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"trout","guess_count":6,"won":true,"guesses":["swear","radio","robot","sport","front","trout"],"timestamp":"2026-12-10T16:04:11.747Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"utter","guess_count":6,"won":false,"guesses":["cream","trial","terms","enter","opter","deter"],"timestamp":"2026-12-10T16:08:24.143Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"three","guess_count":6,"won":false,"guesses":["brain","rings","money","river","water","tiger"],"timestamp":"2026-12-10T16:21:41.590Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"other","guess_count":4,"won":true,"guesses":["tiger","money","order","other"],"timestamp":"2026-12-10T16:23:08.870Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"thing","guess_count":3,"won":true,"guesses":["theme","third","thing"],"timestamp":"2026-12-10T16:24:09.837Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"being","guess_count":6,"won":false,"guesses":["rains","paint","music","print","house","bring"],"timestamp":"2026-12-10T16:26:18.750Z"}
