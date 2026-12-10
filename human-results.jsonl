@@ -210,3 +210,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"primp","guess_count":6,"won":true,"guesses":["dirge","scout","gawky","fight","brine","primp"],"timestamp":"2026-12-10T16:55:28.497Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"thrum","guess_count":6,"won":false,"guesses":["swear","brine","yearn","squid","ruins","grind"],"timestamp":"2026-12-10T17:36:17.340Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"briny","guess_count":6,"won":true,"guesses":["arise","story","grimy","privy","bunds","briny"],"timestamp":"2026-12-10T17:40:05.125Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"lithe","guess_count":5,"won":true,"guesses":["early","bonus","leads","liter","lithe"],"timestamp":"2026-12-10T17:43:21.860Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"riper","guess_count":6,"won":false,"guesses":["lithe","bonus","crimp","primp","arise","riped"],"timestamp":"2026-12-10T17:46:19.438Z"}
