@@ -154,3 +154,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"human","guess_count":4,"won":true,"guesses":["fight","house","hurry","human"],"timestamp":"2026-12-10T14:34:13.461Z"}
 {"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"gente","guess_count":4,"won":true,"guesses":["ellos","pedro","menos","gente"],"timestamp":"2026-12-10T14:34:19.659Z"}
 {"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"desde","guess_count":4,"won":true,"guesses":["fuego","dente","decir","desde"],"timestamp":"2026-12-10T14:37:36.756Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"great","guess_count":3,"won":true,"guesses":["sweat","treat","great"],"timestamp":"2026-12-10T14:42:49.891Z"}
+{"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"línea","guess_count":4,"won":true,"guesses":["novio","clone","angel","línea"],"timestamp":"2026-12-10T14:43:49.002Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"again","guess_count":6,"won":true,"guesses":["today","japan","queen","giant","brain","again"],"timestamp":"2026-12-10T14:46:14.991Z"}
