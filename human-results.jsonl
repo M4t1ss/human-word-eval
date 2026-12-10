@@ -143,3 +143,8 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"again","guess_count":6,"won":true,"guesses":["drive","plays","knock","human","twain","again"],"timestamp":"2026-12-10T14:00:29.719Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"light","guess_count":4,"won":true,"guesses":["stove","train","fight","light"],"timestamp":"2026-12-10T14:03:53.931Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"their","guess_count":6,"won":true,"guesses":["large","munch","proxy","rehab","there","their"],"timestamp":"2026-12-10T14:09:01.190Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"point","guess_count":5,"won":true,"guesses":["their","bloat","munch","swing","point"],"timestamp":"2026-12-10T14:11:11.401Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"offer","guess_count":3,"won":true,"guesses":["world","order","offer"],"timestamp":"2026-12-10T14:14:17.788Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"could","guess_count":6,"won":false,"guesses":["apple","quote","kills","berry","moons","clown"],"timestamp":"2026-12-10T14:16:02.125Z"}
+{"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"めんとす","guess_count":8,"won":false,"guesses":["さほーと","とにかく","よみうり","えいきょう","はしまる","あけもの","らとひあ","おつかれ"],"timestamp":"2026-12-10T14:19:30.010Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"since","guess_count":3,"won":true,"guesses":["chain","drink","since"],"timestamp":"2026-12-10T14:19:50.297Z"}
