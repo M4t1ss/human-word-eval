@@ -186,3 +186,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"while","guess_count":5,"won":true,"guesses":["fight","sheer","whole","whale","while"],"timestamp":"2026-12-10T15:36:58.229Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"power","guess_count":2,"won":true,"guesses":["other","power"],"timestamp":"2026-12-10T15:37:21.581Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"there","guess_count":3,"won":true,"guesses":["other","heart","there"],"timestamp":"2026-12-10T15:39:21.042Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"money","guess_count":3,"won":true,"guesses":["other","honey","money"],"timestamp":"2026-12-10T15:41:01.860Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"after","guess_count":4,"won":true,"guesses":["early","other","tower","after"],"timestamp":"2026-12-10T15:45:17.124Z"}
