@@ -218,3 +218,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"offer","guess_count":6,"won":false,"guesses":["broke","lores","rover","older","otter","wafer"],"timestamp":"2026-12-10T17:54:28.531Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"neigh","guess_count":6,"won":true,"guesses":["early","bonus","train","lithe","heath","neigh"],"timestamp":"2026-12-10T18:01:34.034Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"point","guess_count":6,"won":false,"guesses":["smart","human","lover","music","tonic","icons"],"timestamp":"2026-12-10T18:01:38.101Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"light","guess_count":3,"won":true,"guesses":["apple","later","light"],"timestamp":"2026-12-10T19:59:13.512Z"}
