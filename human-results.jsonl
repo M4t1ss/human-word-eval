@@ -127,3 +127,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"think","guess_count":5,"won":true,"guesses":["board","tawer","water","mater","think"],"timestamp":"2026-12-10T13:15:47.660Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"money","guess_count":5,"won":true,"guesses":["cloth","vomit","model","moses","money"],"timestamp":"2026-12-10T13:18:18.826Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"right","guess_count":3,"won":true,"guesses":["bever","rigid","right"],"timestamp":"2026-12-10T13:19:09.544Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"great","guess_count":4,"won":true,"guesses":["mater","ether","teras","great"],"timestamp":"2026-12-10T13:22:01.466Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"large","guess_count":4,"won":true,"guesses":["great","dears","mater","large"],"timestamp":"2026-12-10T13:25:49.698Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"every","guess_count":4,"won":true,"guesses":["woven","valet","evict","every"],"timestamp":"2026-12-10T13:28:49.529Z"}
