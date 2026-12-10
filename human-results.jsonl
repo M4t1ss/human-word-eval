@@ -216,3 +216,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"plunk","guess_count":6,"won":false,"guesses":["arise","count","wound","hound","liver","flunk"],"timestamp":"2026-12-10T17:52:39.548Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"slosh","guess_count":6,"won":true,"guesses":["flunk","alive","bonus","slopy","slows","slosh"],"timestamp":"2026-12-10T17:54:11.739Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"offer","guess_count":6,"won":false,"guesses":["broke","lores","rover","older","otter","wafer"],"timestamp":"2026-12-10T17:54:28.531Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"neigh","guess_count":6,"won":true,"guesses":["early","bonus","train","lithe","heath","neigh"],"timestamp":"2026-12-10T18:01:34.034Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"point","guess_count":6,"won":false,"guesses":["smart","human","lover","music","tonic","icons"],"timestamp":"2026-12-10T18:01:38.101Z"}
