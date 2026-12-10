@@ -107,3 +107,6 @@
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"かくにん","guess_count":3,"won":true,"guesses":["かんとう","もくてき","かくにん"],"timestamp":"2026-12-09T02:47:30.762Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"these","guess_count":4,"won":true,"guesses":["store","munch","there","these"],"timestamp":"2026-12-09T02:49:50.792Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"ぐるーぷ","guess_count":8,"won":false,"guesses":["にんしん","かたかな","うくいす","ひのまる","えちせん","きくらけ","おとすれ","さいひん"],"timestamp":"2026-12-09T12:30:12.314Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"today","guess_count":5,"won":true,"guesses":["munch","bigos","proxy","oddly","today"],"timestamp":"2026-12-10T07:40:15.563Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"think","guess_count":4,"won":true,"guesses":["trade","bigos","munch","think"],"timestamp":"2026-12-10T07:42:46.001Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"grind","guess_count":5,"won":true,"guesses":["proxy","bunch","mines","bring","grind"],"timestamp":"2026-12-10T07:45:55.560Z"}
