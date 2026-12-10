@@ -28,13 +28,15 @@ server is running, and works fine as a static GitHub Pages site otherwise.
 Each language has 150 target words in three frequency tiers (high / medium /
 low, 50 each) and a full valid-word list used to validate guesses — except
 `wordle_jam`, whose finalized 4-mora list ships with **36,850 valid words**
-and **147 targets (49 high / 50 medium / 48 low)**. 102 candidates from
-the final list are dropped because the 4-tile board cannot express them
-(77 trailing-sokuon verb stubs like たずさわっ, 20 archaic kana
-ゔ/ゕ/ゖ, 2 double-sokuon words that need 5 tiles, 1 initial small ぁ,
-and 2 words — あっらーは, せってぃんぐ — whose mid-word sokuon locks a
-full つ into the board mid-input, blocking the last kana). Both stay in
-the valid list, so they remain typeable as guesses.
+and **149 targets (50 high / 50 medium / 49 low)**. 101 candidates from the
+final list are dropped because the 4-tile board cannot express them: 77
+trailing-sokuon verb stubs like たずさわっ, 20 archaic kana ゔ/ゕ/ゖ, 1
+initial small ぁ (ぁいるかく), and 1 word — ゖがつから — containing the
+archaic kana ゖ with no key on the keyboard. (Two formerly-dropped words,
+あっらーは and せってぃんぐ, were restored in 2026-12: the sokuon+yōon
+tiler handles their mid-word っ, so they tile to 4 tiles and win normally.)
+All dropped words stay in the valid list, so they remain typeable as
+guesses.
 
 ## Running
 
