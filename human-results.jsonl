@@ -224,3 +224,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"which","guess_count":6,"won":true,"guesses":["cling","river","beach","ditch","stich","which"],"timestamp":"2026-12-10T20:09:43.348Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"point","guess_count":6,"won":false,"guesses":["queue","brain","stain","intel","music","beach"],"timestamp":"2026-12-10T20:12:33.079Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"boozy","guess_count":6,"won":false,"guesses":["beach","bring","brass","buddy","booty","booky"],"timestamp":"2026-12-10T20:18:13.955Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"moult","guess_count":6,"won":false,"guesses":["boozy","swirl","lofty","toled","beach","poker"],"timestamp":"2026-12-10T20:21:43.663Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"swill","guess_count":4,"won":true,"guesses":["moult","swirl","swile","swill"],"timestamp":"2026-12-10T20:24:03.744Z"}
+{"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"へんこう","guess_count":3,"won":true,"guesses":["たいへん","へんかい","へんこう"],"timestamp":"2026-12-10T20:27:46.918Z"}
