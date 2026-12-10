@@ -208,3 +208,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"dirge","guess_count":6,"won":true,"guesses":["cream","recon","gawky","squid","gride","dirge"],"timestamp":"2026-12-10T16:49:00.249Z"}
 {"lang":"wordle_fr","lang_name":"French","difficulty":"high","target_word":"santé","guess_count":3,"won":true,"guesses":["genre","danse","santé"],"timestamp":"2026-12-10T16:54:26.342Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"primp","guess_count":6,"won":true,"guesses":["dirge","scout","gawky","fight","brine","primp"],"timestamp":"2026-12-10T16:55:28.497Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"thrum","guess_count":6,"won":false,"guesses":["swear","brine","yearn","squid","ruins","grind"],"timestamp":"2026-12-10T17:36:17.340Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"briny","guess_count":6,"won":true,"guesses":["arise","story","grimy","privy","bunds","briny"],"timestamp":"2026-12-10T17:40:05.125Z"}
