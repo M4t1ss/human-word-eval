@@ -115,3 +115,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"state","guess_count":6,"won":false,"guesses":["think","sweat","stair","stage","stave","stale"],"timestamp":"2026-12-10T08:09:15.888Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"state","guess_count":6,"won":true,"guesses":["heart","trade","stale","stage","stake","state"],"timestamp":"2026-12-10T08:16:02.411Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"thrum","guess_count":5,"won":true,"guesses":["index","roary","slurp","turfs","thrum"],"timestamp":"2026-12-10T11:54:55.674Z"}
+{"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"えいきょう","guess_count":8,"won":false,"guesses":["しいたけ","かいらく","ふるーっ","すきやき","さいきょう","ていきょう","あいきょう","めいきょう"],"timestamp":"2026-12-10T12:11:46.479Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"again","guess_count":5,"won":true,"guesses":["house","trick","minds","angle","again"],"timestamp":"2026-12-10T12:18:16.521Z"}
