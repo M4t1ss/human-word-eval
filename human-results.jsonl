@@ -212,3 +212,7 @@
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"briny","guess_count":6,"won":true,"guesses":["arise","story","grimy","privy","bunds","briny"],"timestamp":"2026-12-10T17:40:05.125Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"lithe","guess_count":5,"won":true,"guesses":["early","bonus","leads","liter","lithe"],"timestamp":"2026-12-10T17:43:21.860Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"riper","guess_count":6,"won":false,"guesses":["lithe","bonus","crimp","primp","arise","riped"],"timestamp":"2026-12-10T17:46:19.438Z"}
+{"lang":"wordle_fr","lang_name":"French","difficulty":"high","target_word":"accès","guess_count":6,"won":false,"guesses":["croix","avons","acres","achés","actes","accus"],"timestamp":"2026-12-10T17:50:31.607Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"plunk","guess_count":6,"won":false,"guesses":["arise","count","wound","hound","liver","flunk"],"timestamp":"2026-12-10T17:52:39.548Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"slosh","guess_count":6,"won":true,"guesses":["flunk","alive","bonus","slopy","slows","slosh"],"timestamp":"2026-12-10T17:54:11.739Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"offer","guess_count":6,"won":false,"guesses":["broke","lores","rover","older","otter","wafer"],"timestamp":"2026-12-10T17:54:28.531Z"}
