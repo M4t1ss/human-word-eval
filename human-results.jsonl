@@ -122,3 +122,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"offer","guess_count":5,"won":true,"guesses":["penis","cloud","targa","homer","offer"],"timestamp":"2026-12-10T12:53:20.192Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"point","guess_count":5,"won":true,"guesses":["penis","pinny","cloud","targa","point"],"timestamp":"2026-12-10T12:55:16.818Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"place","guess_count":4,"won":true,"guesses":["penis","crows","bulge","place"],"timestamp":"2026-12-10T12:55:44.015Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"light","guess_count":6,"won":false,"guesses":["human","heist","teach","theme","thyme","camel"],"timestamp":"2026-12-10T13:03:08.838Z"}
