@@ -132,3 +132,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"every","guess_count":4,"won":true,"guesses":["woven","valet","evict","every"],"timestamp":"2026-12-10T13:28:49.529Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"thrum","guess_count":2,"won":true,"guesses":["stone","thrum"],"timestamp":"2026-12-10T13:36:25.539Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"grind","guess_count":4,"won":true,"guesses":["bread","grand","grund","grind"],"timestamp":"2026-12-10T13:36:42.628Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"swell","guess_count":6,"won":false,"guesses":["grand","board","large","sleep","stele","shell"],"timestamp":"2026-12-10T13:43:42.302Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"flirt","guess_count":5,"won":true,"guesses":["meter","tramp","broth","right","flirt"],"timestamp":"2026-12-10T13:44:53.866Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"flare","guess_count":6,"won":false,"guesses":["shell","clean","place","flake","flane","flame"],"timestamp":"2026-12-10T13:46:48.985Z"}
