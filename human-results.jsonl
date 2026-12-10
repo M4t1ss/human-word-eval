@@ -222,3 +222,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"start","guess_count":4,"won":true,"guesses":["frame","shore","smart","start"],"timestamp":"2026-12-10T20:00:53.093Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"local","guess_count":6,"won":false,"guesses":["shore","prize","cloud","beach","ocean","clean"],"timestamp":"2026-12-10T20:05:48.133Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"which","guess_count":6,"won":true,"guesses":["cling","river","beach","ditch","stich","which"],"timestamp":"2026-12-10T20:09:43.348Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"point","guess_count":6,"won":false,"guesses":["queue","brain","stain","intel","music","beach"],"timestamp":"2026-12-10T20:12:33.079Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"boozy","guess_count":6,"won":false,"guesses":["beach","bring","brass","buddy","booty","booky"],"timestamp":"2026-12-10T20:18:13.955Z"}
