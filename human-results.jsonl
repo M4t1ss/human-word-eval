@@ -140,3 +140,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"skate","guess_count":5,"won":true,"guesses":["peach","email","trait","stage","skate"],"timestamp":"2026-12-10T13:56:17.101Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"until","guess_count":6,"won":false,"guesses":["space","peace","crown","novel","house","lunar"],"timestamp":"2026-12-10T13:56:33.158Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"large","guess_count":4,"won":true,"guesses":["penis","lover","lured","large"],"timestamp":"2026-12-10T13:57:31.268Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"again","guess_count":6,"won":true,"guesses":["drive","plays","knock","human","twain","again"],"timestamp":"2026-12-10T14:00:29.719Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"light","guess_count":4,"won":true,"guesses":["stove","train","fight","light"],"timestamp":"2026-12-10T14:03:53.931Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"their","guess_count":6,"won":true,"guesses":["large","munch","proxy","rehab","there","their"],"timestamp":"2026-12-10T14:09:01.190Z"}
