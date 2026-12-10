@@ -119,3 +119,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"again","guess_count":5,"won":true,"guesses":["house","trick","minds","angle","again"],"timestamp":"2026-12-10T12:18:16.521Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"しすてむ","guess_count":8,"won":false,"guesses":["はなみす","きゃらめる","あいさっ","ひまわり","やくそく","あけもの","おとこの","たちかわ"],"timestamp":"2026-12-10T12:26:23.636Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"where","guess_count":4,"won":true,"guesses":["penis","cloud","targa","where"],"timestamp":"2026-12-10T12:49:52.656Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"offer","guess_count":5,"won":true,"guesses":["penis","cloud","targa","homer","offer"],"timestamp":"2026-12-10T12:53:20.192Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"point","guess_count":5,"won":true,"guesses":["penis","pinny","cloud","targa","point"],"timestamp":"2026-12-10T12:55:16.818Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"place","guess_count":4,"won":true,"guesses":["penis","crows","bulge","place"],"timestamp":"2026-12-10T12:55:44.015Z"}
