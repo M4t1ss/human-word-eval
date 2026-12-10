@@ -200,3 +200,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"other","guess_count":4,"won":true,"guesses":["tiger","money","order","other"],"timestamp":"2026-12-10T16:23:08.870Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"thing","guess_count":3,"won":true,"guesses":["theme","third","thing"],"timestamp":"2026-12-10T16:24:09.837Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"being","guess_count":6,"won":false,"guesses":["rains","paint","music","print","house","bring"],"timestamp":"2026-12-10T16:26:18.750Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"group","guess_count":6,"won":true,"guesses":["boing","groin","groom","grone","grope","group"],"timestamp":"2026-12-10T16:31:50.484Z"}
