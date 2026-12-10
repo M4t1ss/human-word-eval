@@ -1898,12 +1898,55 @@
       }
     }
 
+    // ---- Target-word decks (no repeats until the tier is exhausted) ----
+    // Each (language, difficulty) gets its own shuffled deck in localStorage.
+    // Words are dealt one at a time; when the deck runs out it is reshuffled
+    // and the deal starts over. Survives refreshes via localStorage.
+    function deckKey(lang, diff) { return 'word-game-deck-' + lang + '-' + diff; }
+
+    function shuffleArray(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function loadDeck(lang, diff) {
+      var words = (GAME_DATA[lang] && GAME_DATA[lang].target_words[diff]) || [];
+      if (!words.length) return null;
+      var raw = null;
+      try { raw = JSON.parse(localStorage.getItem(deckKey(lang, diff))); } catch (e) {}
+      if (Array.isArray(raw) && raw.length > 0 && raw.length <= words.length) {
+        // Accept any partial deal, but only if every remaining word is still
+        // in the current tier (word list may have changed since last session).
+        var valid = new Set(words);
+        var ok = raw.every(function (w) { return valid.has(w); });
+        if (ok) return raw;
+      }
+      // Empty, corrupt, or stale deck: fresh shuffle of the full tier.
+      return shuffleArray(words);
+    }
+
+    function drawTarget(lang, diff) {
+      var words = (GAME_DATA[lang] && GAME_DATA[lang].target_words[diff]) || [];
+      if (!words.length) return null;
+      var deck = loadDeck(lang, diff); // full tier deck (or reshuffled if empty)
+      var target = deck.shift();
+      // Store the REMAINING deck. When it runs out (length 0), the next
+      // loadDeck() sees a length mismatch with the full tier and reshuffles —
+      // so each word is dealt exactly once per tier before any can repeat.
+      try { localStorage.setItem(deckKey(lang, diff), JSON.stringify(deck)); } catch (e) {}
+      return target;
+    }
+
     function selectDiff(diff) {
       if (!state.lang) return;
       var words = GAME_DATA[state.lang].target_words[diff];
       if (!words || words.length === 0) { showToast('No words for this difficulty'); return; }
       state.difficulty = diff;
-      state.target = words[Math.floor(Math.random() * words.length)];
+      state.target = drawTarget(state.lang, diff);
       var vw = GAME_DATA[state.lang].valid_words || [];
       var targets = [];
       for (var d in GAME_DATA[state.lang].target_words) {
