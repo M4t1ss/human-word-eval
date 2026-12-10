@@ -130,3 +130,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"great","guess_count":4,"won":true,"guesses":["mater","ether","teras","great"],"timestamp":"2026-12-10T13:22:01.466Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"large","guess_count":4,"won":true,"guesses":["great","dears","mater","large"],"timestamp":"2026-12-10T13:25:49.698Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"every","guess_count":4,"won":true,"guesses":["woven","valet","evict","every"],"timestamp":"2026-12-10T13:28:49.529Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"thrum","guess_count":2,"won":true,"guesses":["stone","thrum"],"timestamp":"2026-12-10T13:36:25.539Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"grind","guess_count":4,"won":true,"guesses":["bread","grand","grund","grind"],"timestamp":"2026-12-10T13:36:42.628Z"}
