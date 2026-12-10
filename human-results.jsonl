@@ -178,3 +178,11 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"night","guess_count":6,"won":false,"guesses":["early","human","south","other","joker","china"],"timestamp":"2026-12-10T15:27:45.888Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"bleed","guess_count":4,"won":true,"guesses":["sweat","dregs","blond","bleed"],"timestamp":"2026-12-10T15:27:45.605Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"epoxy","guess_count":5,"won":true,"guesses":["cream","world","crone","exits","epoxy"],"timestamp":"2026-12-10T15:29:57.920Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"right","guess_count":6,"won":false,"guesses":["query","floss","crowd","vowel","point","greet"],"timestamp":"2026-12-10T15:30:52.520Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"since","guess_count":5,"won":true,"guesses":["tight","apple","funny","mince","since"],"timestamp":"2026-12-10T15:31:29.036Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"would","guess_count":4,"won":true,"guesses":["early","found","could","would"],"timestamp":"2026-12-10T15:33:04.831Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"human","guess_count":3,"won":true,"guesses":["early","amber","human"],"timestamp":"2026-12-10T15:33:59.140Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"after","guess_count":5,"won":true,"guesses":["plays","stock","attic","artic","after"],"timestamp":"2026-12-10T15:36:06.675Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"while","guess_count":5,"won":true,"guesses":["fight","sheer","whole","whale","while"],"timestamp":"2026-12-10T15:36:58.229Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"power","guess_count":2,"won":true,"guesses":["other","power"],"timestamp":"2026-12-10T15:37:21.581Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"there","guess_count":3,"won":true,"guesses":["other","heart","there"],"timestamp":"2026-12-10T15:39:21.042Z"}
