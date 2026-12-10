@@ -157,3 +157,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"great","guess_count":3,"won":true,"guesses":["sweat","treat","great"],"timestamp":"2026-12-10T14:42:49.891Z"}
 {"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"línea","guess_count":4,"won":true,"guesses":["novio","clone","angel","línea"],"timestamp":"2026-12-10T14:43:49.002Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"again","guess_count":6,"won":true,"guesses":["today","japan","queen","giant","brain","again"],"timestamp":"2026-12-10T14:46:14.991Z"}
+{"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"salud","guess_count":6,"won":true,"guesses":["cielo","línea","amore","palas","salut","salud"],"timestamp":"2026-12-10T14:50:10.032Z"}
