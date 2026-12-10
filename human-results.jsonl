@@ -123,3 +123,7 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"point","guess_count":5,"won":true,"guesses":["penis","pinny","cloud","targa","point"],"timestamp":"2026-12-10T12:55:16.818Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"place","guess_count":4,"won":true,"guesses":["penis","crows","bulge","place"],"timestamp":"2026-12-10T12:55:44.015Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"light","guess_count":6,"won":false,"guesses":["human","heist","teach","theme","thyme","camel"],"timestamp":"2026-12-10T13:03:08.838Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"hotel","guess_count":6,"won":true,"guesses":["light","wrong","cloth","sloth","loath","hotel"],"timestamp":"2026-12-10T13:12:43.125Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"think","guess_count":5,"won":true,"guesses":["board","tawer","water","mater","think"],"timestamp":"2026-12-10T13:15:47.660Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"money","guess_count":5,"won":true,"guesses":["cloth","vomit","model","moses","money"],"timestamp":"2026-12-10T13:18:18.826Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"right","guess_count":3,"won":true,"guesses":["bever","rigid","right"],"timestamp":"2026-12-10T13:19:09.544Z"}
