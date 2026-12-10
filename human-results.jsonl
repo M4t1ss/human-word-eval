@@ -113,3 +113,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"every","guess_count":6,"won":false,"guesses":["sweat","field","thorn","swear","learn","clerk"],"timestamp":"2026-12-10T08:00:11.253Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"think","guess_count":6,"won":false,"guesses":["sweat","story","train","tonic","tibia","tinty"],"timestamp":"2026-12-10T08:07:47.114Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"state","guess_count":6,"won":false,"guesses":["think","sweat","stair","stage","stave","stale"],"timestamp":"2026-12-10T08:09:15.888Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"state","guess_count":6,"won":true,"guesses":["heart","trade","stale","stage","stake","state"],"timestamp":"2026-12-10T08:16:02.411Z"}
