@@ -219,3 +219,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"neigh","guess_count":6,"won":true,"guesses":["early","bonus","train","lithe","heath","neigh"],"timestamp":"2026-12-10T18:01:34.034Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"point","guess_count":6,"won":false,"guesses":["smart","human","lover","music","tonic","icons"],"timestamp":"2026-12-10T18:01:38.101Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"light","guess_count":3,"won":true,"guesses":["apple","later","light"],"timestamp":"2026-12-10T19:59:13.512Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"start","guess_count":4,"won":true,"guesses":["frame","shore","smart","start"],"timestamp":"2026-12-10T20:00:53.093Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"local","guess_count":6,"won":false,"guesses":["shore","prize","cloud","beach","ocean","clean"],"timestamp":"2026-12-10T20:05:48.133Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"which","guess_count":6,"won":true,"guesses":["cling","river","beach","ditch","stich","which"],"timestamp":"2026-12-10T20:09:43.348Z"}
