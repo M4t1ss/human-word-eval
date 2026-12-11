@@ -17,8 +17,8 @@ import importlib.util
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# Glob so the archived EMNLP corpus (human-results-emnlp.jsonl) is included
-# alongside the live collector file (human-results.jsonl).
+# Glob so the archived Latvian corpus (human-results-latvian.jsonl) is
+# included alongside the live collector file (human-results.jsonl).
 SRC_GLOB = os.path.join(HERE, "human-results*.jsonl")
 TPL = os.path.join(HERE, "templates", "human-leaderboard.html")
 OUT = os.path.join(HERE, "human-leaderboard.html")
@@ -137,7 +137,7 @@ def load():
     if not files:
         return rows, skipped
     for src in files:
-        is_paper = os.path.basename(src).startswith("human-results-emnlp")
+        is_paper = os.path.basename(src).startswith("human-results-latvian")
         with open(src, encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
@@ -160,7 +160,7 @@ def load():
                 if TEST_PAT.search(str(r.get("target_word", ""))):
                     continue  # drop smoke-test games
                 # tag by source file (render-time source of truth; the file's own
-                # "source":"emnlp" marker stays for provenance when read directly)
+                # "source":"latvian" marker stays for provenance when read directly)
                 r["source"] = "paper" if is_paper else "live"
                 rows.append(r)
     return rows, skipped

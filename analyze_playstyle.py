@@ -33,7 +33,7 @@ sys.path.insert(0, WB)
 
 LLM = os.path.join(HERE, "llm.json")
 # All human results files: the live collector (human-results.jsonl) plus the
-# archived EMNLP Latvian corpus (human-results-emnlp.jsonl). Both carry full
+# archived Latvian corpus (human-results-latvian.jsonl). Both carry full
 # guess sequences, so play style can use every recorded human game.
 HUMAN_GLOB = os.path.join(HERE, "human-results*.jsonl")
 

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Import the Latvian Vārdulis human-play corpus from the EMNLP paper repo.
+"""Import the Latvian Vārdulis human-play corpus from the archived paper repo.
 
-Source: emnlp-paper/data/latvian-human-results/<word>.txt
+Source: <paper-repo>/data/latvian-human-results/<word>.txt
   - one file per target word (150 files = the game's full wordle_lv target set)
   - each line = one human game: comma-separated guesses (1-6, empty fields
     possible); the game is won iff the LAST guess equals the target
     (case-insensitive). This is exactly the convention the paper's own
     experiments/evaluate_human_consistency.py uses.
 
-Output: human-results-emnlp.jsonl in this repo (deterministic; safe to
+Output: human-results-latvian.jsonl in this repo (deterministic; safe to
 re-run — the file is rewritten from scratch). The leaderboard builder
 (human-leaderboard.html) reads human-results*.jsonl, so these archived
 plays show up alongside live collector results, tagged with their source.
 
 Usage:
-    python3 import_latvian_emnlp.py [path-to-emnlp-paper-dir]
+    python3 import_latvian.py [path-to-paper-repo-dir]
 """
 import json
 import os
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "human-results-emnlp.jsonl"
+OUT = HERE / "human-results-latvian.jsonl"
 
 
 def load_tier_map():
@@ -37,7 +37,7 @@ def load_tier_map():
 
 
 def main():
-    src = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "emnlp-paper"
+    src = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "paper-repo"
     data_dir = src / "data" / "latvian-human-results"
     if not data_dir.is_dir():
         print(f"error: {data_dir} not found", file=sys.stderr)
@@ -69,7 +69,7 @@ def main():
                 "guess_count": len(guesses),
                 "guesses": [g.lower() for g in guesses],  # raw file is uppercase; game lists are lowercase
                 "won": won,
-                "source": "emnlp",  # Vārdulis corpus via the EMNLP paper
+                "source": "latvian",  # archived Vārdulis corpus import
             })
 
     with open(OUT, "w", encoding="utf-8") as f:

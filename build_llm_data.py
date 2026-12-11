@@ -8,7 +8,7 @@ and produces a single self-contained JSON file consumed by:
   - the leaderboard page (leaderboard.html)
 
 Usage:
-    python3 build_llm_data.py --results-root /path/to/emnlp-paper/data/results --out llm.json
+    python3 build_llm_data.py --results-root /path/to/paper/data/results --out llm.json
 
 The output is intentionally compact: one record per (model, game) with the
 guess sequence and outcome, plus precomputed aggregate stats for the
