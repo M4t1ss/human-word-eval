@@ -247,3 +247,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"parer","guess_count":6,"won":false,"guesses":["arise","mucky","bonus","great","early","dared"],"timestamp":"2026-12-11T06:47:52.330Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"thing","guess_count":4,"won":true,"guesses":["binge","proxy","acids","thing"],"timestamp":"2026-12-11T08:13:14.270Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"state","guess_count":6,"won":true,"guesses":["brick","ashes","moody","pease","slate","state"],"timestamp":"2026-12-11T08:18:01.499Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"place","guess_count":6,"won":true,"guesses":["house","trade","flake","plage","plane","place"],"timestamp":"2026-12-11T09:45:48.383Z"}
