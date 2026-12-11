@@ -228,3 +228,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"swill","guess_count":4,"won":true,"guesses":["moult","swirl","swile","swill"],"timestamp":"2026-12-10T20:24:03.744Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"へんこう","guess_count":3,"won":true,"guesses":["たいへん","へんかい","へんこう"],"timestamp":"2026-12-10T20:27:46.918Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"state","guess_count":5,"won":true,"guesses":["grape","chase","slave","stake","state"],"timestamp":"2026-12-10T22:43:34.900Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"crawl","guess_count":5,"won":true,"guesses":["snail","proxy","proxy","brawl","crawl"],"timestamp":"2026-12-11T03:47:37.063Z"}
