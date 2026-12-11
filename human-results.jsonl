@@ -276,3 +276,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"qualm","guess_count":5,"won":true,"guesses":["chase","plant","daily","koala","qualm"],"timestamp":"2026-12-11T16:07:40.983Z"}
 {"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"nuevo","guess_count":4,"won":true,"guesses":["perro","calle","fuego","nuevo"],"timestamp":"2026-12-11T16:09:56.888Z"}
 {"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"fuera","guess_count":3,"won":true,"guesses":["queso","fuego","fuera"],"timestamp":"2026-12-11T16:11:07.348Z"}
+{"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"hotel","guess_count":3,"won":true,"guesses":["hielo","helio","hotel"],"timestamp":"2026-12-11T16:21:40.736Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"small","guess_count":6,"won":false,"guesses":["rabid","apple","close","sully","scala","spald"],"timestamp":"2026-12-11T16:28:43.557Z"}
