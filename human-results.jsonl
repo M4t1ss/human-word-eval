@@ -238,3 +238,7 @@
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"もんだい","guess_count":7,"won":true,"guesses":["えいぎょう","あかばね","さぽーと","もらえる","よみます","ふきぬけ","もんだい"],"timestamp":"2026-12-11T04:39:14.994Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"ほうほう","guess_count":8,"won":true,"guesses":["とくしま","あかばね","こたえる","らいねん","なおすみ","きょうとう","ほうのう","ほうほう"],"timestamp":"2026-12-11T04:50:06.556Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"めんとす","guess_count":1,"won":true,"guesses":["めんとす"],"timestamp":"2026-12-11T04:59:56.048Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"place","guess_count":4,"won":true,"guesses":["trade","claps","plane","place"],"timestamp":"2026-12-11T05:11:38.488Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"thing","guess_count":2,"won":true,"guesses":["tried","thing"],"timestamp":"2026-12-11T05:12:04.819Z"}
+{"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"かつどう","guess_count":1,"won":true,"guesses":["かつとう"],"timestamp":"2026-12-11T05:13:08.100Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"those","guess_count":5,"won":true,"guesses":["weird","place","gnome","boose","those"],"timestamp":"2026-12-11T05:14:10.857Z"}
