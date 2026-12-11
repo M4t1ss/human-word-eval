@@ -847,6 +847,19 @@
       letter-spacing: -0.12em;
     }
 
+    /* Japanese keyboard: 6 rows of full-height keys is a lot of vertical
+       space — shrink key height (and font a touch) for the jam board only. */
+    body.game-jam .key,
+    body.game-jam .key-spacer {
+      height: clamp(26px, 6.2vw, 33px);
+    }
+    body.game-jam .key {
+      font-size: clamp(0.66rem, 1.8vw, 0.8rem);
+    }
+    body.game-jam .key.wide {
+      font-size: clamp(0.6rem, 1.5vw, 0.7rem);
+    }
+
     #overlay-box h2 {
       font-size: 1.8rem;
       font-weight: 800;
