@@ -281,3 +281,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"swine","guess_count":6,"won":false,"guesses":["early","money","drone","stone","scone","shine"],"timestamp":"2026-12-11T17:55:19.049Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"every","guess_count":4,"won":true,"guesses":["early","bonus","gimpy","every"],"timestamp":"2026-12-11T17:55:30.002Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"first","guess_count":4,"won":true,"guesses":["tried","yours","skirt","first"],"timestamp":"2026-12-11T17:55:33.248Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"valet","guess_count":6,"won":true,"guesses":["early","bonus","leaps","yield","tally","valet"],"timestamp":"2026-12-11T18:11:38.382Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"salty","guess_count":3,"won":true,"guesses":["early","bonus","salty"],"timestamp":"2026-12-11T18:12:17.252Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"blond","guess_count":3,"won":true,"guesses":["early","bonus","blond"],"timestamp":"2026-12-11T18:12:39.259Z"}
