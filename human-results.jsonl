@@ -254,3 +254,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"large","guess_count":5,"won":true,"guesses":["stand","brick","rally","larva","large"],"timestamp":"2026-12-11T11:38:32.227Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"bleed","guess_count":4,"won":true,"guesses":["munch","blist","blood","bleed"],"timestamp":"2026-12-11T11:40:33.446Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"their","guess_count":4,"won":true,"guesses":["slate","brink","tired","their"],"timestamp":"2026-12-11T12:39:22.403Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"thing","guess_count":2,"won":true,"guesses":["other","thing"],"timestamp":"2026-12-11T12:40:59.958Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"money","guess_count":3,"won":true,"guesses":["chunk","boxes","money"],"timestamp":"2026-12-11T12:47:08.623Z"}
