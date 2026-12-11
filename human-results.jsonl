@@ -233,3 +233,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"point","guess_count":4,"won":true,"guesses":["books","rodeo","going","point"],"timestamp":"2026-12-11T04:00:33.301Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"medium","target_word":"ひろがり","guess_count":8,"won":false,"guesses":["ざいたく","なにもの","あかばね","えきまえ","しすてむ","かりとる","りようか","あつかり"],"timestamp":"2026-12-11T04:02:38.070Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"けんきゅう","guess_count":1,"won":true,"guesses":["けんきゅう"],"timestamp":"2026-12-11T04:06:03.860Z"}
+{"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"たとえば","guess_count":8,"won":true,"guesses":["ありがと","えいぎょう","さぽーと","さぽーと","もらえる","とうきょう","はみがき","たとえは"],"timestamp":"2026-12-11T04:13:20.127Z"}
