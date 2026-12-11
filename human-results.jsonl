@@ -267,3 +267,6 @@
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"warum","guess_count":5,"won":true,"guesses":["haben","magst","damit","rocke","warum"],"timestamp":"2026-12-11T15:32:57.477Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"stark","guess_count":5,"won":true,"guesses":["preis","macht","start","stars","stark"],"timestamp":"2026-12-11T15:35:43.875Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"leben","guess_count":4,"won":true,"guesses":["meins","neben","geben","leben"],"timestamp":"2026-12-11T15:36:56.118Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"about","guess_count":5,"won":true,"guesses":["fight","point","speed","vault","about"],"timestamp":"2026-12-11T15:43:31.595Z"}
+{"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"hilfe","guess_count":5,"won":true,"guesses":["finde","trags","waffe","munch","hilfe"],"timestamp":"2026-12-11T15:46:10.197Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"great","guess_count":4,"won":true,"guesses":["euros","repay","liver","great"],"timestamp":"2026-12-11T15:46:14.084Z"}
