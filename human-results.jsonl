@@ -248,3 +248,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"thing","guess_count":4,"won":true,"guesses":["binge","proxy","acids","thing"],"timestamp":"2026-12-11T08:13:14.270Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"state","guess_count":6,"won":true,"guesses":["brick","ashes","moody","pease","slate","state"],"timestamp":"2026-12-11T08:18:01.499Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"place","guess_count":6,"won":true,"guesses":["house","trade","flake","plage","plane","place"],"timestamp":"2026-12-11T09:45:48.383Z"}
+{"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"high","target_word":"corpo","guess_count":6,"won":false,"guesses":["aspas","texto","festa","livro","feira","outra"],"timestamp":"2026-12-11T10:16:02.079Z"}
+{"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"high","target_word":"tinha","guess_count":4,"won":true,"guesses":["termo","tumba","tinta","tinha"],"timestamp":"2026-12-11T10:19:20.938Z"}
