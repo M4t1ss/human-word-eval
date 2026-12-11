@@ -1770,6 +1770,7 @@
       guesses: [],
       won: false,
       gameOver: true,
+      submitting: false,
       validSet: null
     };
 
@@ -2168,6 +2169,10 @@
     }
 
     function submitGuess() {
+      // Guard against double-tap Enter: the row only advances when the flip
+      // animation finishes (~1.5s), so a second Enter during the animation
+      // would otherwise re-submit the same guess and burn a turn.
+      if (state.submitting) return;
       if (!state.target || !state.difficulty) {
         showToast('Select a difficulty first');
         return;
@@ -2224,8 +2229,10 @@
       // (き vs きょ, つ vs って) reveals the answer's 2-kana form, so
       // "bound, not standalone" is readable.
       state.guesses.push(guess);
+      state.submitting = true; // locked until the flip animation completes
       var row = state.row;
       animateTiles(row, colors, reveals, function () {
+        state.submitting = false;
         updateKeyboard(guess, colors);
         // wordle_jam: win on the FOLDED base form (the keyboard can only
         // produce it), so がんばって wins when the target is がんばって.
