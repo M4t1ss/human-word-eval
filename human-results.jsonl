@@ -278,3 +278,6 @@
 {"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"fuera","guess_count":3,"won":true,"guesses":["queso","fuego","fuera"],"timestamp":"2026-12-11T16:11:07.348Z"}
 {"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"hotel","guess_count":3,"won":true,"guesses":["hielo","helio","hotel"],"timestamp":"2026-12-11T16:21:40.736Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"small","guess_count":6,"won":false,"guesses":["rabid","apple","close","sully","scala","spald"],"timestamp":"2026-12-11T16:28:43.557Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"swine","guess_count":6,"won":false,"guesses":["early","money","drone","stone","scone","shine"],"timestamp":"2026-12-11T17:55:19.049Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"every","guess_count":4,"won":true,"guesses":["early","bonus","gimpy","every"],"timestamp":"2026-12-11T17:55:30.002Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"first","guess_count":4,"won":true,"guesses":["tried","yours","skirt","first"],"timestamp":"2026-12-11T17:55:33.248Z"}
