@@ -261,3 +261,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"every","guess_count":4,"won":true,"guesses":["raise","euros","entry","every"],"timestamp":"2026-12-11T14:43:24.995Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"immer","guess_count":4,"won":true,"guesses":["wunde","rates","jäger","immer"],"timestamp":"2026-12-11T15:09:32.380Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"preis","guess_count":5,"won":true,"guesses":["birst","woher","reise","irgen","preis"],"timestamp":"2026-12-11T15:18:36.417Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"right","guess_count":3,"won":true,"guesses":["teach","world","right"],"timestamp":"2026-12-11T15:26:18.626Z"}
+{"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"frage","guess_count":5,"won":true,"guesses":["stern","wider","buche","sorge","frage"],"timestamp":"2026-12-11T15:26:34.753Z"}
+{"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"heute","guess_count":4,"won":true,"guesses":["sorge","mütze","hindu","heute"],"timestamp":"2026-12-11T15:29:09.004Z"}
