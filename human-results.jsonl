@@ -270,3 +270,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"about","guess_count":5,"won":true,"guesses":["fight","point","speed","vault","about"],"timestamp":"2026-12-11T15:43:31.595Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"hilfe","guess_count":5,"won":true,"guesses":["finde","trags","waffe","munch","hilfe"],"timestamp":"2026-12-11T15:46:10.197Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"great","guess_count":4,"won":true,"guesses":["euros","repay","liver","great"],"timestamp":"2026-12-11T15:46:14.084Z"}
+{"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"bevor","guess_count":5,"won":true,"guesses":["sorge","munch","datei","bravo","bevor"],"timestamp":"2026-12-11T15:53:31.519Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"crust","guess_count":4,"won":true,"guesses":["great","joint","brust","crust"],"timestamp":"2026-12-11T15:53:52.513Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"abase","guess_count":5,"won":true,"guesses":["drive","house","lapse","chase","abase"],"timestamp":"2026-12-11T15:59:09.413Z"}
