@@ -250,3 +250,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"place","guess_count":6,"won":true,"guesses":["house","trade","flake","plage","plane","place"],"timestamp":"2026-12-11T09:45:48.383Z"}
 {"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"high","target_word":"corpo","guess_count":6,"won":false,"guesses":["aspas","texto","festa","livro","feira","outra"],"timestamp":"2026-12-11T10:16:02.079Z"}
 {"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"high","target_word":"tinha","guess_count":4,"won":true,"guesses":["termo","tumba","tinta","tinha"],"timestamp":"2026-12-11T10:19:20.938Z"}
+{"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"medium","target_word":"sacro","guess_count":6,"won":true,"guesses":["termo","grafo","valho","sadio","sabão","sacro"],"timestamp":"2026-12-11T10:30:08.745Z"}
