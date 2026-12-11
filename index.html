@@ -2463,8 +2463,33 @@
       logNext(0);
     }
 
+    // Legacy display names stored by older builds, mapped to the current one.
+    // The 5-kana edition was retired and wordle_jam was renamed from
+    // "Japanese (4-mora)" to "Japanese" (commit 4f4e844); games recorded
+    // under the old names must merge into the current row instead of
+    // showing up as a separate language in the stats table.
+    var LEGACY_LANG_NAMES = {
+      'Japanese (4-mora)': 'Japanese',
+      'Japanese (5-kana)': 'Japanese'
+    };
+
     function loadResults() {
-      try { return JSON.parse(localStorage.getItem('human-wordle-results') || '[]'); } catch (e) { return []; }
+      var results;
+      try { results = JSON.parse(localStorage.getItem('human-wordle-results') || '[]'); } catch (e) { return []; }
+      var migrated = false;
+      for (var i = 0; i < results.length; i++) {
+        var r = results[i];
+        if (!r) continue;
+        var legacy = LEGACY_LANG_NAMES[r.lang_name];
+        if (legacy) { r.lang_name = legacy; migrated = true; }
+        // Backfill the lang code if the record is missing it or holds the
+        // retired wordle_ja key, so LLM stats attach to the Japanese row.
+        if (r.lang === 'wordle_ja' || !r.lang) { r.lang = 'wordle_jam'; migrated = true; }
+      }
+      if (migrated) {
+        try { localStorage.setItem('human-wordle-results', JSON.stringify(results)); } catch (e) {}
+      }
+      return results;
     }
 
     // Compare the human's result to how the LLMs played this exact word.
