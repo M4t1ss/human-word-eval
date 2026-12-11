@@ -284,3 +284,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"valet","guess_count":6,"won":true,"guesses":["early","bonus","leaps","yield","tally","valet"],"timestamp":"2026-12-11T18:11:38.382Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"salty","guess_count":3,"won":true,"guesses":["early","bonus","salty"],"timestamp":"2026-12-11T18:12:17.252Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"blond","guess_count":3,"won":true,"guesses":["early","bonus","blond"],"timestamp":"2026-12-11T18:12:39.259Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"local","guess_count":5,"won":true,"guesses":["other","slick","dumps","colon","local"],"timestamp":"2026-12-11T21:43:31.345Z"}
