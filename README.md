@@ -26,17 +26,17 @@ server is running, and works fine as a static GitHub Pages site otherwise.
 | Portuguese | `wordle_pt` | Latin   | 5           |
 
 Each language has 150 target words in three frequency tiers (high / medium /
-low, 50 each) and a full valid-word list used to validate guesses — except
-`wordle_jam`, whose finalized 4-mora list ships with **36,850 valid words**
-and **149 targets (50 high / 50 medium / 49 low)**. 101 candidates from the
-final list are dropped because the 4-tile board cannot express them: 77
-trailing-sokuon verb stubs like たずさわっ, 20 archaic kana ゔ/ゕ/ゖ, 1
-initial small ぁ (ぁいるかく), and 1 word — ゖがつから — containing the
-archaic kana ゖ with no key on the keyboard. (Two formerly-dropped words,
-あっらーは and せってぃんぐ, were restored in 2026-12: the sokuon+yōon
-tiler handles their mid-word っ, so they tile to 4 tiles and win normally.)
-All dropped words stay in the valid list, so they remain typeable as
-guesses.
+low, 50 each) and a full valid-word list used to validate guesses. For
+`wordle_jam` the finalized 4-mora list ships with **35,392 valid words** and
+**150 targets (50 / 50 / 50)**. The valid list is filtered to words the
+on-screen base-kana keyboard can actually type: any word containing a small
+vowel with no key (ぁ ぃ ぅ ぇ ぉ) or an archaic kana (ゕ ゖ) is dropped —
+1,458 words in total, mostly loanwords like ふぁーすと and せきゅりてぃ.
+The dependent smalls ゃ ゅ ょ and the sokuon っ *are* keyboard keys, so words
+using those stay. A handful of finalized candidates also can't be entered on
+the 4-tile board (trailing-sokuon verb stubs like たずさわっ, or a sokuon +
+long-vowel sequence that overflows the board) and were swapped out of the
+target lists for clean equivalents (そんざい / おこなう / せーたー / てんぷる).
 
 ## Running
 
