@@ -106,6 +106,9 @@
       s = s >= 4 ? 0.25 : s * 2;
       speedBtn.dataset.speed = s;
       speedBtn.textContent = s + '×';
+      // Apply immediately: restart playback from the first not-yet-revealed
+      // row of each board (tiles mid-flip finish at the old pace).
+      if (ov.classList.contains('show') && el.playing) play();
     };
   }
 
@@ -150,6 +153,7 @@
     var colors = turn[1];
     var gl = tileGuess(el.lang, turn[0]);
     var cols = b.cols;
+    b.revealed = Math.max(b.revealed || 0, rowIndex + 1); // progress marker for speed changes
     for (var c = 0; c < cols; c++) {
       (function (col) {
         timers.push(setTimeout(function () {
@@ -246,6 +250,7 @@
   function play() {
     clearTimers();
     var speed = 1 / parseFloat((el.overlay.querySelector('#replay-speed') || {}).dataset.speed || '1');
+    el.playing = true;
     var cards = Array.prototype.slice.call(el.boards.querySelectorAll('.llm-card'));
     var seq = [];
     var cols = boardDims(el.lang).cols;
@@ -253,9 +258,13 @@
       var key = card.dataset.model;
       var playRec = el.playsByModel[key];
       var old = card.querySelector('.mboard');
+      // Keep an in-progress board so a speed change can resume from its
+      // reveal position instead of rebuilding from scratch.
+      var b = old ? old.__board : null;
       if (old) old.remove();
       var turns = (playRec && playRec[0]) ? playRec[0] : [];
-      var b = makeBoard(turns, el.lang);
+      if (!b || b.turns.length !== turns.length) b = makeBoard(turns, el.lang);
+      b.el.__board = b;
       card.appendChild(b.el);
       // rejected attempts grouped by the valid-turn count at the moment of rejection
       var rejByTurn = {};
@@ -275,7 +284,8 @@
       var gStart = t;
       group.forEach(function (s) {
         var bt = gStart;
-        for (var r = 0; r < s.rows; r++) {
+        var startRow = s.board.revealed || 0; // resume point after a speed change
+        for (var r = startRow; r < s.rows; r++) {
           var rejs = (s.rejByTurn[r] || []).slice(0, REJ_CAP);
           rejs.forEach(function (rej, j) {
             (function (rej, at) {
@@ -293,12 +303,14 @@
         Object.keys(s.rejByTurn).forEach(function (k) {
           if (parseInt(k, 10) >= s.rows) tail = tail.concat(s.rejByTurn[k]);
         });
-        tail.slice(0, REJ_CAP).forEach(function (rej, j) {
-          (function (rej, at) {
-            timers.push(setTimeout(function () { showReject(s, -1, rej, speed); }, at));
-          })(rej, bt + j * rejTime);
-        });
-        bt += Math.min(tail.length, REJ_CAP) * rejTime;
+        if (startRow === 0) {
+          tail.slice(0, REJ_CAP).forEach(function (rej, j) {
+            (function (rej, at) {
+              timers.push(setTimeout(function () { showReject(s, -1, rej, speed); }, at));
+            })(rej, bt + j * rejTime);
+          });
+          bt += Math.min(tail.length, REJ_CAP) * rejTime;
+        }
         s.boardDur = bt - gStart;
       });
       var gMax = Math.max.apply(null, group.map(function (s) { return s.boardDur; }));
@@ -307,7 +319,7 @@
     var total = t + 900;
     var countEl = el.overlay.querySelector('#replay-count');
     countEl.textContent = 'Playing…';
-    timers.push(setTimeout(function () { countEl.textContent = ''; }, total));
+    timers.push(setTimeout(function () { countEl.textContent = ''; el.playing = false; }, total));
   }
 
   function render(lang, target) {
@@ -394,6 +406,7 @@
 
   function close() {
     clearTimers();
+    el.playing = false;
     if (el.overlay) el.overlay.classList.remove('show');
   }
 
