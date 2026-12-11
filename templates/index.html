@@ -2430,6 +2430,17 @@
       var mark = function (key, color) {
         if (!best[key] || priority[best[key]] > priority[color]) best[key] = color;
       };
+      // Seed with the colors already on the keyboard so clues from earlier
+      // turns persist (a key is never downgraded: green stays green even
+      // if a later guess greys it). buildKeyboard() resets on new games.
+      var priorKeys = keyboardEl.querySelectorAll('.key');
+      for (var pk = 0; pk < priorKeys.length; pk++) {
+        var pel = priorKeys[pk];
+        var pcl = pel.classList.contains('green') ? 'green'
+          : pel.classList.contains('yellow') ? 'yellow'
+          : pel.classList.contains('grey') ? 'grey' : null;
+        if (pcl) best[pel.dataset.key] = pcl;
+      }
       for (var ch in keyStates) {
         var color = keyStates[ch];
         var norm;
