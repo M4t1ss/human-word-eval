@@ -288,3 +288,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"order","guess_count":5,"won":true,"guesses":["hunts","brick","moldy","erode","order"],"timestamp":"2026-12-11T22:03:53.866Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"あめりか","guess_count":8,"won":false,"guesses":["かくにん","なるほと","ひきたし","あいさっ","やまこや","あかちゃん","はみかき","あらうか"],"timestamp":"2026-12-11T22:50:16.235Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"さいだい","guess_count":8,"won":false,"guesses":["なるほと","えいきよう","あおやま","かいもの","わいしやっ","はいはら","けいさっ","さいたく"],"timestamp":"2026-12-11T22:56:20.152Z"}
+{"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"しょうさい","guess_count":8,"won":false,"guesses":["さいたく","あかはね","いえやす","こんさい","しちさい","ふきぬけ","しつさい","にしよさい"],"timestamp":"2026-12-11T23:09:38.967Z"}
