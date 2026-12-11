@@ -258,3 +258,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"money","guess_count":3,"won":true,"guesses":["chunk","boxes","money"],"timestamp":"2026-12-11T12:47:08.623Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"found","guess_count":5,"won":true,"guesses":["drink","house","pound","bound","found"],"timestamp":"2026-12-11T14:31:53.889Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"place","guess_count":3,"won":true,"guesses":["broke","munch","place"],"timestamp":"2026-12-11T14:39:20.337Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"every","guess_count":4,"won":true,"guesses":["raise","euros","entry","every"],"timestamp":"2026-12-11T14:43:24.995Z"}
