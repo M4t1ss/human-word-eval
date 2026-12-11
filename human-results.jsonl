@@ -237,3 +237,4 @@
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"せいひん","guess_count":8,"won":false,"guesses":["あかばね","もらえる","とりてっ","ひきだし","やまごや","なにそれ","さいたく","けいひん"],"timestamp":"2026-12-11T04:29:12.638Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"もんだい","guess_count":7,"won":true,"guesses":["えいぎょう","あかばね","さぽーと","もらえる","よみます","ふきぬけ","もんだい"],"timestamp":"2026-12-11T04:39:14.994Z"}
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"ほうほう","guess_count":8,"won":true,"guesses":["とくしま","あかばね","こたえる","らいねん","なおすみ","きょうとう","ほうのう","ほうほう"],"timestamp":"2026-12-11T04:50:06.556Z"}
+{"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"めんとす","guess_count":1,"won":true,"guesses":["めんとす"],"timestamp":"2026-12-11T04:59:56.048Z"}
