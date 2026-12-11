@@ -2418,54 +2418,34 @@
           }
         }
       }
-      // Map each colored kana to the keys that must light. A colored
-      // small kana (ゃゅょっ) lights BOTH its small key and its big
-      // partner (や/ゆ/よ/つ) with the same color: the base keyboard
-      // cannot tell which form the answer tile carries, so the player
-      // must see the sound marked on both. A colored big key lights
-      // only its own key - a standalone や/つ word must not dye the
-      // small key. は covers は/ば/ぱ via JA_CANONICAL as before.
-      // Track best color per key, apply once at the end.
-      var best = {};
-      var mark = function (key, color) {
-        if (!best[key] || priority[best[key]] > priority[color]) best[key] = color;
-      };
-      // Seed with the colors already on the keyboard so clues from earlier
-      // turns persist (a key is never downgraded: green stays green even
-      // if a later guess greys it). buildKeyboard() resets on new games.
-      var priorKeys = keyboardEl.querySelectorAll('.key');
-      for (var pk = 0; pk < priorKeys.length; pk++) {
-        var pel = priorKeys[pk];
-        var pcl = pel.classList.contains('green') ? 'green'
-          : pel.classList.contains('yellow') ? 'yellow'
-          : pel.classList.contains('grey') ? 'grey' : null;
-        if (pcl) best[pel.dataset.key] = pcl;
-      }
       for (var ch in keyStates) {
         var color = keyStates[ch];
         var norm;
         if (state.lang === 'wordle_jam') {
+          // A small kana (ゃゅょっ) lights BOTH its small key and its big
+          // partner (や/ゆ/よ/つ): the base keyboard cannot tell which
+          // form the answer tile carries. A big key lights only its own.
           norm = JAM_SMALL_KEY[ch] ? ch : (JA_CANONICAL[ch] || ch);
         } else {
           norm = normalizeGuess(ch, state.lang);
         }
-        var els = document.querySelectorAll('.key[data-norm-key="' + norm + '"]');
-        for (var e = 0; e < els.length; e++) mark(els[e].dataset.key, color);
+        var keys = document.querySelectorAll('.key[data-norm-key="' + norm + '"]');
+        for (var k = 0; k < keys.length; k++) {
+          var el = keys[k];
+          el.classList.remove('green', 'yellow', 'grey');
+          el.classList.add(color);
+        }
         if (state.lang === 'wordle_jam' && JAM_SMALL_KEY[ch]) {
-          // small -> big partner (ゃ lights や, っ lights つ)
           var fam = JAM_SMALL_FAMILY[ch];
           if (fam) {
             var pels = document.querySelectorAll('.key[data-norm-key="' + fam + '"]');
-            for (var p = 0; p < pels.length; p++) mark(pels[p].dataset.key, color);
+            for (var p = 0; p < pels.length; p++) {
+              var pel = pels[p];
+              pel.classList.remove('green', 'yellow', 'grey');
+              pel.classList.add(color);
+            }
           }
         }
-      }
-      var allKeys = keyboardEl.querySelectorAll('.key');
-      for (var k2 = 0; k2 < allKeys.length; k2++) {
-        var el = allKeys[k2];
-        var c = best[el.dataset.key];
-        el.classList.remove('green', 'yellow', 'grey');
-        if (c) el.classList.add(c);
       }
     }
 
