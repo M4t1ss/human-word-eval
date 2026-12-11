@@ -264,3 +264,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"right","guess_count":3,"won":true,"guesses":["teach","world","right"],"timestamp":"2026-12-11T15:26:18.626Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"frage","guess_count":5,"won":true,"guesses":["stern","wider","buche","sorge","frage"],"timestamp":"2026-12-11T15:26:34.753Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"heute","guess_count":4,"won":true,"guesses":["sorge","mütze","hindu","heute"],"timestamp":"2026-12-11T15:29:09.004Z"}
+{"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"warum","guess_count":5,"won":true,"guesses":["haben","magst","damit","rocke","warum"],"timestamp":"2026-12-11T15:32:57.477Z"}
+{"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"stark","guess_count":5,"won":true,"guesses":["preis","macht","start","stars","stark"],"timestamp":"2026-12-11T15:35:43.875Z"}
+{"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"leben","guess_count":4,"won":true,"guesses":["meins","neben","geben","leben"],"timestamp":"2026-12-11T15:36:56.118Z"}
