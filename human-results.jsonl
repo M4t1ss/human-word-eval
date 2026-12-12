@@ -294,3 +294,4 @@
 {"lang":"wordle_jam","lang_name":"Japanese","difficulty":"high","target_word":"せいひん","guess_count":8,"won":true,"guesses":["さんきょう","かいもの","ひきたし","かいひん","らいひん","たいふん","けいひん","せいひん"],"timestamp":"2026-12-11T23:31:22.709Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"statt","guess_count":6,"won":false,"guesses":["lernt","gibst","spült","somit","start","stadt"],"timestamp":"2026-12-11T23:41:49.282Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"recht","guess_count":4,"won":true,"guesses":["singe","datum","lockt","recht"],"timestamp":"2026-12-11T23:45:44.131Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"think","guess_count":3,"won":true,"guesses":["snail","drink","think"],"timestamp":"2026-12-12T03:39:06.736Z"}
