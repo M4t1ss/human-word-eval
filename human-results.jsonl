@@ -295,3 +295,7 @@
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"statt","guess_count":6,"won":false,"guesses":["lernt","gibst","spült","somit","start","stadt"],"timestamp":"2026-12-11T23:41:49.282Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"recht","guess_count":4,"won":true,"guesses":["singe","datum","lockt","recht"],"timestamp":"2026-12-11T23:45:44.131Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"think","guess_count":3,"won":true,"guesses":["snail","drink","think"],"timestamp":"2026-12-12T03:39:06.736Z"}
+{"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"medium","target_word":"insta","guess_count":6,"won":false,"guesses":["ácido","vinha","termo","nivea","inibe","inata"],"timestamp":"2026-12-12T04:51:31.152Z"}
+{"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"medium","target_word":"mando","guess_count":3,"won":true,"guesses":["termo","miado","mando"],"timestamp":"2026-12-12T04:53:59.908Z"}
+{"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"medium","target_word":"seita","guess_count":3,"won":true,"guesses":["manco","feita","seita"],"timestamp":"2026-12-12T04:55:36.490Z"}
+{"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"medium","target_word":"cesto","guess_count":6,"won":true,"guesses":["seita","pesto","gesto","testo","resto","cesto"],"timestamp":"2026-12-12T04:57:12.993Z"}
