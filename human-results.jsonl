@@ -299,3 +299,4 @@
 {"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"medium","target_word":"mando","guess_count":3,"won":true,"guesses":["termo","miado","mando"],"timestamp":"2026-12-12T04:53:59.908Z"}
 {"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"medium","target_word":"seita","guess_count":3,"won":true,"guesses":["manco","feita","seita"],"timestamp":"2026-12-12T04:55:36.490Z"}
 {"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"medium","target_word":"cesto","guess_count":6,"won":true,"guesses":["seita","pesto","gesto","testo","resto","cesto"],"timestamp":"2026-12-12T04:57:12.993Z"}
+{"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"medium","target_word":"látex","guess_count":6,"won":false,"guesses":["cisto","terna","exame","xerox","detox","ávido"],"timestamp":"2026-12-12T05:06:38.695Z"}
