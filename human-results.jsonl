@@ -307,3 +307,4 @@
 {"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"low","target_word":"intui","guess_count":6,"won":false,"guesses":["tripe","canil","áureo","nutri","umbra","astro"],"timestamp":"2026-12-12T08:40:08.811Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"whelp","guess_count":6,"won":false,"guesses":["acrid","tempo","shaky","guilt","empty","empty"],"timestamp":"2026-12-12T08:42:40.772Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"snafu","guess_count":5,"won":true,"guesses":["tempo","acrid","shaky","snuff","snafu"],"timestamp":"2026-12-12T08:43:31.707Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"shall","guess_count":5,"won":true,"guesses":["glide","proxy","lasts","munch","shall"],"timestamp":"2026-12-12T13:57:45.135Z"}
