@@ -302,3 +302,6 @@
 {"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"medium","target_word":"látex","guess_count":6,"won":false,"guesses":["cisto","terna","exame","xerox","detox","ávido"],"timestamp":"2026-12-12T05:06:38.695Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"tempo","guess_count":3,"won":true,"guesses":["epoch","poach","tempo"],"timestamp":"2026-12-12T08:23:31.241Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"acrid","guess_count":6,"won":false,"guesses":["epoch","minor","cramp","umbra","cairn","night"],"timestamp":"2026-12-12T08:29:37.711Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"twang","guess_count":6,"won":true,"guesses":["tempo","acrid","tangy","thang","thong","twang"],"timestamp":"2026-12-12T08:32:43.247Z"}
+{"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"low","target_word":"tripe","guess_count":5,"won":true,"guesses":["corda","pinho","vulva","gente","tripe"],"timestamp":"2026-12-12T08:36:52.103Z"}
+{"lang":"wordle_pt","lang_name":"Portuguese","difficulty":"low","target_word":"intui","guess_count":6,"won":false,"guesses":["tripe","canil","áureo","nutri","umbra","astro"],"timestamp":"2026-12-12T08:40:08.811Z"}
