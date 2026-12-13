@@ -312,3 +312,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"other","guess_count":3,"won":true,"guesses":["stork","munch","other"],"timestamp":"2026-12-13T00:52:08.918Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"after","guess_count":6,"won":true,"guesses":["train","block","humps","great","eater","after"],"timestamp":"2026-12-13T00:56:36.362Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"point","guess_count":5,"won":true,"guesses":["house","world","topaz","potty","point"],"timestamp":"2026-12-13T01:04:55.739Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"there","guess_count":6,"won":false,"guesses":["trout","tower","tarot","techs","trace","tough"],"timestamp":"2026-12-13T10:25:47.544Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"while","guess_count":6,"won":false,"guesses":["lance","eerie","table","coble","apple","agile"],"timestamp":"2026-12-13T10:28:09.805Z"}
