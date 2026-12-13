@@ -314,3 +314,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"point","guess_count":5,"won":true,"guesses":["house","world","topaz","potty","point"],"timestamp":"2026-12-13T01:04:55.739Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"there","guess_count":6,"won":false,"guesses":["trout","tower","tarot","techs","trace","tough"],"timestamp":"2026-12-13T10:25:47.544Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"while","guess_count":6,"won":false,"guesses":["lance","eerie","table","coble","apple","agile"],"timestamp":"2026-12-13T10:28:09.805Z"}
+{"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"hacia","guess_count":6,"won":false,"guesses":["madre","ayuda","silla","libro","andar","reloj"],"timestamp":"2026-12-13T10:39:46.698Z"}
