@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-12T15:04:34+0000",
+ "generated": "2026-12-13T13:48:53+0000",
  "n_llm_sessions": 14850,
- "n_human_sessions": 61366,
+ "n_human_sessions": 61373,
  "llm_by_model_lang": {
   "Llama-3.1-8B-t1.0|wordle_de": {
    "n_sessions": 150,
@@ -2289,21 +2289,21 @@
    "label": "follows clues"
   },
   "wordle": {
-   "n_sessions": 188,
-   "win_rate": 78.7,
-   "commit_rate": 46.0,
-   "probe_rate": 54.0,
-   "early_commit": 30.7,
-   "late_commit": 52.7,
-   "fg_distinct": 0.985,
-   "shrink12": 0.041,
+   "n_sessions": 193,
+   "win_rate": 78.2,
+   "commit_rate": 45.8,
+   "probe_rate": 54.2,
+   "early_commit": 30.6,
+   "late_commit": 52.2,
+   "fg_distinct": 0.984,
+   "shrink12": 0.042,
    "first_commit": 2.43,
    "commit_by_turn": [
-    31.0,
-    30.4,
-    51.6,
+    30.7,
+    30.6,
+    50.9,
     49.6,
-    55.7
+    54.8
    ],
    "label": "mixed"
   },
@@ -2386,21 +2386,21 @@
    "label": "mixed"
   },
   "wordle_es": {
-   "n_sessions": 10,
-   "win_rate": 100.0,
-   "commit_rate": 58.3,
-   "probe_rate": 41.7,
-   "early_commit": 35.0,
-   "late_commit": 100.0,
-   "fg_distinct": 0.92,
-   "shrink12": 0.042,
-   "first_commit": 2.2,
+   "n_sessions": 12,
+   "win_rate": 91.7,
+   "commit_rate": 51.9,
+   "probe_rate": 48.1,
+   "early_commit": 33.4,
+   "late_commit": 70.8,
+   "fg_distinct": 0.917,
+   "shrink12": 0.045,
+   "first_commit": 2.09,
    "commit_by_turn": [
-    20.0,
-    50.0,
-    87.5,
-    100.0,
-    100.0
+    25.0,
+    41.7,
+    70.0,
+    66.7,
+    75.0
    ],
    "label": "info-gain front"
   },
