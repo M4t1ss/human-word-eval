@@ -318,3 +318,4 @@
 {"lang":"wordle_es","lang_name":"Spanish","difficulty":"high","target_word":"parte","guess_count":6,"won":true,"guesses":["hacia","madre","raros","darle","parce","parte"],"timestamp":"2026-12-13T10:46:24.248Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"again","guess_count":5,"won":true,"guesses":["house","train","plain","amain","again"],"timestamp":"2026-12-14T02:58:13.892Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"while","guess_count":6,"won":true,"guesses":["track","bunch","dimps","glove","jelly","while"],"timestamp":"2026-12-14T03:08:49.800Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"place","guess_count":4,"won":true,"guesses":["truck","holds","angle","place"],"timestamp":"2026-12-14T03:11:28.437Z"}
