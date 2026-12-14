@@ -326,3 +326,7 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"three","guess_count":5,"won":true,"guesses":["mouse","alike","wedge","preve","three"],"timestamp":"2026-12-14T10:26:10.291Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"would","guess_count":5,"won":true,"guesses":["plank","brill","style","could","would"],"timestamp":"2026-12-14T10:28:18.363Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"price","guess_count":4,"won":true,"guesses":["trash","brink","pride","price"],"timestamp":"2026-12-14T10:29:13.352Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"other","guess_count":4,"won":true,"guesses":["liars","grunt","rotor","other"],"timestamp":"2026-12-14T10:32:17.317Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"start","guess_count":4,"won":true,"guesses":["stink","stove","stamp","start"],"timestamp":"2026-12-14T10:33:42.080Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"every","guess_count":4,"won":true,"guesses":["stork","crazy","hurry","every"],"timestamp":"2026-12-14T10:34:50.512Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"power","guess_count":6,"won":false,"guesses":["ghost","moldy","boink","rover","homer","lover"],"timestamp":"2026-12-14T10:38:12.162Z"}
