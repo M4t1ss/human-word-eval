@@ -321,3 +321,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"place","guess_count":4,"won":true,"guesses":["truck","holds","angle","place"],"timestamp":"2026-12-14T03:11:28.437Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"these","guess_count":3,"won":true,"guesses":["train","chums","these"],"timestamp":"2026-12-14T07:53:30.884Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"human","guess_count":4,"won":true,"guesses":["house","trick","bland","human"],"timestamp":"2026-12-14T07:57:23.946Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"right","guess_count":4,"won":true,"guesses":["mouse","rival","rigid","right"],"timestamp":"2026-12-14T10:18:56.615Z"}
