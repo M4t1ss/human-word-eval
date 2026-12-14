@@ -330,3 +330,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"start","guess_count":4,"won":true,"guesses":["stink","stove","stamp","start"],"timestamp":"2026-12-14T10:33:42.080Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"every","guess_count":4,"won":true,"guesses":["stork","crazy","hurry","every"],"timestamp":"2026-12-14T10:34:50.512Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"power","guess_count":6,"won":false,"guesses":["ghost","moldy","boink","rover","homer","lover"],"timestamp":"2026-12-14T10:38:12.162Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"about","guess_count":5,"won":true,"guesses":["stark","cheat","moist","abbot","about"],"timestamp":"2026-12-14T10:40:39.687Z"}
