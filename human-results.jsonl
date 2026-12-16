@@ -333,3 +333,10 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"about","guess_count":5,"won":true,"guesses":["stark","cheat","moist","abbot","about"],"timestamp":"2026-12-14T10:40:39.687Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"think","guess_count":6,"won":true,"guesses":["watch","heart","shiny","rhino","blink","think"],"timestamp":"2026-12-14T23:01:30.853Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"after","guess_count":3,"won":true,"guesses":["crane","fader","after"],"timestamp":"2026-12-15T01:09:16.571Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"swine","guess_count":3,"won":true,"guesses":["stone","haily","swine"],"timestamp":"2026-12-16T17:04:41.225Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"joker","guess_count":5,"won":true,"guesses":["stone","baric","mower","poker","joker"],"timestamp":"2026-12-16T17:05:28.070Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"trait","guess_count":3,"won":true,"guesses":["stone","baric","trait"],"timestamp":"2026-12-16T17:06:08.663Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"brink","guess_count":4,"won":true,"guesses":["stone","baric","bring","brink"],"timestamp":"2026-12-16T17:06:34.297Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"utter","guess_count":4,"won":true,"guesses":["stone","baric","otter","utter"],"timestamp":"2026-12-16T17:07:11.960Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"crust","guess_count":2,"won":true,"guesses":["stone","crust"],"timestamp":"2026-12-16T17:07:34.268Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"sneak","guess_count":3,"won":true,"guesses":["stone","semen","sneak"],"timestamp":"2026-12-16T17:08:25.071Z"}
