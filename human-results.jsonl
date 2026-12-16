@@ -340,3 +340,6 @@
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"utter","guess_count":4,"won":true,"guesses":["stone","baric","otter","utter"],"timestamp":"2026-12-16T17:07:11.960Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"crust","guess_count":2,"won":true,"guesses":["stone","crust"],"timestamp":"2026-12-16T17:07:34.268Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"sneak","guess_count":3,"won":true,"guesses":["stone","semen","sneak"],"timestamp":"2026-12-16T17:08:25.071Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"tempo","guess_count":6,"won":true,"guesses":["stone","otter","baric","devot","jumpy","tempo"],"timestamp":"2026-12-16T17:16:21.206Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"salty","guess_count":4,"won":true,"guesses":["stone","baric","salto","salty"],"timestamp":"2026-12-16T17:16:46.066Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"bleed","guess_count":5,"won":true,"guesses":["stone","baric","jumpy","bevel","bleed"],"timestamp":"2026-12-16T17:17:27.549Z"}
