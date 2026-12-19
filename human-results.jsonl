@@ -345,3 +345,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"medium","target_word":"bleed","guess_count":5,"won":true,"guesses":["stone","baric","jumpy","bevel","bleed"],"timestamp":"2026-12-16T17:17:27.549Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"high","target_word":"schon","guess_count":5,"won":true,"guesses":["sagen","brust","dicht","schön","schon"],"timestamp":"2026-12-16T21:37:24.500Z"}
 {"lang":"wordle_de","lang_name":"German","difficulty":"medium","target_word":"baron","guess_count":4,"won":true,"guesses":["durch","maste","binge","baron"],"timestamp":"2026-12-16T21:39:27.276Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"three","guess_count":6,"won":false,"guesses":["spear","retro","terfs","tired","speak","speak"],"timestamp":"2026-12-19T20:23:08.091Z"}
