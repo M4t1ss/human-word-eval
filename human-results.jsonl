@@ -354,3 +354,4 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"money","guess_count":3,"won":true,"guesses":["bring","munch","money"],"timestamp":"2026-12-20T01:58:29.937Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"human","guess_count":3,"won":true,"guesses":["stuck","munch","human"],"timestamp":"2026-12-20T06:12:55.620Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"slosh","guess_count":5,"won":true,"guesses":["proxy","munch","salts","sloth","slosh"],"timestamp":"2026-12-20T06:15:53.097Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"there","guess_count":5,"won":true,"guesses":["beach","heard","earth","thorn","there"],"timestamp":"2026-12-20T22:00:16.891Z"}
