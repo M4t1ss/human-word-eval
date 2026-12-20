@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-19T05:38:42+0000",
+ "generated": "2026-12-20T05:35:03+0000",
  "n_llm_sessions": 14850,
- "n_human_sessions": 61402,
+ "n_human_sessions": 61409,
  "llm_by_model_lang": {
   "Llama-3.1-8B-t1.0|wordle_de": {
    "n_sessions": 150,
@@ -2289,21 +2289,21 @@
    "label": "follows clues"
   },
   "wordle": {
-   "n_sessions": 220,
-   "win_rate": 80.5,
-   "commit_rate": 48.6,
-   "probe_rate": 51.4,
-   "early_commit": 33.9,
-   "late_commit": 53.3,
-   "fg_distinct": 0.986,
+   "n_sessions": 227,
+   "win_rate": 79.3,
+   "commit_rate": 48.2,
+   "probe_rate": 51.8,
+   "early_commit": 34.2,
+   "late_commit": 51.3,
+   "fg_distinct": 0.987,
    "shrink12": 0.04,
-   "first_commit": 2.37,
+   "first_commit": 2.34,
    "commit_by_turn": [
-    32.9,
-    34.9,
-    55.4,
-    50.8,
-    55.8
+    33.6,
+    34.7,
+    54.5,
+    48.9,
+    53.7
    ],
    "label": "mixed"
   },
