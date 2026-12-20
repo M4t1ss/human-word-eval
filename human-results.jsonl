@@ -361,3 +361,7 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"every","guess_count":6,"won":false,"guesses":["plant","griff","rocks","dread","women","burqa"],"timestamp":"2026-12-20T22:14:12.779Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"power","guess_count":5,"won":true,"guesses":["stank","greed","plots","pured","power"],"timestamp":"2026-12-20T22:17:59.695Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"money","guess_count":5,"won":true,"guesses":["plant","nosed","hones","bones","money"],"timestamp":"2026-12-20T22:18:56.089Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"start","guess_count":6,"won":false,"guesses":["crave","plant","roust","grout","scart","smart"],"timestamp":"2026-12-20T22:20:19.245Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"never","guess_count":6,"won":true,"guesses":["smart","props","runds","crest","nerdy","never"],"timestamp":"2026-12-20T22:21:59.686Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"going","guess_count":3,"won":true,"guesses":["scant","drift","going"],"timestamp":"2026-12-20T22:22:49.094Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"while","guess_count":6,"won":false,"guesses":["plant","every","golds","black","jumps","hells"],"timestamp":"2026-12-20T22:24:56.564Z"}
