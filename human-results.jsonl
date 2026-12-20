@@ -355,3 +355,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"human","guess_count":3,"won":true,"guesses":["stuck","munch","human"],"timestamp":"2026-12-20T06:12:55.620Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"low","target_word":"slosh","guess_count":5,"won":true,"guesses":["proxy","munch","salts","sloth","slosh"],"timestamp":"2026-12-20T06:15:53.097Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"there","guess_count":5,"won":true,"guesses":["beach","heard","earth","thorn","there"],"timestamp":"2026-12-20T22:00:16.891Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"could","guess_count":6,"won":false,"guesses":["bread","spend","sound","found","wound","mould"],"timestamp":"2026-12-20T22:04:16.277Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"state","guess_count":6,"won":true,"guesses":["bland","stalk","staff","stamp","stage","state"],"timestamp":"2026-12-20T22:05:37.015Z"}
