@@ -365,3 +365,5 @@
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"never","guess_count":6,"won":true,"guesses":["smart","props","runds","crest","nerdy","never"],"timestamp":"2026-12-20T22:21:59.686Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"going","guess_count":3,"won":true,"guesses":["scant","drift","going"],"timestamp":"2026-12-20T22:22:49.094Z"}
 {"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"while","guess_count":6,"won":false,"guesses":["plant","every","golds","black","jumps","hells"],"timestamp":"2026-12-20T22:24:56.564Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"thing","guess_count":4,"won":true,"guesses":["stray","point","twink","thing"],"timestamp":"2026-12-22T03:12:56.391Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"which","guess_count":5,"won":true,"guesses":["blink","drugs","tempo","chich","which"],"timestamp":"2026-12-22T03:15:08.688Z"}
