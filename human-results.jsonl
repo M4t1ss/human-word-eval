@@ -371,3 +371,4 @@
 {"lang":"wordle_et","lang_name":"Estonian","difficulty":"high","target_word":"kohta","guess_count":3,"won":true,"guesses":["alevi","karts","kohta"],"timestamp":"2026-12-25T17:31:03.784Z"}
 {"lang":"wordle_et","lang_name":"Estonian","difficulty":"medium","target_word":"kanuu","guess_count":4,"won":true,"guesses":["alevi","karts","kaupo","kanuu"],"timestamp":"2026-12-25T17:33:04.990Z"}
 {"lang":"wordle_et","lang_name":"Estonian","difficulty":"low","target_word":"oomen","guess_count":5,"won":true,"guesses":["alevi","trepp","udune","neoon","oomen"],"timestamp":"2026-12-25T17:46:08.741Z"}
+{"lang":"wordle_et","lang_name":"Estonian","difficulty":"low","target_word":"tarre","guess_count":6,"won":true,"guesses":["alevi","tahke","tarbe","tarne","tarte","tarre"],"timestamp":"2026-12-25T17:51:50.953Z"}
