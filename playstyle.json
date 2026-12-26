@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-25T06:48:17+0000",
+ "generated": "2026-12-26T06:31:20+0000",
  "n_llm_sessions": 14850,
- "n_human_sessions": 61425,
+ "n_human_sessions": 61429,
  "llm_by_model_lang": {
   "Llama-3.1-8B-t1.0|wordle_de": {
    "n_sessions": 150,
@@ -2422,6 +2422,25 @@
     0.0
    ],
    "label": "flails"
+  },
+  "wordle_et": {
+   "n_sessions": 4,
+   "win_rate": 100.0,
+   "commit_rate": 93.8,
+   "probe_rate": 6.2,
+   "early_commit": 87.5,
+   "late_commit": 100.0,
+   "fg_distinct": 1.0,
+   "shrink12": 0.043,
+   "first_commit": 1.25,
+   "commit_by_turn": [
+    75.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0
+   ],
+   "label": "follows clues"
   }
  },
  "model_name": {
