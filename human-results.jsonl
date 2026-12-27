@@ -372,3 +372,7 @@
 {"lang":"wordle_et","lang_name":"Estonian","difficulty":"medium","target_word":"kanuu","guess_count":4,"won":true,"guesses":["alevi","karts","kaupo","kanuu"],"timestamp":"2026-12-25T17:33:04.990Z"}
 {"lang":"wordle_et","lang_name":"Estonian","difficulty":"low","target_word":"oomen","guess_count":5,"won":true,"guesses":["alevi","trepp","udune","neoon","oomen"],"timestamp":"2026-12-25T17:46:08.741Z"}
 {"lang":"wordle_et","lang_name":"Estonian","difficulty":"low","target_word":"tarre","guess_count":6,"won":true,"guesses":["alevi","tahke","tarbe","tarne","tarte","tarre"],"timestamp":"2026-12-25T17:51:50.953Z"}
+{"lang":"wordle_et","lang_name":"Estonian","difficulty":"high","target_word":"eesti","guess_count":3,"won":true,"guesses":["pudel","resti","eesti"],"timestamp":"2026-12-27T17:20:54.382Z"}
+{"lang":"wordle_et","lang_name":"Estonian","difficulty":"high","target_word":"tahes","guess_count":5,"won":true,"guesses":["raske","pudel","samet","taies","tahes"],"timestamp":"2026-12-27T17:22:13.233Z"}
+{"lang":"wordle_et","lang_name":"Estonian","difficulty":"high","target_word":"palju","guess_count":4,"won":true,"guesses":["raske","mango","valud","palju"],"timestamp":"2026-12-27T17:25:46.145Z"}
+{"lang":"wordle_et","lang_name":"Estonian","difficulty":"high","target_word":"raske","guess_count":5,"won":true,"guesses":["kusti","eksam","vaske","laske","raske"],"timestamp":"2026-12-27T17:26:38.997Z"}
