@@ -376,3 +376,4 @@
 {"lang":"wordle_et","lang_name":"Estonian","difficulty":"high","target_word":"tahes","guess_count":5,"won":true,"guesses":["raske","pudel","samet","taies","tahes"],"timestamp":"2026-12-27T17:22:13.233Z"}
 {"lang":"wordle_et","lang_name":"Estonian","difficulty":"high","target_word":"palju","guess_count":4,"won":true,"guesses":["raske","mango","valud","palju"],"timestamp":"2026-12-27T17:25:46.145Z"}
 {"lang":"wordle_et","lang_name":"Estonian","difficulty":"high","target_word":"raske","guess_count":5,"won":true,"guesses":["kusti","eksam","vaske","laske","raske"],"timestamp":"2026-12-27T17:26:38.997Z"}
+{"lang":"wordle","lang_name":"English","difficulty":"high","target_word":"shall","guess_count":5,"won":true,"guesses":["tests","scary","slaps","small","shall"],"timestamp":"2026-12-28T15:30:30.376Z"}
